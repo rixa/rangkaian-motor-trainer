@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rangkaian Kontrol Motor — Simulasi Interaktif</title>
+<style>
+/* ===== Dasar & latar elegan ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:linear-gradient(180deg,#05070d 0%,#0e1420 55%,#0a0f1a 100%);
+  color:#e5e7eb;min-height:100vh;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 48px}
+header{text-align:center;margin-bottom:18px}
+.eyebrow{color:#f59e0b;letter-spacing:.22em;font-size:11px;font-weight:700;text-transform:uppercase}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.15;margin:8px 0 6px;color:#f8fafc}
+.sub{color:#94a3b8;font-size:15px}
+@media(max-width:560px){h1{font-size:28px}}
+
+/* ===== Tab rangkaian ===== */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.tab{flex:1 0 auto;min-width:118px;background:#111827;border:1px solid #1f2937;color:#cbd5e1;
+  border-radius:12px;padding:10px 12px;cursor:pointer;text-align:center}
+.tab b{display:block;font-size:14px}
+.tab span{font-size:11px;color:#94a3b8}
+.tab:hover{border-color:#f59e0b}
+.tab.active{background:#f8fafc;color:#0f172a;border-color:#f8fafc}
+.tab.active span{color:#475569}
+
+/* ===== Kartu status ===== */
+.status{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.status .big{font-size:34px;font-weight:800;letter-spacing:.02em;color:#f8fafc}
+.status .big.on{color:#4ade80}
+.status .big.star{color:#fbbf24}
+.status .big.delta{color:#34d399}
+.status .instr{color:#94a3b8;font-size:14px;margin-top:4px}
+.motor{flex:0 0 auto;width:84px;height:84px;border-radius:50%;border:3px solid #334155;
+  position:relative;display:flex;align-items:center;justify-content:center;background:#0b1220}
+.motor b{font-size:30px;color:#e5e7eb;z-index:1}
+.motor small{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;
+  letter-spacing:.14em;color:#94a3b8}
+.motor .arc{position:absolute;inset:-7px;border-radius:50%;border:4px solid transparent;
+  border-top-color:#22c55e;opacity:0}
+.motor.slow .arc{opacity:1;animation:spin 2.4s linear infinite}
+.motor.fast .arc{opacity:1;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== Diagram + penjelasan berdampingan (tanpa scroll) ===== */
+.main-grid{display:grid;grid-template-columns:350px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
+.main-grid .panel{margin-bottom:0}
+.steps-panel{position:sticky;top:12px}
+@media(max-width:900px){
+  .main-grid{grid-template-columns:1fr}
+  .steps-panel{position:static}
+}
+
+/* ===== Kartu diagram (putih, seperti referensi) ===== */
+.diagram{background:#fff;color:#0f172a;border-radius:18px;padding:16px 14px 12px;
+  box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#475569;
+  padding:2px 6px 10px;border-bottom:1px solid #e2e8f0;margin-bottom:4px}
+.legend b{color:#0f172a}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+#svgHost svg{width:100%;height:auto;display:block}
+.diag-foot{text-align:center;color:#475569;font-size:13px;padding:8px 4px 2px;border-top:1px solid #e2e8f0}
+.diag-foot b{color:#0f172a}
+.term-legend{font-size:11px;color:#64748b;padding:0 6px 8px;border-bottom:1px solid #e2e8f0;margin-bottom:4px;line-height:1.6}
+.term-legend b{color:#0f172a}
+
+/* SVG: kabel, kontak, coil */
+.wire{stroke:#94a3b8;stroke-width:3;fill:none;transition:stroke .2s}
+.wire.live{stroke:#f59e0b;stroke-dasharray:7 6;animation:dashmove .5s linear infinite}
+.wire.liveN{stroke:#3b82f6;stroke-dasharray:7 6;animation:dashmove .5s linear infinite}
+@keyframes dashmove{to{stroke-dashoffset:-13}}
+.railL{stroke:#f59e0b;stroke-width:4}
+.railN{stroke:#3b82f6;stroke-width:4}
+.blade{stroke-width:4;stroke-linecap:round;transition:transform .3s ease;transform-box:view-box}
+.blade.open{transform:rotate(38deg)}
+.blade.open-nc{transform:rotate(-38deg)}
+.clabel{font-size:15px;font-weight:800;fill:#0f172a}
+.ctype{font-size:10px;fill:#64748b}
+.hit{cursor:pointer}
+.coil{fill:#fff;stroke-width:2.5;transition:filter .25s,fill .25s}
+.coil.on{fill:#e0f2fe;filter:drop-shadow(0 0 7px var(--c,#2563eb))}
+.coil-txt{font-size:17px;font-weight:800;fill:#0f172a;text-anchor:middle}
+.coil-sub{font-size:9.5px;font-weight:700;fill:#475569;text-anchor:middle;letter-spacing:.04em}
+.coil-term{font-size:10px;font-weight:700;fill:#475569;text-anchor:middle}
+
+/* ===== Kartu daya / kontrol + sorot langkah ===== */
+.card-title{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0f172a;
+  padding:2px 6px 10px;border-bottom:1px solid #e2e8f0;margin-bottom:8px}
+.card-title span{display:block;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#64748b;margin-top:2px}
+.focus-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.focus-btn{background:#111827;border:1px solid #f59e0b;color:#fde68a;border-radius:99px;
+  padding:8px 16px;cursor:pointer;font-size:13px;font-weight:700}
+.focus-btn.off{border-color:#334155;color:#94a3b8}
+.focus-hint{font-size:12px;color:#94a3b8}
+.diagram + .diagram{margin-top:12px}
+#powerHost svg{width:100%;height:auto;display:block}
+/* Diagram daya: kabel tebal per fasa (R merah, S kuning, T biru) */
+.pwire{stroke-width:5;fill:none;opacity:.35;transition:opacity .25s}
+.pwire.ph-R{stroke:#dc2626}.pwire.ph-S{stroke:#eab308}.pwire.ph-T{stroke:#2563eb}
+.pwire.live{opacity:1;stroke-dasharray:9 7;animation:dashmove .45s linear infinite}
+.pblade{stroke:#334155;stroke-width:5;stroke-linecap:round;transition:transform .3s ease;transform-box:view-box}
+.pblade.open{transform:rotate(-38deg)}
+.pbox{fill:#fff;stroke:#334155;stroke-width:2}
+.pbox-t{font-size:15px;font-weight:800;fill:#0f172a;text-anchor:middle}
+.pbox-s{font-size:10px;font-weight:600;fill:#64748b;text-anchor:middle}
+.plabel{font-size:13px;font-weight:800;fill:#0f172a}
+.psub{font-size:10px;fill:#64748b}
+.pterm{font-size:10px;font-weight:700;fill:#475569;text-anchor:middle}
+.pmotor circle.ring{fill:#fff;stroke:#334155;stroke-width:2.5}
+.pmotor .parc{fill:none;stroke:#22c55e;stroke-width:4;stroke-dasharray:34 110;opacity:0;
+  transform-box:fill-box;transform-origin:center}
+.pmotor.slow .parc{opacity:1;animation:spin 2.4s linear infinite}
+.pmotor.fast .parc{opacity:1;animation:spin .9s linear infinite}
+.pmotor text{font-size:20px;font-weight:800;fill:#0f172a;text-anchor:middle}
+/* Sorot langkah: redupkan yang tidak terkait, beri glow pada yang terkait */
+.dim{opacity:.30 !important;transition:opacity .3s ease}
+.hl{filter:drop-shadow(0 0 6px rgba(245,158,11,.95));transition:filter .3s ease}
+
+/* ===== Timer ===== */
+.timer-panel{background:#111827;border:1px solid #1f2937;border-radius:14px;padding:12px 14px;margin:12px 0}
+.timer-panel .row{display:flex;justify-content:space-between;font-size:13px;color:#cbd5e1;margin-bottom:8px}
+.timer-panel .row b{color:#c084fc}
+.bar{height:10px;background:#1f2937;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#c084fc);
+  border-radius:99px;transition:width .12s linear}
+
+/* ===== Tombol besar ===== */
+.controls{display:flex;gap:12px;margin:4px 0 14px;flex-wrap:wrap}
+.btn{flex:1;min-width:140px;border:none;border-radius:14px;padding:15px 10px;cursor:pointer;
+  font-size:18px;font-weight:800;letter-spacing:.03em;color:#fff}
+.btn small{display:block;font-size:11px;font-weight:600;opacity:.85;margin-top:2px;letter-spacing:.06em}
+.btn.start{background:#16a34a}
+.btn.start:active,.btn.start.held{background:#15803d;transform:scale(.98)}
+.btn.stop{background:#fff;color:#dc2626;border:2px solid #dc2626}
+.btn.stop:active{background:#fee2e2;transform:scale(.98)}
+.btn.maju{background:#2563eb}
+.btn.mundur{background:#d97706}
+.btn.m1{background:#2563eb}
+.btn.m2{background:#059669}
+.btn:active{transform:scale(.98)}
+.reset-row{text-align:right;margin:-6px 0 12px}
+.reset{background:none;border:1px solid #334155;color:#94a3b8;border-radius:99px;
+  padding:6px 14px;cursor:pointer;font-size:12px}
+.reset:hover{color:#f8fafc;border-color:#64748b}
+
+/* ===== Panel penjelasan ===== */
+.panel{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.panel h2{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:#f59e0b;margin-bottom:10px}
+.panel h2 .n{color:#64748b}
+.steps{list-style:none}
+.steps li{display:flex;gap:10px;padding:9px 10px;border-radius:10px;color:#94a3b8;
+  font-size:14px;line-height:1.5;border-left:3px solid transparent;
+  transition:color .3s ease,background .3s ease,border-color .3s ease}
+.steps li .no{flex:0 0 22px;height:22px;border-radius:50%;background:#1f2937;color:#cbd5e1;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+  transition:background .3s ease,color .3s ease}
+.steps li.done{color:#bbf7d0}
+.steps li.done .no{background:#16a34a;color:#fff}
+.steps li.active{color:#fde68a;background:rgba(245,158,11,.10);border-left-color:#f59e0b;
+  animation:stepIn .35s ease}
+.steps li.active .no{background:#f59e0b;color:#0f172a;animation:pop .35s ease}
+@keyframes stepIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.dynamic{margin-top:12px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);
+  border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;color:#fde68a}
+.dynamic.swap{animation:dynIn .45s ease}
+@keyframes dynIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dynamic b{color:#fff}
+.panel p{font-size:14px;line-height:1.65;color:#cbd5e1}
+.remember{margin-top:12px;background:#0b1220;border:1px dashed #334155;border-radius:12px;
+  padding:12px 14px;font-size:14px;line-height:1.6;color:#e5e7eb}
+.remember b{color:#f59e0b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+/* ===== Mode Bebas: editor berbasis form ===== */
+#editorPanel{margin-bottom:12px}
+.ed-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ed-note{font-size:12px;color:#94a3b8;line-height:1.5}
+.ed-branches{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ed-branch{background:#0b1220;border:1px solid #334155;border-radius:12px;padding:12px}
+.ed-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ed-row:first-child{margin-top:0}
+.ed-branch select,.ed-branch input[type=number]{background:#1f2937;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:13px;max-width:100%}
+.ed-check{font-size:13px;color:#cbd5e1;display:flex;gap:6px;align-items:center;cursor:pointer}
+.ed-btn{background:#1f2937;border:1px solid #334155;color:#e5e7eb;border-radius:99px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:700}
+.ed-btn:hover:not(:disabled){border-color:#f59e0b;color:#fde68a}
+.ed-btn.primary{border-color:#f59e0b;color:#fde68a}
+.ed-btn:disabled{opacity:.4;cursor:default}
+.ed-idx{color:#64748b;font-size:12px;font-weight:800;width:14px;text-align:center}
+.wiring-panel{margin-bottom:12px}
+.wiring-steps li{color:#cbd5e1}
+footer{text-align:center;color:#64748b;font-size:12px;margin-top:18px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Simulasi Interaktif &bull; Rangkaian Daya &amp; Kontrol</div>
+    <h1>Rangkaian Kontrol Motor</h1>
+    <p class="sub">Belajar Rangkaian Daya &amp; Kontrol &mdash; tekan tombolnya, lihat arusnya mengalir.</p>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist"></div>
+
+  <div class="status">
+    <div>
+      <div class="big" id="statusBig">MATI</div>
+      <div class="instr" id="statusSub">Pencet S1 START untuk mulai.</div>
+    </div>
+    <div class="motor" id="motor"><span class="arc"></span><b>M</b><small>MOTOR</small></div>
+  </div>
+
+  <div class="panel" id="editorPanel" style="display:none">
+    <h2>Mode Bebas — Susun Sendiri</h2>
+    <div class="ed-head">
+      <button class="ed-btn primary" onclick="edTemplate('dol')">Mulai dari DOL</button>
+      <button class="ed-btn" onclick="edTemplate('empty')">Mulai dari kosong</button>
+      <button class="ed-btn" onclick="edTemplate('dol')">Reset editor</button>
+      <span class="ed-note">Ubah apa pun di bawah ini — simulasi langsung ikut berubah. Satu coil sebaiknya dipakai di satu cabang saja.</span>
+    </div>
+    <div id="editorBody"></div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel steps-panel">
+      <h2>Apa yang terjadi?</h2>
+      <ol class="steps" id="steps"></ol>
+      <div class="dynamic" id="dynamic"></div>
+    </div>
+
+    <div class="diagram-col">
+      <div class="focus-row">
+        <button class="focus-btn" id="focusBtn">Sorot langkah aktif: ON</button>
+        <span class="focus-hint">Daya = listrik besar buat motor &bull; Kontrol = listrik kecil buat perintah</span>
+      </div>
+      <div class="diagram">
+        <div class="card-title">Rangkaian Daya<span>Listrik besar (3 fasa) — yang menggerakkan motor</span></div>
+        <div id="powerHost"></div>
+        <div class="diag-foot" id="powerFoot"></div>
+      </div>
+      <div class="diagram">
+        <div class="card-title">Rangkaian Kontrol<span>Listrik kecil — yang menyuruh kontaktor kerja</span></div>
+        <div class="legend" id="legend"></div>
+        <div class="term-legend">Nomor terminal: <b>13–14</b> = NO bantu &bull; <b>21–22</b> = NC bantu &bull; <b>A1–A2</b> = coil kontaktor &bull; <b>1–2</b> = STOP NC &bull; <b>3–4</b> = START NO &bull; <b>Timer 8 kaki:</b> 2–7 = power, 1–3 = NC, 1–4 = NO</div>
+        <div id="svgHost"></div>
+        <div class="diag-foot" id="diagFoot"></div>
+      </div>
+
+      <div class="timer-panel" id="timerPanel" style="display:none">
+        <div class="row"><span id="timerLabel">Timer K1T &mdash; 4 detik</span><b id="timerCount">0,0 dtk</b></div>
+        <div class="bar"><i id="timerFill"></i></div>
+      </div>
+
+      <div class="controls" id="controls"></div>
+      <div class="reset-row"><button class="reset" id="resetBtn">&#8635; RESET &mdash; matikan semua</button></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h2>Cara kerja</h2>
+      <p id="howText"></p>
+    </div>
+    <div class="panel">
+      <h2>Ingat ini aja</h2>
+      <div class="remember" id="rememberText" style="margin-top:0"></div>
+    </div>
+  </div>
+
+  <div class="panel wiring-panel">
+    <h2>Cara Merangkai</h2>
+    <ol class="steps wiring-steps" id="wiringSteps"></ol>
+  </div>
+
+  <footer>Rangkaian kontrol motor 3 fasa (disederhanakan ke 1 fasa L&ndash;N untuk belajar).<br>
+  Di instalasi nyata selalu pakai MCB, overload relay (TOR), dan ikuti PUIL &mdash; trainer ini untuk belajar logika, bukan panduan instalasi.</footer>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   MODEL SIMULASI (murni logika listrik, tanpa DOM di sini)
+   - Kontak NO menutup kalau coil/tombol acuannya ON/ditekan.
+   - Kontak NC membuka kalau coil/tombol acuannya ON/ditekan.
+   - Cabang (branch) berenergi kalau semua kontak seri menutup;
+     grup paralel menutup kalau salah satu cabangnya menutup.
+   - Timer: coil timer ON -> hitung mundur; kontak timer NO
+     menutup / NC membuka setelah delay tercapai.
+   ============================================================ */
+
+/* ---------- Pembantu definisi kontak ---------- */
+const NO = (ref,label)=>({kind:"contact",ref,type:"NO",label:label||ref});
+const NC = (ref,label)=>({kind:"contact",ref,type:"NC",label:label||ref});
+const B_NO = (ref,label)=>({kind:"button",ref,type:"NO",label:label||ref});
+const B_NC = (ref,label)=>({kind:"button",ref,type:"NC",label:label||ref});
+const T_NO = (timer,label)=>({kind:"timerContact",timer,type:"NO",label:label||timer});
+const T_NC = (timer,label)=>({kind:"timerContact",timer,type:"NC",label:label||timer});
+const PAR = (...items)=>({kind:"parallel",items});
+
+/* ---------- 7 rangkaian ---------- */
+const CIRCUITS = [
+/* 1 — DOL */
+{
+  id:"dol", tab:"DOL", tabSub:"langsung jalan",
+  name:"DOL — Motor Start-Stop",
+  coils:[
+    {id:"K1", label:"K1", sub:"UTAMA", color:"#2563eb"},
+  ],
+  timers:[],
+  branches:[
+    {coil:"K1", series:[PAR(B_NO("S1"),NO("K1")), B_NC("S0")]},
+  ],
+  buttons:[
+    {btn:"S1", label:"START", sub:"S1 • NO", cls:"start"},
+    {btn:"S0", label:"STOP",  sub:"S0 • NC", cls:"stop"},
+  ],
+  foot:"Tombol S1 / S0 bisa dipencet langsung di diagram, atau pakai tombol besar di bawah.",
+  power:{kind:"dol",rows:[{coil:"K1",motor:"M1"}],star:null,delta:null,
+    motors:[{id:"M1",label:"MOTOR",coil:null}],
+    foot:"MCB → kontak utama K1 (1–2, 3–4, 5–6) → TOR → motor. Kontak utama menutup kalau coil K1 ON."},
+  focus:[["MCB","S1"],null,null,["K1","TOR","MOTOR"]],
+  steps:[
+    "Tekan S1 START (NO) — arus mengalir ke coil K1.",
+    "K1 ON → kontak NO K1 menutup dan mengunci diri (seal-in). Motor tetap jalan walau S1 sudah dilepas.",
+    "Motor jalan terus sampai ada yang menekan STOP.",
+    "Tekan S0 STOP (NC) — rangkaian putus, K1 mati, seal-in lepas, motor berhenti.",
+  ],
+  phase:s=> s.coils.K1 ? 3 : 0,
+  dynamic:s=> s.coils.K1
+    ? "<b>K1 ON, motor JALAN.</b> Kontak K1 (seal-in) sudah menutup, jadi walau S1 dilepas arus tetap mengalir lewat K1 sendiri. Untuk berhenti, tekan S0 STOP."
+    : "<b>Motor MATI.</b> S1 belum ditekan, coil K1 belum berenergi, kontak seal-in K1 masih terbuka. Pencet S1 START untuk mulai.",
+  status:s=> s.coils.K1
+    ? {label:"JALAN", cls:"on", sub:"K1 ON — motor berputar.", speed:"fast"}
+    : {label:"MATI", cls:"", sub:"Pencet S1 START untuk mulai.", speed:"off"},
+  how:"DOL (Direct On Line) adalah rangkaian paling dasar: motor langsung disambung ke sumber lewat satu kontaktor K1. Tombol START memberi arus ke coil K1, lalu kontak bantu NO K1 mengunci diri sendiri (seal-in) sehingga motor tetap jalan setelah tombol dilepas. Tombol STOP yang NC memutus rangkaian dan mematikan semuanya.",
+  remember:"<b>S1 ditekan → K1 ON → K1 mengunci diri → motor jalan sampai S0 ditekan.</b>",
+  wiring:[
+    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Rangkaian kontrol: L → 1 (STOP, NC) → 2 (STOP) → 3 (START, NO) → 4 (START) → A1 coil K1; A2 coil K1 → N.",
+    "Seal-in: dari 2 (STOP) sambung ke 13 (NO bantu K1), lalu 14 (K1) → A1 coil K1. Begitu START dilepas, K1 tetap dapat arus lewat kontaknya sendiri.",
+    "Rangkaian daya (3 fasa): MCB → kontak utama K1 (L1–T1, L2–T2, L3–T3) → overload relay (TOR) → motor. Setel TOR sesuai arus nominal motor.",
+    "Tes: nyalakan MCB, tekan START → kontaktor bunyi 'ctak' dan motor jalan; lepas START, motor tetap jalan; tekan STOP → motor mati.",
+  ],
+},
+/* 2 — Star-Delta */
+{
+  id:"star-delta", tab:"Star-Delta", tabSub:"start pelan dulu",
+  name:"Star-Delta — Start Pelan, Pindah Otomatis",
+  coils:[
+    {id:"K1", label:"K1", sub:"UTAMA", color:"#2563eb"},
+    {id:"K1T",label:"K1T",sub:"TIMER", color:"#7c3aed", timer:true},
+    {id:"K2", label:"K2", sub:"STAR Y", color:"#d97706"},
+    {id:"K3", label:"K3", sub:"DELTA Δ",color:"#059669"},
+  ],
+  timers:[{id:"K1T", delay:4}],
+  branches:[
+    {coil:"K1",  series:[PAR(B_NO("S1"),NO("K1")), B_NC("S0")]},
+    {coil:"K1T", series:[NO("K1")]},
+    {coil:"K2",  series:[NO("K1"), T_NC("K1T"), NC("K3")]},
+    {coil:"K3",  series:[NO("K1"), T_NO("K1T"), NC("K2")]},
+  ],
+  buttons:[
+    {btn:"S1", label:"START", sub:"S1 • NO", cls:"start"},
+    {btn:"S0", label:"STOP",  sub:"S0 • NC", cls:"stop"},
+  ],
+  foot:"Perhatikan: K2 (Star) dan K3 (Delta) tidak pernah ON bersamaan — dikunci kontak NC silang.",
+  power:{kind:"star-delta",rows:[{coil:"K1",motor:"M1"}],star:{coil:"K2"},delta:{coil:"K3"},
+    motors:[{id:"M1",label:"MOTOR",coil:null}],
+    foot:"K1 utama mengalirkan daya ke U1/V1/W1. K2 Star menghubung-singkat U2–V2–W2. K3 Delta menyambung U1–W2, V1–U2, W1–V2."},
+  focus:[["MCB","S1"],["K1","TIMER"],null,["K1","K2","TOR","MOTOR"],null,["TIMER","K2"],["K1","K3","TOR","MOTOR"]],
+  steps:[
+    "Tekan S1 START → K1 (Utama) ON dan mengunci diri (seal-in).",
+    "Kontak NO K1 menutup → coil timer K1T ikut berenergi dan mulai menghitung 4 detik.",
+    "K2 Star ON (lewat K1 NO + K1T NC yang masih menutup + K3 NC) — motor jalan pelan dalam hubungan Star (Y), arus start kecil.",
+    "Timer K1T jalan 4 detik — lihat bar ungu di bawah diagram.",
+    "Timer selesai → kontak NC K1T membuka → K2 Star lepas. Kontak NC K2 di cabang Delta ikut menutup kembali.",
+    "Kontak NO K1T menutup → K3 Delta ON — motor pindah ke hubungan Delta (Δ) dan jalan penuh.",
+  ],
+  phase:s=>{
+    if(!s.coils.K1) return 0;
+    if(s.coils.K3) return 6;
+    if(s.timers.K1T && s.timers.K1T.done) return 5;
+    if(s.coils.K2) return 3;
+    return 1;
+  },
+  dynamic:s=>{
+    if(s.coils.K3) return "<b>K3 Delta ON — motor jalan PENUH (Delta).</b> K2 Star sudah lepas, timer selesai. Inilah posisi jalan normal motor Star-Delta. Tekan S0 STOP untuk berhenti.";
+    if(s.coils.K2 && s.timers.K1T && !s.timers.K1T.done) return "<b>K2 Star ON — motor jalan PELAN (Star).</b> Timer K1T sedang menghitung ("+s.timers.K1T.elapsed.toFixed(1).replace(".",",")+" dari 4 detik). Sabar — sebentar lagi pindah ke Delta otomatis.";
+    if(s.coils.K1) return "<b>K1 Utama ON.</b> Timer K1T mulai jalan. Motor sebentar lagi start dalam Star.";
+    return "<b>Motor MATI.</b> Pencet S1 START. Nanti K1 + K2 nyala dulu (Star), timer selesai 4 detik, K2 lepas, K3 Delta masuk.";
+  },
+  status:s=>{
+    if(s.coils.K3) return {label:"DELTA Δ", cls:"delta", sub:"K3 ON — motor jalan penuh.", speed:"fast"};
+    if(s.coils.K2) return {label:"STAR Y", cls:"star", sub:"K2 ON — motor jalan pelan.", speed:"slow"};
+    if(s.coils.K1) return {label:"START…", cls:"star", sub:"K1 ON — timer jalan.", speed:"off"};
+    return {label:"MATI", cls:"", sub:"Pencet S1 START. Nanti K1 + K2 nyala dulu (Star).", speed:"off"};
+  },
+  how:"Motor besar kalau langsung start Delta arusnya bisa 6–7 kali arus normal. Karena itu start dulu dalam hubungan Star (tegangan per lilitan lebih kecil, arus start kecil, putaran pelan), lalu setelah motor hampir mencapai kecepatan penuh, timer memindahkan ke Delta untuk jalan normal. Perpindahan ini otomatis oleh kontak timer K1T.",
+  remember:"<b>K1 selalu ON. K2 Star dulu, timer selesai K2 lepas, K3 Delta masuk.</b>",
+  wiring:[
+    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Rangkaian kontrol: L → 1 (STOP) → 2 (STOP) → 3 (START) → 4 (START) → A1 coil K1 (Utama); A2 K1 → N. Seal-in: 2 (STOP) → 13 K1, 14 K1 → A1 K1.",
+    "Timer colok 8 kaki (Omron H3Y / AH3-3): tancapkan di soketnya. Power timer 2–7 — 2 dari 14 K1 (NO), 7 ke N — jadi timer baru hidup setelah K1 ON. Atur delay 4 detik.",
+    "Kontak timer (common 1): 1 timer → 14 K1. K2 Star: A1 K2 ← 22 K3 (NC) ← 21 K3 ← 3 timer (NC, 1–3). K3 Delta: A1 K3 ← 22 K2 (NC) ← 21 K2 ← 4 timer (NO, 1–4). A2 K2 dan A2 K3 → N. Jangan tertukar NC/NO timer.",
+    "Motor 6 terminal (U1/V1/W1/U2/V2/W2): K1 (Utama) → U1, V1, W1. K2 (Star) menghubungkan U2–V2–W2 jadi satu (hubung singkat). K3 (Delta) menyambung U1–W2, V1–U2, W1–V2.",
+    "Catatan: kontak NO K1 muncul 4× di gambar — itu satu kontak fisik yang sama, kabel dari 14 K1 dicabang ke timer dan cabang lain. Kalau butuh kontak bantu yang benar-benar terpisah, pasang blok kontak bantu (aux block) di atas kontaktor. Tes: START → 'ctak' K1+K2, motor jalan pelan (Star); 4 detik kemudian K2 lepas, K3 masuk ('ctak' kedua), motor jalan penuh (Delta).",
+  ],
+},
+/* 3 — Forward-Reverse */
+{
+  id:"forward-reverse", tab:"Forward-Reverse", tabSub:"maju – mundur",
+  name:"Forward-Reverse — Maju & Mundur",
+  coils:[
+    {id:"K1", label:"K1", sub:"MAJU",   color:"#2563eb"},
+    {id:"K2", label:"K2", sub:"MUNDUR", color:"#d97706"},
+  ],
+  timers:[],
+  branches:[
+    {coil:"K1", series:[PAR(B_NO("S1","S1"),NO("K1")), B_NC("S0"), NC("K2")]},
+    {coil:"K2", series:[PAR(B_NO("S2","S2"),NO("K2")), B_NC("S0"), NC("K1")]},
+  ],
+  buttons:[
+    {btn:"S1", label:"MAJU",   sub:"S1 • NO", cls:"maju"},
+    {btn:"S2", label:"MUNDUR", sub:"S2 • NO", cls:"mundur"},
+    {btn:"S0", label:"STOP",   sub:"S0 • NC", cls:"stop"},
+  ],
+  foot:"MAJU dan MUNDUR tidak bisa ON bersamaan — kontak NC silang menguncinya. Mau ganti arah? STOP dulu.",
+  power:{kind:"fwdrev",rows:[{coil:"K1",motor:"M1",label:"MAJU",swap:false},{coil:"K2",motor:"M1",label:"MUNDUR",swap:true}],star:null,delta:null,
+    motors:[{id:"M1",label:"MOTOR",coil:null}],
+    foot:"K1 maju: R→U, S→V, T→W. K2 mundur menukar dua fasa: R→W, S→V, T→U — motor berbalik arah."},
+  focus:[["MCB","S1","S2"],null,null,null,["TOR","MOTOR"]],
+  steps:[
+    "Tekan MAJU (S1) atau MUNDUR (S2) — arus mengalir ke coil arah yang dipilih.",
+    "Kontaktor arah ON dan mengunci diri (seal-in) lewat kontak NO-nya sendiri.",
+    "Kontak NC kontaktor yang ON membuka di cabang arah lawan — arah lawan terkunci, tidak bisa ikut ON.",
+    "Motor berputar sesuai arah yang dipilih (dua fasa ditukar oleh kontaktor).",
+    "Tekan S0 STOP — semua mati. Baru setelah itu boleh tekan arah sebaliknya.",
+  ],
+  phase:s=> (s.coils.K1||s.coils.K2) ? 4 : 0,
+  dynamic:s=>{
+    if(s.coils.K1) return "<b>K1 MAJU ON — motor berputar MAJU.</b> Kontak NC K1 membuka di cabang MUNDUR, jadi tombol MUNDUR sekarang tidak mempan (terkunci). Tekan STOP dulu kalau mau mundur.";
+    if(s.coils.K2) return "<b>K2 MUNDUR ON — motor berputar MUNDUR.</b> Kontak NC K2 membuka di cabang MAJU, jadi tombol MAJU sekarang tidak mempan (terkunci). Tekan STOP dulu kalau mau maju.";
+    return "<b>Motor MATI.</b> Pilih arah: tekan MAJU (S1) atau MUNDUR (S2). Keduanya tidak bisa jalan bareng — interlock NC silang yang menjaga.";
+  },
+  status:s=>{
+    if(s.coils.K1) return {label:"MAJU", cls:"on", sub:"K1 ON — motor berputar maju.", speed:"fast"};
+    if(s.coils.K2) return {label:"MUNDUR", cls:"on", sub:"K2 ON — motor berputar mundur.", speed:"fast"};
+    return {label:"MATI", cls:"", sub:"Pilih arah: MAJU atau MUNDUR.", speed:"off"};
+  },
+  how:"Untuk membalik arah putar motor 3 fasa cukup tukar dua dari tiga fasa — itu yang dilakukan dua kontaktor K1 (maju) dan K2 (mundur). Keduanya tidak boleh ON bersamaan karena akan korslet antar fasa, jadi tiap cabang dipasangi kontak NC kontaktor lawan sebagai interlock silang.",
+  remember:"<b>Maju dan mundur dikunci silang — tidak bisa bareng. Ganti arah harus STOP dulu.</b>",
+  wiring:[
+    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "MAJU: L → 1 (STOP) → 2 (STOP) → 3 (MAJU/S1) → 4 (MAJU) → A1 K1; seal-in 2 (STOP) → 13 K1, 14 K1 → A1 K1. MUNDUR: dari 2 (STOP) → 3 (MUNDUR/S2) → 4 (MUNDUR) → A1 K2; seal-in 13–14 K2. A2 K1 dan A2 K2 → N.",
+    "Interlock silang: pasang kontak NC K2 (21–22) seri di cabang K1, dan kontak NC K1 (21–22) seri di cabang K2 — kalau satu arah ON, arah lawan terkunci dan tidak bisa ikut ON.",
+    "Daya: K1 (maju) L1→U, L2→V, L3→W; K2 (mundur) menukar dua fasa, misal L1→V, L2→U, L3→W. Kedua kontaktor tidak boleh ON bersamaan — itu korslet antar fasa.",
+    "Tes: tekan MAJU → motor maju; tekan MUNDUR saat maju → tidak mempan (terkunci); tekan STOP dulu, baru MUNDUR → motor berbalik arah.",
+  ],
+},
+/* 4 — Jogging */
+{
+  id:"jogging", tab:"Jogging", tabSub:"tekan jalan, lepas mati",
+  name:"Jogging (Inching) — Jalan Selama Ditekan",
+  coils:[
+    {id:"K1", label:"K1", sub:"UTAMA", color:"#2563eb"},
+  ],
+  timers:[],
+  branches:[
+    {coil:"K1", series:[B_NO("S1"), B_NC("S0")]},
+  ],
+  buttons:[
+    {btn:"S1", label:"START — TAHAN", sub:"S1 • NO • tahan terus", cls:"start", hold:true},
+    {btn:"S0", label:"STOP", sub:"S0 • NC", cls:"stop"},
+  ],
+  foot:"Tidak ada seal-in di rangkaian ini. START harus DITAHAN — lepas sedikit saja motor langsung mati.",
+  power:{kind:"dol",rows:[{coil:"K1",motor:"M1"}],star:null,delta:null,
+    motors:[{id:"M1",label:"MOTOR",coil:null}],
+    foot:"MCB → kontak utama K1 (1–2, 3–4, 5–6) → TOR → motor. Kontak utama menutup selama S1 ditahan."},
+  focus:[["MCB","S1"],null,["K1","TOR","MOTOR"]],
+  steps:[
+    "Tekan dan TAHAN S1 START — arus mengalir ke coil K1 selama tombol ditahan.",
+    "K1 ON — motor jalan. Tidak ada kontak seal-in, jadi tidak ada yang mengunci.",
+    "Lepas S1 → arus ke K1 putus seketika → K1 mati → motor berhenti.",
+  ],
+  phase:s=> s.coils.K1 ? 2 : 0,
+  dynamic:s=> s.coils.K1
+    ? "<b>K1 ON — motor JALAN selama S1 ditahan.</b> Begitu jari dilepas, K1 langsung mati karena tidak ada seal-in. Cocok untuk gerak sedikit-sedikit (jogging / inching)."
+    : "<b>Motor MATI.</b> Tekan dan TAHAN tombol START — motor hanya jalan selama tombol ditahan.",
+  status:s=> s.coils.K1
+    ? {label:"JALAN", cls:"on", sub:"K1 ON — tahan terus, lepas = mati.", speed:"fast"}
+    : {label:"MATI", cls:"", sub:"Tekan dan TAHAN S1 START.", speed:"off"},
+  how:"Jogging dipakai saat operator butuh gerakan kecil dan terkontrol, misalnya mengatur posisi mesin atau konveyor selangkah demi selangkah. Bedanya dengan DOL: tidak ada kontak seal-in, jadi motor hanya hidup selama tombol START ditekan.",
+  remember:"<b>Tanpa seal-in: tekan jalan, lepas mati.</b>",
+  wiring:[
+    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Rangkaian kontrol: L → 1 (STOP) → 2 (STOP) → 3 (START) → 4 (START) → A1 K1; A2 K1 → N. Tidak ada seal-in — jangan pasang kabel 13–14.",
+    "Rangkaian daya (3 fasa): MCB → kontak utama K1 → overload relay (TOR) → motor.",
+    "Tes: tekan dan TAHAN START → kontaktor 'ctak', motor jalan; lepas START → motor langsung mati.",
+  ],
+},
+/* 5 — Sequential 2 Motor */
+{
+  id:"sequential", tab:"Sequential 2 Motor", tabSub:"M1 dulu, baru M2",
+  name:"Sequential — Motor 1 Dulu, Baru Motor 2",
+  coils:[
+    {id:"K1", label:"K1", sub:"MOTOR 1", color:"#2563eb"},
+    {id:"K2", label:"K2", sub:"MOTOR 2", color:"#059669"},
+  ],
+  timers:[],
+  branches:[
+    {coil:"K1", series:[PAR(B_NO("S1"),NO("K1")), B_NC("S0")]},
+    {coil:"K2", series:[PAR(B_NO("S2","S2"),NO("K2")), B_NC("S0"), NO("K1")]},
+  ],
+  buttons:[
+    {btn:"S1", label:"START M1", sub:"S1 • NO", cls:"m1"},
+    {btn:"S2", label:"START M2", sub:"S2 • NO", cls:"m2"},
+    {btn:"S0", label:"STOP",     sub:"S0 • NC", cls:"stop"},
+  ],
+  foot:"M2 tidak bisa start sebelum M1 jalan — kontak NO K1 di cabang M2 adalah syaratnya.",
+  power:{kind:"sequential",rows:[{coil:"K1",motor:"M1",label:"MOTOR 1"},{coil:"K2",motor:"M2",label:"MOTOR 2"}],star:null,delta:null,
+    motors:[{id:"M1",label:"MOTOR 1",coil:"K1"},{id:"M2",label:"MOTOR 2",coil:"K2"}],
+    foot:"M1 dan M2 masing-masing punya kontaktor utama dan TOR sendiri, dari MCB yang sama."},
+  focus:[["MCB","S1"],null,null,["K1","TOR","M1"],["K1","K2","TOR","M1","M2"]],
+  steps:[
+    "Tekan START M1 (S1) → K1 ON dan mengunci diri, Motor 1 jalan.",
+    "Kontak NO K1 menutup — ini syarat (izin) supaya Motor 2 boleh start.",
+    "Tekan START M2 (S2) → K2 ON dan mengunci diri, Motor 2 jalan.",
+    "Coba tekan START M2 sebelum M1 jalan: tidak mempan, karena kontak K1 masih terbuka.",
+    "Tekan S0 STOP — M1 dan M2 mati semua.",
+  ],
+  phase:s=>{
+    if(s.coils.K1 && s.coils.K2) return 4;
+    if(s.coils.K1) return 3;
+    return 0;
+  },
+  dynamic:s=>{
+    if(s.coils.K1 && s.coils.K2) return "<b>M1 dan M2 JALAN.</b> K1 ON (Motor 1), kontak K1 sudah memberi izin, lalu K2 ON (Motor 2). Urutan terjaga: M1 dulu, baru M2.";
+    if(s.coils.K1) return "<b>M1 JALAN, M2 masih mati.</b> Kontak NO K1 sudah menutup — sekarang START M2 baru bisa ditekan.";
+    return "<b>Kedua motor MATI.</b> Urutannya wajib M1 dulu: tekan START M1, baru START M2. Kalau M2 ditekan duluan, tidak akan jalan.";
+  },
+  status:s=>{
+    if(s.coils.K1 && s.coils.K2) return {label:"M1 + M2 JALAN", cls:"on", sub:"K1 dan K2 ON.", speed:"fast"};
+    if(s.coils.K1) return {label:"M1 JALAN", cls:"on", sub:"K1 ON — M2 sudah boleh start.", speed:"fast"};
+    return {label:"MATI", cls:"", sub:"Tekan START M1 dulu, baru START M2.", speed:"off"};
+  },
+  how:"Di pabrik banyak proses berurutan: misalnya kipas / pompa / konveyor harus jalan dulu sebelum mesin utama boleh start. Caranya: pasang kontak NO kontaktor pertama secara seri di cabang kontaktor kedua, sehingga yang kedua hanya bisa ON kalau yang pertama sudah ON.",
+  remember:"<b>M2 cuma boleh jalan kalau M1 sudah jalan — kontak K1 yang memberi izin.</b>",
+  wiring:[
+    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "M1: L → 1 (STOP) → 2 (STOP) → 3 (START M1) → 4 (START M1) → A1 K1; seal-in 2 (STOP) → 13 K1, 14 K1 → A1 K1; A2 K1 → N.",
+    "M2: dari 2 (STOP) → 3 (START M2) → 4 (START M2) → 13 K1 (NO, syarat) → 14 K1 → A1 K2; seal-in 13–14 K2; A2 K2 → N. Jadi M2 cuma bisa ON kalau K1 sudah ON.",
+    "Catatan: kontak NO K1 dipakai 2× (seal-in M1 + syarat M2) — itu satu kontak fisik yang sama, kabel dari 14 K1 dicabang; kalau butuh kontak terpisah, tambah blok kontak bantu (aux block).",
+    "Tes: tekan START M2 duluan → tidak mempan; tekan START M1 → M1 jalan; baru START M2 → M2 jalan; STOP → keduanya mati.",
+  ],
+},
+/* 6 — Timer Start Otomatis */
+{
+  id:"timer-auto", tab:"Timer Start Otomatis", tabSub:"motor nyala 3 detik kemudian",
+  name:"Timer Start Otomatis — Motor Nyala Setelah 3 Detik",
+  coils:[
+    {id:"K1", label:"K1", sub:"KONTROL", color:"#2563eb"},
+    {id:"K1T",label:"K1T",sub:"TIMER",   color:"#7c3aed", timer:true},
+    {id:"K2", label:"K2", sub:"MOTOR",   color:"#059669"},
+  ],
+  timers:[{id:"K1T", delay:3}],
+  branches:[
+    {coil:"K1",  series:[PAR(B_NO("S1"),NO("K1")), B_NC("S0")]},
+    {coil:"K1T", series:[NO("K1")]},
+    {coil:"K2",  series:[NO("K1"), T_NO("K1T")]},
+  ],
+  buttons:[
+    {btn:"S1", label:"START", sub:"S1 • NO", cls:"start"},
+    {btn:"S0", label:"STOP",  sub:"S0 • NC", cls:"stop"},
+  ],
+  foot:"Motor tidak langsung nyala saat START ditekan — tunggu timer 3 detik dulu.",
+  power:{kind:"dol",rows:[{coil:"K2",motor:"M1"}],star:null,delta:null,
+    motors:[{id:"M1",label:"MOTOR",coil:null}],
+    foot:"MCB → kontak utama K2 (motor) → TOR → motor. K2 baru menutup setelah timer K1T selesai 3 detik."},
+  focus:[["MCB","S1"],null,["K1","TIMER"],["K2","TOR","MOTOR"]],
+  steps:[
+    "Tekan S1 START → K1 (kontrol) ON dan mengunci diri (seal-in).",
+    "Kontak NO K1 menutup → coil timer K1T berenergi dan mulai menghitung 3 detik.",
+    "Setelah 3 detik, kontak NO K1T menutup → K2 (motor) ON, motor jalan.",
+    "Tekan S0 STOP — K1, timer, dan motor mati semua.",
+  ],
+  phase:s=>{
+    if(s.coils.K2) return 3;
+    if(s.coils.K1) return 2;
+    return 0;
+  },
+  dynamic:s=>{
+    if(s.coils.K2) return "<b>K2 Motor ON — motor JALAN.</b> Timer 3 detik sudah selesai, kontak NO K1T menutup dan menyalakan motor.";
+    if(s.coils.K1) return "<b>K1 kontrol ON, timer K1T sedang menghitung</b> ("+(s.timers.K1T?s.timers.K1T.elapsed.toFixed(1).replace(".",","):"0")+" dari 3 detik). Motor belum nyala — tunggu kontak timer menutup.";
+    return "<b>Motor MATI.</b> Pencet S1 START — motor baru nyala 3 detik kemudian, setelah timer selesai.";
+  },
+  status:s=>{
+    if(s.coils.K2) return {label:"JALAN", cls:"on", sub:"K2 ON — motor berputar.", speed:"fast"};
+    if(s.coils.K1) return {label:"MENUNGGU TIMER", cls:"star", sub:"K1 ON — timer menghitung 3 detik.", speed:"off"};
+    return {label:"MATI", cls:"", sub:"Pencet S1 START — motor nyala 3 detik kemudian.", speed:"off"};
+  },
+  how:"Rangkaian ini memberi jeda sebelum motor jalan — misalnya untuk memberi waktu sistem lain siap, atau sebagai peringatan (lampu/buzzer bisa dipasang paralel dengan timer). Kuncinya: motor tidak disambung langsung ke START, tapi lewat kontak timer yang baru menutup setelah delay.",
+  remember:"<b>START dulu, timer jalan 3 detik, baru motor nyala.</b>",
+  wiring:[
+    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Rangkaian kontrol: L → 1 (STOP) → 2 (STOP) → 3 (START) → 4 (START) → A1 K1; seal-in 2 (STOP) → 13 K1, 14 K1 → A1 K1; A2 K1 → N.",
+    "Timer colok 8 kaki (Omron H3Y / AH3-3): tancapkan di soketnya. Power timer 2–7 — 2 dari 14 K1 (NO), 7 ke N — jadi timer hidup setelah K1 ON. Atur delay 3 detik.",
+    "Motor: kontak NO timer 1–4 — 1 timer dari 14 K1, 4 timer → A1 K2; A2 K2 → N. Kontak NC timer 1–3 tidak dipakai di rangkaian ini. Catatan: NO K1 muncul 3× di gambar — satu kontak fisik, kabel dari 14 dicabang; kalau kurang, tambah aux block.",
+    "Tes: tekan START → 'ctak' K1; tunggu 3 detik → 'ctak' kedua, motor jalan; tekan STOP → semua mati.",
+  ],
+},
+/* 7 — Forward-Reverse Star-Delta */
+{
+  id:"fwdrev-star-delta", tab:"Fwd-Rev Star-Delta", tabSub:"gabungan, advanced",
+  name:"Forward-Reverse Star-Delta — Gabungan (Advanced)",
+  coils:[
+    {id:"K1", label:"K1", sub:"MAJU",   color:"#2563eb"},
+    {id:"K2", label:"K2", sub:"MUNDUR", color:"#d97706"},
+    {id:"KT", label:"KT", sub:"TIMER",  color:"#7c3aed", timer:true},
+    {id:"K3", label:"K3", sub:"STAR Y", color:"#059669"},
+    {id:"K4", label:"K4", sub:"DELTA Δ",color:"#0d9488"},
+  ],
+  timers:[{id:"KT", delay:4}],
+  branches:[
+    {coil:"K1", series:[PAR(B_NO("S1","S1"),NO("K1")), B_NC("S0"), NC("K2")]},
+    {coil:"K2", series:[PAR(B_NO("S2","S2"),NO("K2")), B_NC("S0"), NC("K1")]},
+    {coil:"KT", series:[PAR(NO("K1"),NO("K2"))]},
+    {coil:"K3", series:[PAR(NO("K1"),NO("K2")), T_NC("KT"), NC("K4")]},
+    {coil:"K4", series:[PAR(NO("K1"),NO("K2")), T_NO("KT"), NC("K3")]},
+  ],
+  buttons:[
+    {btn:"S1", label:"MAJU",   sub:"S1 • NO", cls:"maju"},
+    {btn:"S2", label:"MUNDUR", sub:"S2 • NO", cls:"mundur"},
+    {btn:"S0", label:"STOP",   sub:"S0 • NC", cls:"stop"},
+  ],
+  foot:"Dua interlock sekaligus: arah maju-mundur dikunci silang, Star-Delta dikunci silang. STOP dulu sebelum ganti arah.",
+  power:{kind:"fwdrev-star-delta",rows:[{coil:"K1",motor:"M1",label:"MAJU",swap:false},{coil:"K2",motor:"M1",label:"MUNDUR",swap:true}],star:{coil:"K3"},delta:{coil:"K4"},
+    motors:[{id:"M1",label:"MOTOR",coil:null}],
+    foot:"K1/K2 memilih arah (tukar 2 fasa), lalu K3 Star (U2–V2–W2 disingkat) dan K4 Delta (U1–W2, V1–U2, W1–V2)."},
+  focus:[["MCB","S1","S2"],["K1","K2","TIMER"],null,["K3","TOR","MOTOR"],null,["TIMER"],["K4","TOR","MOTOR"]],
+  steps:[
+    "Tekan MAJU (S1) atau MUNDUR (S2) → kontaktor arah ON dan mengunci diri; kontak NC-nya membuka di cabang arah lawan.",
+    "Kontak NO arah yang ON menutup → coil timer KT ikut berenergi dan mulai menghitung 4 detik.",
+    "K3 Star ON (lewat arah + KT NC + K4 NC) — motor jalan pelan (Star) sesuai arah yang dipilih.",
+    "Timer KT jalan 4 detik.",
+    "Timer selesai → kontak NC KT membuka → K3 Star lepas.",
+    "Kontak NO KT menutup → K4 Delta ON — motor jalan penuh (Delta), tetap di arah yang sama.",
+    "Tekan S0 STOP — semua mati. Ganti arah hanya boleh setelah STOP.",
+  ],
+  phase:s=>{
+    const dir = s.coils.K1 || s.coils.K2;
+    if(!dir) return 0;
+    if(s.coils.K4) return 6;
+    if(s.timers.KT && s.timers.KT.done) return 5;
+    if(s.coils.K3) return 3;
+    return 1;
+  },
+  dynamic:s=>{
+    const arah = s.coils.K1 ? "MAJU" : s.coils.K2 ? "MUNDUR" : "";
+    if(s.coils.K4) return "<b>K4 Delta ON — motor jalan PENUH (Delta), arah "+arah+".</b> Star sudah lepas, timer selesai. Tekan STOP dulu kalau mau ganti arah.";
+    if(s.coils.K3) return "<b>K3 Star ON — motor jalan PELAN (Star), arah "+arah+".</b> Timer KT menghitung ("+(s.timers.KT?s.timers.KT.elapsed.toFixed(1).replace(".",","):"0")+" dari 4 detik), sebentar lagi pindah ke Delta.";
+    if(s.coils.K1||s.coils.K2) return "<b>K"+(s.coils.K1?"1 MAJU":"2 MUNDUR")+" ON.</b> Timer KT mulai jalan, Star sebentar lagi masuk.";
+    return "<b>Motor MATI.</b> Pilih arah dulu (MAJU/MUNDUR), lalu motor start pelan Star dan otomatis pindah ke Delta setelah 4 detik.";
+  },
+  status:s=>{
+    const arah = s.coils.K1 ? "MAJU" : s.coils.K2 ? "MUNDUR" : "";
+    if(s.coils.K4) return {label:arah+" • DELTA Δ", cls:"delta", sub:"K4 ON — motor jalan penuh.", speed:"fast"};
+    if(s.coils.K3) return {label:arah+" • STAR Y", cls:"star", sub:"K3 ON — motor jalan pelan.", speed:"slow"};
+    if(s.coils.K1||s.coils.K2) return {label:arah+"…", cls:"star", sub:"Arah ON — timer jalan.", speed:"off"};
+    return {label:"MATI", cls:"", sub:"Pilih arah: MAJU atau MUNDUR.", speed:"off"};
+  },
+  how:"Ini gabungan dua konsep: Forward-Reverse (dua kontaktor arah dengan interlock silang) dan Star-Delta (start pelan lalu pindah Delta pakai timer). Timer KT disalakan oleh arah mana pun yang ON, lalu Star dan Delta bergantian lewat kontak timer — dengan interlock NC silang supaya Star dan Delta tidak pernah ON bersamaan.",
+  remember:"<b>Pilih arah dulu (dikunci silang), lalu Star dulu, timer selesai Delta masuk.</b>",
+  wiring:[
+    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Arah: MAJU — L → 1 (STOP) → 2 (STOP) → 3 (MAJU) → 4 (MAJU) → A1 K1, seal-in 13–14 K1. MUNDUR — dari 2 (STOP) → 3 (MUNDUR) → 4 (MUNDUR) → A1 K2, seal-in 13–14 K2. Interlock silang: NC K2 (21–22) seri di cabang K1, NC K1 (21–22) seri di cabang K2.",
+    "Timer colok 8 kaki (Omron H3Y / AH3-3): tancapkan di soketnya. Power timer 2–7 — 2 dari kontak NO arah yang ON (14 K1 atau 14 K2, digabung), 7 → N. Atur delay 4 detik.",
+    "Star–Delta: common 1 timer dari 14 K1/14 K2. K3 Star: A1 K3 ← 22 K4 (NC) ← 21 K4 ← 3 timer (NC, 1–3), lewat NO arah. K4 Delta: A1 K4 ← 22 K3 (NC) ← 21 K3 ← 4 timer (NO, 1–4), lewat NO arah. A2 K3 dan A2 K4 → N.",
+    "Daya: K1/K2 menukar 2 fasa untuk arah; K3 Star menghubung-singkat U2–V2–W2; K4 Delta menyambung U1–W2, V1–U2, W1–V2. Catatan: NO K1/K2 muncul berkali-kali di gambar — satu kontak fisik tiap kontaktor, kabel dicabang; kalau kurang, tambah aux block.",
+    "Tes: tekan MAJU → motor maju pelan (Star); 4 detik kemudian pindah Delta penuh. STOP dulu baru MUNDUR → arah berbalik, tetap Star dulu lalu Delta.",
+  ],
+},
+];
+/* 8 — Mode Bebas (isinya dibangun dari editor, lihat "MODE BEBAS" di bawah) */
+const FREE_IDX = 7;
+const COIL_META = {
+  K1:{label:"K1", sub:"UTAMA", color:"#2563eb"},
+  K2:{label:"K2", sub:"K2",    color:"#d97706"},
+  K3:{label:"K3", sub:"K3",    color:"#059669"},
+  K4:{label:"K4", sub:"K4",    color:"#0d9488"},
+  KT:{label:"KT", sub:"TIMER", color:"#7c3aed", timer:true},
+};
+const freeCircuit = {
+  id:"bebas", tab:"Mode Bebas", tabSub:"coba-coba sendiri",
+  name:"Mode Bebas — Susun Sendiri",
+  coils:[], timers:[], branches:[], buttons:[],
+  foot:"Susun rangkaiannya di editor di atas, lalu tekan tombolnya.",
+  power:{kind:"free", rows:[], star:null, delta:null, motors:[{id:"M1",label:"MOTOR",coil:null}],
+    foot:"Mode bebas: tiap coil yang dicentang menggerakkan motor lewat kontak utamanya sendiri. Untuk Star-Delta yang benar, pakai contoh Star-Delta."},
+  focus:null,
+  steps:[], how:"", remember:"", wiring:[],
+  phase:s=>{
+    const on = freeCircuit.branches.filter(b=>s.coils[b.coil]).length;
+    return Math.min(on, Math.max(freeCircuit.steps.length-1, 0));
+  },
+  dynamic:s=>{
+    const on = Object.keys(s.coils).filter(k=>s.coils[k]);
+    const running = freeCircuit.power.rows.some(r=>s.coils[r.coil]);
+    let h = on.length
+      ? "<b>Coil yang ON sekarang: "+on.join(", ")+" • Motor: "+(running?"JALAN":"MATI")+".</b>"
+      : "<b>Semua coil MATI • Motor: MATI.</b> Tekan tombol yang kamu pasang di editor.";
+    const haveBranches = new Set(freeCircuit.branches.map(b=>b.coil));
+    const missing = new Set();
+    freeCircuit.branches.forEach(b=> b.series.forEach(el=>{
+      const items = el.kind==="parallel" ? el.items : [el];
+      items.forEach(it=>{ if(it.kind==="contact" && !haveBranches.has(it.ref)) missing.add(it.ref); });
+    }));
+    if(missing.size) h += "<br>Catatan: kontak "+[...missing].join(", ")+" tidak akan pernah menutup — tidak ada cabang dengan coil itu.";
+    if(freeCircuit.timers.length && !haveBranches.has("KT")) h += "<br>Catatan: timer KT tidak pernah menyala — tambah cabang dengan coil KT supaya kontak timer bisa berubah.";
+    return h;
+  },
+  status:s=>{
+    const running = freeCircuit.power.rows.some(r=>s.coils[r.coil]);
+    const on = Object.keys(s.coils).filter(k=>s.coils[k]);
+    return running
+      ? {label:"JALAN", cls:"on", sub:"Coil ON: "+(on.join(", ")||"—")+" — motor berputar.", speed:"fast"}
+      : {label:"MATI", cls:"", sub:"Tekan tombol yang kamu pasang di editor.", speed:"off"};
+  },
+};
+CIRCUITS.push(freeCircuit);
+
+/* ---------- MODE BEBAS: editor berbasis form ----------
+   Editor disimpan terpisah dari state simulasi, jadi pindah tab
+   lalu kembali tidak menghapus susunan. Satu elemen seri:
+   {kind:"btnNO"|"btnNC"|"NO"|"NC"|"tNO"|"tNC", ref}.
+   Tiap cabang boleh punya `par` (satu elemen yang diparalel dengan
+   elemen seri pertama — biasanya seal-in). */
+let editor = {
+  delay: 4,
+  branches: [ {coil:"K1", motor:true, par:{kind:"NO", ref:"K1"}, series:[{kind:"btnNO", ref:"S1"}, {kind:"btnNC", ref:"S0"}]} ],
+};
+const ED_KINDS = [
+  {v:"btnNO", t:"Tombol START (NO)"},
+  {v:"btnNC", t:"Tombol STOP (NC)"},
+  {v:"NO",    t:"Kontak NO"},
+  {v:"NC",    t:"Kontak NC"},
+  {v:"tNO",   t:"Kontak timer NO"},
+  {v:"tNC",   t:"Kontak timer NC"},
+];
+function edRefsFor(kind){
+  if(kind==="btnNO") return ["S1","S2"];
+  if(kind==="btnNC") return ["S0"];
+  if(kind==="tNO"||kind==="tNC") return ["KT"];
+  return ["K1","K2","K3","K4"];
+}
+function edElToItem(el){
+  if(el.kind==="btnNO") return B_NO(el.ref);
+  if(el.kind==="btnNC") return B_NC(el.ref);
+  if(el.kind==="NO") return NO(el.ref);
+  if(el.kind==="NC") return NC(el.ref);
+  if(el.kind==="tNO") return T_NO("KT");
+  return T_NC("KT");
+}
+function edUsesKT(){
+  return editor.branches.some(b=> b.coil==="KT"
+    || b.series.some(e=>e.kind==="tNO"||e.kind==="tNC")
+    || (b.par && (b.par.kind==="tNO"||b.par.kind==="tNC")));
+}
+function edElText(e){
+  if(e.kind==="btnNO") return e.ref+" ditekan";
+  if(e.kind==="btnNC") return e.ref+" tidak ditekan";
+  if(e.kind==="NO") return e.ref+" sudah menyala";
+  if(e.kind==="NC") return e.ref+" mati";
+  if(e.kind==="tNO") return "timer KT selesai";
+  return "timer KT belum selesai";
+}
+function edWireFrag(e){
+  if(e.kind==="btnNO") return "3 ("+e.ref+" START) → 4 ("+e.ref+")";
+  if(e.kind==="btnNC") return "1 ("+e.ref+" STOP) → 2 ("+e.ref+")";
+  if(e.kind==="NO") return "13 (NO "+e.ref+") → 14 ("+e.ref+")";
+  if(e.kind==="NC") return "21 (NC "+e.ref+") → 22 ("+e.ref+")";
+  if(e.kind==="tNO") return "1–4 (NO timer KT)";
+  return "1–3 (NC timer KT)";
+}
+function edWiring(usable){
+  if(!usable.length) return ["Editor masih kosong — tekan 'Mulai dari DOL' di atas untuk mulai dari template, atau 'Mulai dari kosong' lalu tambah cabang sendiri."];
+  const out = ["Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati."];
+  usable.forEach(b=>{
+    const parts = b.series.map((e,i)=>{
+      let t = edWireFrag(e);
+      if(i===0 && b.par) t = "("+t+") ATAU ("+edWireFrag(b.par)+")";
+      return t;
+    });
+    const coilIn = b.coil==="KT" ? "2 (timer)" : "A1 coil "+b.coil;
+    const coilOut = b.coil==="KT" ? "7 (timer)" : "A2 coil "+b.coil;
+    out.push("Cabang "+b.coil+": L → "+parts.join(" → ")+" → "+coilIn+"; "+coilOut+" → N.");
+  });
+  const motorCoils = usable.filter(b=>b.motor && b.coil!=="KT").map(b=>b.coil);
+  out.push(motorCoils.length
+    ? "Daya: MCB → kontak utama "+motorCoils.join(", ")+" (1–2, 3–4, 5–6) → TOR → motor."
+    : "Daya: belum ada — centang 'coil ini menggerakkan motor' di salah satu cabang supaya motor terhubung ke daya.");
+  out.push("Tes: nyalakan MCB, tekan tombol yang kamu pasang — perhatikan coil mana yang 'ctak' dan apakah motor jalan. Kalau tidak jalan, baca panel 'Apa yang terjadi?' di kiri: syarat mana yang belum terpenuhi.");
+  return out;
+}
+function buildFreeCircuit(){
+  const c = freeCircuit;
+  const usable = editor.branches.filter(b=>b.series.length>0);
+  c.coils = usable.map(b=>Object.assign({id:b.coil}, COIL_META[b.coil]));
+  c.timers = edUsesKT() ? [{id:"KT", delay:Math.max(1, Math.min(60, editor.delay||4))}] : [];
+  c.branches = usable.map(b=>{
+    const items = b.series.map(edElToItem);
+    if(b.par && items.length) items[0] = PAR(items[0], edElToItem(b.par));
+    return {coil:b.coil, series:items};
+  });
+  const used = new Set();
+  usable.forEach(b=>{
+    b.series.forEach(e=>{ if(e.kind==="btnNO"||e.kind==="btnNC") used.add(e.ref); });
+    if(b.par && (b.par.kind==="btnNO"||b.par.kind==="btnNC")) used.add(b.par.ref);
+  });
+  const BTN_META = {
+    S1:{btn:"S1", label:"START", sub:"S1 • NO", cls:"start"},
+    S2:{btn:"S2", label:"START 2", sub:"S2 • NO", cls:"maju"},
+    S0:{btn:"S0", label:"STOP", sub:"S0 • NC", cls:"stop"},
+  };
+  c.buttons = (used.size ? [...used] : ["S1","S0"]).map(r=>BTN_META[r]);
+  c.power.rows = usable.filter(b=>b.motor && b.coil!=="KT").map(b=>({coil:b.coil, motor:"M1"}));
+  c.steps = usable.map(b=>{
+    const parts = b.series.map((e,i)=>{
+      let t = edElText(e);
+      if(i===0 && b.par) t = "("+t+" ATAU "+edElText(b.par)+")";
+      return t;
+    });
+    return "Cabang "+b.coil+": "+b.coil+" menyala kalau "+parts.join(" DAN ")+".";
+  });
+  if(!usable.length) c.steps.push("Editor masih kosong — tekan 'Mulai dari DOL' di atas untuk mulai dari template, atau tambah cabang sendiri.");
+  c.steps.push(c.power.rows.length
+    ? "Motor jalan kalau "+c.power.rows.map(r=>r.coil).join(" atau ")+" ON."
+    : "Tidak ada coil yang menggerakkan motor — centang 'coil ini menggerakkan motor' di salah satu cabang.");
+  c.how = "Susun rangkaiannya sendiri: tiap cabang punya satu coil (K1–K4 atau KT timer) dan deretan kontak seri. Centang 'cabang paralel' untuk seal-in — kontak itu diparalel dengan kontak pertama. Kalau ada kontak timer, atur delay-nya. Lalu tekan tombol besar di bawah diagram seperti biasa.";
+  c.remember = "<b>Coba ubah satu hal, tekan tombolnya, lihat apa yang berubah.</b>";
+  c.wiring = edWiring(usable);
+}
+function refreshFreeCircuit(){ buildFreeCircuit(); }
+
+/* ---------- Render editor (form) ---------- */
+function renderEditor(){
+  const body = document.getElementById("editorBody");
+  if(!body) return;
+  const usedCoils = new Set(editor.branches.map(b=>b.coil));
+  let h = '<div class="ed-branches">';
+  editor.branches.forEach((b,bi)=>{
+    const coilOpts = Object.keys(COIL_META)
+      .filter(id=>id===b.coil || !usedCoils.has(id))
+      .map(id=>'<option value="'+id+'"'+(id===b.coil?" selected":"")+'>'+id+(id==="KT"?" — Timer":"")+'</option>').join("");
+    h += '<div class="ed-branch"><div class="ed-row"><b>Cabang '+(bi+1)+'</b>'
+      + '<label>Coil <select onchange="edCoil('+bi+',this.value)">'+coilOpts+'</select></label>'
+      + '<label class="ed-check"><input type="checkbox" '+(b.motor?"checked":"")+(b.coil==="KT"?" disabled":"")+' onchange="edMotor('+bi+',this.checked)"> menggerakkan motor</label>'
+      + '<button class="ed-btn" onclick="edDelBranch('+bi+')"'+(editor.branches.length<=1?" disabled":"")+'>Hapus cabang</button></div>';
+    b.series.forEach((e,ei)=>{
+      h += '<div class="ed-row"><span class="ed-idx">'+(ei+1)+'.</span>'
+        + '<select onchange="edKind('+bi+','+ei+',this.value)">'
+        + ED_KINDS.map(k=>'<option value="'+k.v+'"'+(k.v===e.kind?" selected":"")+'>'+k.t+'</option>').join("")+'</select>'
+        + '<select onchange="edRef('+bi+','+ei+',this.value)">'
+        + edRefsFor(e.kind).map(r=>'<option'+(r===e.ref?" selected":"")+'>'+r+'</option>').join("")+'</select>'
+        + '<button class="ed-btn" onclick="edDelEl('+bi+','+ei+')">✕</button></div>';
+    });
+    h += '<div class="ed-row"><button class="ed-btn" onclick="edAddEl('+bi+')"'+(b.series.length>=4?" disabled":"")+'>+ tambah kontak</button>'
+      + '<label class="ed-check"><input type="checkbox" '+(b.par?"checked":"")+' onchange="edParToggle('+bi+',this.checked)"> cabang paralel (seal-in)</label></div>';
+    if(b.par){
+      h += '<div class="ed-row"><span class="ed-idx">∥</span>'
+        + '<select onchange="edParKind('+bi+',this.value)">'
+        + ED_KINDS.map(k=>'<option value="'+k.v+'"'+(k.v===b.par.kind?" selected":"")+'>'+k.t+'</option>').join("")+'</select>'
+        + '<select onchange="edParRef('+bi+',this.value)">'
+        + edRefsFor(b.par.kind).map(r=>'<option'+(r===b.par.ref?" selected":"")+'>'+r+'</option>').join("")+'</select>'
+        + '<span class="ed-note">diparalel dengan kontak pertama di atas</span></div>';
+    }
+    h += '</div>';
+  });
+  h += '</div>';
+  h += '<div class="ed-row"><button class="ed-btn primary" onclick="edAddBranch()"'+(editor.branches.length>=4?" disabled":"")+'>+ tambah cabang</button></div>';
+  if(edUsesKT()){
+    h += '<div class="ed-row" style="margin-top:10px"><label>Delay timer KT (detik) <input type="number" min="1" max="60" value="'+editor.delay+'" onchange="edDelay(this.value)" style="width:70px"></label><span class="ed-note">Timer colok 8 kaki: power 2–7, kontak NO 1–4, NC 1–3.</span></div>';
+  }
+  body.innerHTML = h;
+}
+
+/* ---------- Aksi editor (dipanggil dari onclick/onchange) ---------- */
+function applyEditor(){ switchTo(FREE_IDX); }
+function edCoil(bi,v){ editor.branches[bi].coil=v; if(v==="KT") editor.branches[bi].motor=false; applyEditor(); }
+function edMotor(bi,on){ editor.branches[bi].motor=on; applyEditor(); }
+function edKind(bi,ei,v){ const e=editor.branches[bi].series[ei]; e.kind=v; e.ref=edRefsFor(v)[0]; applyEditor(); }
+function edRef(bi,ei,v){ editor.branches[bi].series[ei].ref=v; applyEditor(); }
+function edParToggle(bi,on){ const b=editor.branches[bi]; b.par = on ? {kind:"NO", ref:(b.coil==="KT"?"K1":b.coil)} : null; applyEditor(); }
+function edParKind(bi,v){ const p=editor.branches[bi].par; p.kind=v; p.ref=edRefsFor(v)[0]; applyEditor(); }
+function edParRef(bi,v){ editor.branches[bi].par.ref=v; applyEditor(); }
+function edAddEl(bi){
+  const b=editor.branches[bi];
+  if(b.series.length>=4) return;
+  b.series.push(b.series.length===0 ? {kind:"btnNO", ref:"S1"} : {kind:"btnNC", ref:"S0"});
+  applyEditor();
+}
+function edDelEl(bi,ei){ editor.branches[bi].series.splice(ei,1); applyEditor(); }
+function edAddBranch(){
+  if(editor.branches.length>=4) return;
+  const used = new Set(editor.branches.map(b=>b.coil));
+  const free = ["K1","K2","K3","K4","KT"].find(id=>!used.has(id)) || "K1";
+  editor.branches.push({coil:free, motor:editor.branches.length===0, par:null, series:[]});
+  applyEditor();
+}
+function edDelBranch(bi){ if(editor.branches.length>1) editor.branches.splice(bi,1); applyEditor(); }
+function edDelay(v){ const n=parseInt(v,10); editor.delay = isNaN(n)?4:Math.max(1,Math.min(60,n)); applyEditor(); }
+function edTemplate(kind){
+  if(kind==="dol"){
+    editor = {delay:4, branches:[{coil:"K1", motor:true, par:{kind:"NO", ref:"K1"}, series:[{kind:"btnNO", ref:"S1"}, {kind:"btnNC", ref:"S0"}]}]};
+  } else {
+    editor = {delay:4, branches:[]};
+  }
+  applyEditor();
+}
+
+/* ---------- State ---------- */
+let curIdx = 0;
+let state = null;   // {coils:{}, pressed:{}, timers:{id:{elapsed,done,delay}}, live:{wires:{},blades:{}}}
+let pulseToken = 0;
+
+function freshState(c){
+  const s = {coils:{}, pressed:{}, timers:{}, live:{wires:{}, blades:{}}};
+  c.coils.forEach(k=> s.coils[k.id]=false);
+  c.timers.forEach(t=> s.timers[t.id]={elapsed:0, done:false, delay:t.delay});
+  return s;
+}
+const cur = ()=> CIRCUITS[curIdx];
+
+/* ---------- Evaluator ---------- */
+function itemClosed(item, coils, pressed, timers){
+  if(item.kind==="parallel") return item.items.some(it=>itemClosed(it,coils,pressed,timers));
+  if(item.kind==="contact")  return item.type==="NO" ? !!coils[item.ref] : !coils[item.ref];
+  if(item.kind==="button")   return item.type==="NO" ? !!pressed[item.ref] : !pressed[item.ref];
+  if(item.kind==="timerContact"){
+    const t = timers[item.timer]; const done = t ? t.done : false;
+    return item.type==="NO" ? done : !done;
+  }
+  return false;
+}
+function elemClosed(el, coils, pressed, timers){ return itemClosed(el,coils,pressed,timers); }
+
+function evaluate(){
+  const c = cur();
+  let coils = Object.assign({}, state.coils);
+  // Iterasi sampai stabil (seal-in & interlock saling bergantung).
+  for(let it=0; it<12; it++){
+    const next = {};
+    c.branches.forEach(b=>{
+      next[b.coil] = b.series.every(el=>elemClosed(el,coils,state.pressed,state.timers));
+    });
+    const same = Object.keys(next).every(k=>next[k]===coils[k]);
+    coils = next;
+    if(same) break;
+  }
+  state.coils = coils;
+
+  // Tutup/buka tiap kontak + hidup/mati tiap segmen kabel (untuk animasi).
+  const blades = {}, wires = {};
+  c.branches.forEach((b,bi)=>{
+    let cum = true;
+    wires["w-"+bi+"-top"] = true;
+    b.series.forEach((el,ei)=>{
+      const keyOf = (it,ii)=> bi+"-"+ei+"-"+ii;
+      if(el.kind==="parallel"){
+        el.items.forEach((it,ii)=>{
+          const key = keyOf(it,ii);
+          const cl = itemClosed(it,coils,state.pressed,state.timers);
+          blades[key] = {closed:cl, type:it.type};
+          wires["pw-"+key+"-up"] = cum;
+          wires["pw-"+key+"-dn"] = cum && cl;
+        });
+        const pcl = elemClosed(el,coils,state.pressed,state.timers);
+        wires["ph-"+bi+"-"+ei+"-top"] = cum;
+        wires["ph-"+bi+"-"+ei+"-bot"] = cum && pcl;
+        cum = cum && pcl;
+      } else {
+        const key = keyOf(el,0);
+        const cl = elemClosed(el,coils,state.pressed,state.timers);
+        blades[key] = {closed:cl, type:el.type};
+        cum = cum && cl;
+      }
+      if(ei < b.series.length-1) wires["w-"+bi+"-mid"+ei] = cum;
+    });
+    wires["w-"+bi+"-bot"] = cum;
+    wires["w-"+bi+"-ret"] = !!coils[b.coil];
+  });
+  state.live = {wires, blades};
+}
+
+/* ---------- Timer (tick 100 ms) ---------- */
+function updateTimers(dt){
+  const c = cur();
+  c.timers.forEach(t=>{
+    const tm = state.timers[t.id];
+    if(state.coils[t.id]){
+      tm.elapsed = Math.min(t.delay, tm.elapsed + dt);
+      tm.done = tm.elapsed >= t.delay;
+    } else { tm.elapsed = 0; tm.done = false; }
+  });
+}
+
+/* ---------- Gambar SVG dari konfigurasi ---------- */
+const COLOR = {S1:"#16a34a", S0:"#dc2626", S2:"#ea580c", K1T:"#7c3aed", KT:"#7c3aed"};
+function colorFor(ref, c){
+  const coil = c.coils.find(k=>k.id===ref);
+  if(coil) return coil.color;
+  return COLOR[ref] || "#334155";
+}
+/* ---------- Nomor terminal (standar) ----------
+   Kontaktor: NO bantu 13–14, NC bantu 21–22, coil A1–A2.
+   Tombol: START (NO) 3–4, STOP (NC) 1–2.
+   Timer colok 8 kaki (Omron H3Y / AH3-3): power 2–7,
+   kontak pole 1: common 1, NC 1–3, NO 1–4. */
+function termFor(item){
+  if(item.kind==="button") return item.type==="NO" ? "3–4" : "1–2";
+  if(item.kind==="timerContact") return item.type==="NO" ? "1–4" : "1–3";
+  return item.type==="NO" ? "13–14" : "21–22";
+}
+function contactSVG(x, y, item, key, c, anchor, isPar){
+  const col = colorFor(item.ref, c);
+  const isBtn = item.kind==="button";
+  const label = item.label + " " + termFor(item);
+  // data-ref untuk mode sorot: tombol pakai id tombolnya, kontak timer
+  // pakai "TIMER", kontak lain pakai id coil acuannya.
+  const ref = isBtn ? item.ref : (item.kind==="timerContact" ? "TIMER" : item.ref);
+  const base = '<g data-ref="'+ref+'">'
+    + (isBtn ? '<rect x="'+(x-27)+'" y="'+(y-27)+'" width="54" height="54" rx="10" fill="none" stroke="'+col+'" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7"/>'
+              + '<rect class="hit" data-btn="'+item.ref+'" x="'+(x-27)+'" y="'+(y-27)+'" width="54" height="54" fill="transparent"/>' : "")
+    + '<circle cx="'+x+'" cy="'+(y-16)+'" r="3" fill="#334155"/>'
+    + '<circle cx="'+x+'" cy="'+(y+16)+'" r="3" fill="#334155"/>'
+    + '<line id="blade-'+key+'" class="blade" x1="'+x+'" y1="'+(y+16)+'" x2="'+x+'" y2="'+(y-16)+'" stroke="'+col+'" style="transform-origin:'+x+'px '+(y+16)+'px"/>';
+  if(isPar){
+    // Kontak paralel: label di ATAS (tengah) + tipe di BAWAH — label
+    // samping akan bertabrakan dengan cabang sebelah di rangkaian padat
+    // (jarak antar cabang cuma 135 px, celah antar label cuma ~31 px).
+    return base
+      + '<text class="clabel" x="'+x+'" y="'+(y-40)+'" text-anchor="middle" style="font-size:12px">'+label+'</text>'
+      + '<text class="ctype" x="'+x+'" y="'+(y+27)+'" text-anchor="middle">'+item.type+'</text>'
+      + '</g>';
+  }
+  const labelX = anchor==="left" ? x-14 : x+14;
+  const labelA = anchor==="left" ? "end" : "start";
+  return base
+    + '<text class="clabel" x="'+labelX+'" y="'+(y-2)+'" text-anchor="'+labelA+'">'+label+'</text>'
+    + '<text class="ctype" x="'+labelX+'" y="'+(y+13)+'" text-anchor="'+labelA+'">'+item.type+'</text>'
+    + '</g>';
+}
+function buildSVG(c){
+  const n = c.branches.length;
+  const xs = n===1 ? [390] : c.branches.map((_,i)=> 120 + i*(540/(n-1)));
+  let s = '<svg viewBox="0 0 780 520" role="img" aria-label="Diagram rangkaian '+c.name+'">';
+  s += '<line class="railL" x1="40" y1="36" x2="740" y2="36"/><text x="18" y="41" font-size="20" font-weight="800" fill="#0f172a">L</text>';
+  s += '<line class="railN" x1="40" y1="484" x2="740" y2="484"/><text x="18" y="489" font-size="20" font-weight="800" fill="#0f172a">N</text>';
+  c.branches.forEach((b,bi)=>{
+    const x = xs[bi], m = b.series.length;
+    const rows = b.series.map((_,i)=> Math.round(215 - (m-1)*85/2 + i*85));
+    const half = i => b.series[i].kind==="parallel" ? 32 : 18;
+    // data-ref cabang (untuk mode sorot): coil timer pakai "TIMER".
+    const bref = (c.coils.find(k=>k.id===b.coil)||{}).timer ? "TIMER" : b.coil;
+    // Segmen kabel utama
+    s += '<line data-ref="'+bref+'" id="w-'+bi+'-top" class="wire" x1="'+x+'" y1="36" x2="'+x+'" y2="'+(rows[0]-half(0))+'"/>';
+    for(let i=0;i<m-1;i++){
+      s += '<line data-ref="'+bref+'" id="w-'+bi+'-mid'+i+'" class="wire" x1="'+x+'" y1="'+(rows[i]+half(i))+'" x2="'+x+'" y2="'+(rows[i+1]-half(i+1))+'"/>';
+    }
+    s += '<line data-ref="'+bref+'" id="w-'+bi+'-bot" class="wire" x1="'+x+'" y1="'+(rows[m-1]+half(m-1))+'" x2="'+x+'" y2="410"/>';
+    s += '<line data-ref="'+bref+'" id="w-'+bi+'-ret" class="wire" x1="'+x+'" y1="466" x2="'+x+'" y2="484"/>';
+    // Elemen tiap baris
+    b.series.forEach((el,ei)=>{
+      const y = rows[ei];
+      if(el.kind==="parallel"){
+        s += '<line data-ref="'+bref+'" id="ph-'+bi+'-'+ei+'-top" class="wire" x1="'+(x-38)+'" y1="'+(y-32)+'" x2="'+(x+38)+'" y2="'+(y-32)+'"/>';
+        s += '<line data-ref="'+bref+'" id="ph-'+bi+'-'+ei+'-bot" class="wire" x1="'+(x-38)+'" y1="'+(y+32)+'" x2="'+(x+38)+'" y2="'+(y+32)+'"/>';
+        el.items.forEach((it,ii)=>{
+          const xj = ii===0 ? x-38 : x+38;
+          const key = bi+"-"+ei+"-"+ii;
+          s += '<line data-ref="'+bref+'" id="pw-'+key+'-up" class="wire" x1="'+xj+'" y1="'+(y-32)+'" x2="'+xj+'" y2="'+(y-16)+'"/>';
+          s += '<line data-ref="'+bref+'" id="pw-'+key+'-dn" class="wire" x1="'+xj+'" y1="'+(y+16)+'" x2="'+xj+'" y2="'+(y+32)+'"/>';
+          s += contactSVG(xj, y, it, key, c, ii===0 ? "left" : "right", true);
+        });
+      } else {
+        s += contactSVG(x, y, el, bi+"-"+ei+"-0", c, "right", false);
+      }
+    });
+    // Coil di bawah cabang — baris ketiga = nomor terminal coil
+    // (A1–A2 untuk kontaktor, 2–7 untuk timer colok 8 kaki).
+    const coil = c.coils.find(k=>k.id===b.coil);
+    const coilTerm = coil.timer ? "2–7" : "A1–A2";
+    s += '<g data-ref="'+(coil.timer?"TIMER":coil.id)+'"><rect id="coil-'+coil.id+'" class="coil" x="'+(x-44)+'" y="410" width="88" height="56" rx="10" style="--c:'+coil.color+';stroke:'+coil.color+'"/>'
+      + '<text class="coil-txt" x="'+x+'" y="428">'+coil.label+'</text>'
+      + '<text class="coil-sub" x="'+x+'" y="443">'+coil.sub+'</text>'
+      + '<text class="coil-term" x="'+x+'" y="458">'+coilTerm+'</text></g>';
+  });
+  s += '</svg>';
+  document.getElementById("svgHost").innerHTML = s;
+  // Klik tombol di diagram (S1/S0/S2) — sama fungsinya dengan tombol besar.
+  document.querySelectorAll("#svgHost .hit").forEach(el=>{
+    const btn = el.getAttribute("data-btn");
+    const cfg = c.buttons.find(b=>b.btn===btn);
+    if(cfg && cfg.hold){
+      el.addEventListener("pointerdown", e=>{e.preventDefault(); press(btn,true);});
+      ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev, ()=>press(btn,false)));
+    } else {
+      el.addEventListener("click", ()=>pulse(btn));
+    }
+  });
+}
+
+/* ---------- Diagram daya (3 fasa) ----------
+   Digenerate dari c.power. Satu baris (row) = satu jalur
+   MCB -> kontak utama -> TOR -> motor. Star/Delta digambar
+   sebagai hubungan di kotak terminal motor (U1/V1/W1/U2/V2/W2).
+   Semua mengikuti state.coils yang sama dengan diagram kontrol. */
+const PH = ["R","S","T"];
+const PHC = ["ph-R","ph-S","ph-T"];
+const PTERM = ["1–2","3–4","5–6"];
+function circleEdge(cx,cy,r,px,py){
+  const dx=px-cx, dy=py-cy, L=Math.hypot(dx,dy)||1;
+  return [Math.round(cx+r*dx/L), Math.round(cy+r*dy/L)];
+}
+function pBox(x,y,w,h,title,subs,ref){
+  let s = '<g data-ref="'+ref+'"><rect class="pbox" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="8"/>'
+    + '<text class="pbox-t" x="'+(x+w/2)+'" y="'+(y+h/2-6)+'">'+title+'</text>';
+  subs.forEach((t,i)=>{ s += '<text class="pbox-s" x="'+(x+w/2)+'" y="'+(y+h/2+10+i*13)+'">'+t+'</text>'; });
+  return s + '</g>';
+}
+function pBlade(x, y, coilId, key, termLabel){
+  // Kontak utama (NO): blade horizontal, menutup saat coil ON.
+  return '<g data-ref="'+coilId+'">'
+    + '<circle cx="'+(x-14)+'" cy="'+y+'" r="3.5" fill="#334155"/>'
+    + '<circle cx="'+(x+14)+'" cy="'+y+'" r="3.5" fill="#334155"/>'
+    + '<line id="dpb-'+key+'" class="pblade open" x1="'+(x-14)+'" y1="'+y+'" x2="'+(x+14)+'" y2="'+y+'" style="transform-origin:'+(x-14)+'px '+y+'px"/>'
+    + '<text class="pterm" x="'+x+'" y="'+(y-20)+'">'+termLabel+'</text>'
+    + '</g>';
+}
+function pWire(id, x1,y1,x2,y2, ph, ref, live){
+  return '<line id="'+id+'" data-ref="'+ref+'" class="pwire '+PHC[ph]+(live?" live":"")+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+}
+function pPoly(id, pts, ph, ref){
+  return '<polyline id="'+id+'" data-ref="'+ref+'" class="pwire '+PHC[ph]+'" points="'+pts+'"/>';
+}
+function pMotor(cx,cy,r,id,ref,label,sub){
+  return '<g id="dpm-'+id+'" data-ref="'+ref+'" class="pmotor">'
+    + '<circle class="ring" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>'
+    + '<circle class="parc" cx="'+cx+'" cy="'+cy+'" r="'+(r-8)+'"/>'
+    + '<text x="'+cx+'" y="'+(cy+7)+'">M</text>'
+    + '<text class="psub" x="'+cx+'" y="'+(cy+r+16)+'" text-anchor="middle" style="font-weight:800;fill:#0f172a">'+label+'</text>'
+    + (sub ? '<text class="psub" x="'+cx+'" y="'+(cy+r+30)+'" text-anchor="middle">'+sub+'</text>' : '')
+    + '</g>';
+}
+function pTermBox(x,y,w, starCoil, deltaCoil, starTxt, deltaTxt){
+  // Kotak terminal motor: atas U1/V1/W1, bawah U2/V2/W2, rotor di tengah.
+  const tx = [x+50, x+w/2, x+w-50];
+  const tyT = y+20, tyB = y+100;
+  let s = '<rect class="pbox" x="'+x+'" y="'+y+'" width="'+w+'" height="120" rx="10"/>';
+  // Delta dulu (di bawah rotor), lalu Star, lalu rotor, lalu terminal.
+  s += '<g data-ref="'+deltaCoil+'">'
+    + '<line id="dpw-delta-0" data-ref="'+deltaCoil+'" class="pwire ph-R" x1="'+tx[0]+'" y1="'+tyT+'" x2="'+tx[2]+'" y2="'+tyB+'"/>'
+    + '<line id="dpw-delta-1" data-ref="'+deltaCoil+'" class="pwire ph-S" x1="'+tx[1]+'" y1="'+tyT+'" x2="'+tx[0]+'" y2="'+tyB+'"/>'
+    + '<line id="dpw-delta-2" data-ref="'+deltaCoil+'" class="pwire ph-T" x1="'+tx[2]+'" y1="'+tyT+'" x2="'+tx[1]+'" y2="'+tyB+'"/>'
+    + '</g>';
+  s += '<line id="dpw-star" data-ref="'+starCoil+'" class="pwire ph-S" x1="'+tx[0]+'" y1="'+tyB+'" x2="'+tx[2]+'" y2="'+tyB+'"/>';
+  s += '<g id="dpm-M1" data-ref="MOTOR" class="pmotor">'
+    + '<circle class="ring" cx="'+(x+w/2)+'" cy="'+(y+60)+'" r="17"/>'
+    + '<circle class="parc" cx="'+(x+w/2)+'" cy="'+(y+60)+'" r="10"/>'
+    + '<text x="'+(x+w/2)+'" y="'+(y+65)+'" style="font-size:14px">M</text></g>';
+  const names=["U1","V1","W1","U2","V2","W2"];
+  const pts=[[tx[0],tyT],[tx[1],tyT],[tx[2],tyT],[tx[0],tyB],[tx[1],tyB],[tx[2],tyB]];
+  pts.forEach((q,i)=>{
+    s += '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#334155"/>';
+    if(i<3) s += '<text class="pterm" x="'+q[0]+'" y="'+(q[1]-10)+'">'+names[i]+'</text>';
+    else s += '<text class="pterm" x="'+(q[0]-10)+'" y="'+(q[1]+4)+'" text-anchor="end">'+names[i]+'</text>';
+  });
+  s += '<text class="psub" x="'+(x+w/2)+'" y="'+(y+112)+'" text-anchor="middle">'+starTxt+': U2–V2–W2 disingkat · '+deltaTxt+': U1–W2, V1–U2, W1–V2</text>';
+  return s;
+}
+function powerRow(c, ri, y0, opts){
+  // Satu baris daya: supply R/S/T -> MCB -> blade -> TOR.
+  // opts: {mcb:"row"|"shared"|"none", sharedH, tor:"row"|"none", torX, label}
+  const row = c.power.rows[ri];
+  const ys = [y0+30, y0+90, y0+150];
+  let s = "";
+  if(opts.label) s += '<text class="plabel" x="235" y="'+(y0-8)+'" text-anchor="middle">'+opts.label+'</text>';
+  ys.forEach((y,ph)=>{
+    s += '<text x="24" y="'+(y+5)+'" font-size="16" font-weight="800" fill="#0f172a">'+PH[ph]+'</text>';
+    s += pWire("dpw-"+ri+"-0-"+ph, 40,y,70,y, ph, "MCB", true);
+    s += pWire("dpw-"+ri+"-1-"+ph, 150,y,221,y, ph, row.coil, false);
+    s += pBlade(235, y, row.coil, ri+"-"+ph, PTERM[ph]);
+    s += pWire("dpw-"+ri+"-2-"+ph, 249,y, opts.torX, y, ph, row.coil, false);
+    // Huruf terminal motor di bawah blade (untuk Forward-Reverse:
+    // baris MAJU U/V/W, baris MUNDUR W/V/U — di situlah fasanya ditukar).
+    if(opts.swap) s += '<text class="pterm" x="235" y="'+(y+30)+'">'+opts.swap[ph]+'</text>';
+  });
+  if(opts.mcb==="row") s += pBox(70, y0, 80, 180, "MCB", ["saklar","pengaman"], "MCB");
+  else if(opts.mcb==="shared" && ri===0) s += pBox(70, y0, 80, opts.sharedH, "MCB", ["saklar","pengaman"], "MCB");
+  if(opts.tor==="row") s += pBox(340, y0, 80, 180, "TOR", ["pengaman","beban lebih"], "TOR");
+  return s;
+}
+function buildPowerSVG(c){
+  const p = c.power;
+  let s = "";
+  if(p.kind==="dol"){
+    s += '<svg viewBox="0 0 780 260" role="img" aria-label="Rangkaian daya '+c.name+'">';
+    s += powerRow(c, 0, 40, {mcb:"row", tor:"row", torX:340, label:"K1 · kontak utama"});
+    [70,130,190].forEach((y,ph)=>{
+      const e = circleEdge(600,130,34, 420,y);
+      s += pWire("dpw-0-3-"+ph, 420,y, e[0],e[1], ph, p.rows[0].coil, false);
+    });
+    s += pMotor(600,130,34,"M1","MOTOR","MOTOR","motor 3 fasa");
+    s += '</svg>';
+  } else if(p.kind==="star-delta"){
+    s += '<svg viewBox="0 0 780 400" role="img" aria-label="Rangkaian daya '+c.name+'">';
+    s += powerRow(c, 0, 40, {mcb:"row", tor:"row", torX:340, label:"K1 · kontak utama"});
+    const tx=[520,615,710];
+    [70,130,190].forEach((y,ph)=>{
+      s += pPoly("dpw-0-3-"+ph, "420,"+y+" "+tx[ph]+","+y+" "+tx[ph]+",260", ph, p.rows[0].coil);
+    });
+    s += '<text class="psub" x="615" y="232" text-anchor="middle">K3 Delta: U1–W2 · V1–U2 · W1–V2 (menyala saat K3 ON)</text>';
+    s += pTermBox(470, 240, 290, "K2", "K3", "K2 Star", "K3 Delta");
+    s += '<text class="psub" x="615" y="388" text-anchor="middle" style="font-weight:800;fill:#0f172a">MOTOR 3 fasa — kotak terminal</text>';
+    s += '</svg>';
+  } else if(p.kind==="fwdrev"){
+    s += '<svg viewBox="0 0 780 410" role="img" aria-label="Rangkaian daya '+c.name+'">';
+    s += powerRow(c, 0, 30, {mcb:"shared", sharedH:365, tor:"none", torX:380, label:"K1 · MAJU", swap:["U","V","W"]});
+    s += powerRow(c, 1, 230, {mcb:"none", tor:"none", torX:380, label:"K2 · MUNDUR", swap:["W","V","U"]});
+    s += pBox(380, 30, 80, 365, "TOR", ["pengaman","beban lebih"], "TOR");
+    [140,185,230].forEach((y,ph)=>{
+      const e = circleEdge(620,220,34, 460,y);
+      s += pWire("dpw-m-3-"+ph, 460,y, e[0],e[1], ph, "TOR", false);
+    });
+    s += pMotor(620,220,34,"M1","MOTOR","MOTOR","motor 3 fasa");
+    s += '</svg>';
+  } else if(p.kind==="sequential"){
+    s += '<svg viewBox="0 0 780 400" role="img" aria-label="Rangkaian daya '+c.name+'">';
+    s += powerRow(c, 0, 30, {mcb:"shared", sharedH:340, tor:"row", torX:340, label:"K1 · Motor 1"});
+    s += powerRow(c, 1, 210, {mcb:"none", tor:"row", torX:340, label:"K2 · Motor 2"});
+    [[120,0],[300,1]].forEach(pair=>{
+      const cy=pair[0], ri=pair[1], ys=[cy-60,cy,cy+60];
+      ys.forEach((y,ph)=>{
+        const e = circleEdge(600,cy,30, 420,y);
+        s += pWire("dpw-"+ri+"-3-"+ph, 420,y, e[0],e[1], ph, p.rows[ri].coil, false);
+      });
+      s += pMotor(600,cy,30, p.motors[ri].id, p.motors[ri].id, p.motors[ri].label, "motor 3 fasa");
+    });
+    s += '</svg>';
+  } else if(p.kind==="fwdrev-star-delta"){
+    s += '<svg viewBox="0 0 780 590" role="img" aria-label="Rangkaian daya '+c.name+'">';
+    s += powerRow(c, 0, 30, {mcb:"shared", sharedH:365, tor:"none", torX:380, label:"K1 · MAJU", swap:["U","V","W"]});
+    s += powerRow(c, 1, 230, {mcb:"none", tor:"none", torX:380, label:"K2 · MUNDUR", swap:["W","V","U"]});
+    s += pBox(380, 30, 80, 365, "TOR", ["pengaman","beban lebih"], "TOR");
+    const tx=[520,615,710];
+    [140,185,230].forEach((y,ph)=>{
+      s += pPoly("dpw-m-3-"+ph, "460,"+y+" "+tx[ph]+","+y+" "+tx[ph]+",430", ph, "TOR");
+    });
+    s += '<text class="psub" x="615" y="402" text-anchor="middle">K4 Delta: U1–W2 · V1–U2 · W1–V2 (menyala saat K4 ON)</text>';
+    s += pTermBox(470, 410, 290, "K3", "K4", "K3 Star", "K4 Delta");
+    s += '<text class="psub" x="615" y="558" text-anchor="middle" style="font-weight:800;fill:#0f172a">MOTOR 3 fasa — kotak terminal</text>';
+    s += '</svg>';
+  } else if(p.kind==="free"){
+    // Mode Bebas: satu baris daya per coil yang dicentang "menggerakkan
+    // motor" (MCB bersama, TOR bersama, satu motor). Tanpa baris motor:
+    // tampilkan catatan saja, bukan SVG kosong yang rusak.
+    const n = p.rows.length;
+    if(!n){
+      s += '<svg viewBox="0 0 780 120" role="img" aria-label="Rangkaian daya Mode Bebas">';
+      s += '<text x="390" y="60" text-anchor="middle" font-size="15" font-weight="600" fill="#64748b">Belum ada cabang motor — tambah cabang di editor dan centang “coil ini menggerakkan motor”.</text>';
+      s += '</svg>';
+    } else {
+      const H = 60 + n*180;
+      s += '<svg viewBox="0 0 780 '+H+'" role="img" aria-label="Rangkaian daya Mode Bebas">';
+      p.rows.forEach((row,ri)=>{
+        s += powerRow(c, ri, 40+ri*180, {mcb: ri===0?"shared":"none", sharedH: H-80, tor:"none", torX:340, label: row.coil+" · kontak utama"});
+      });
+      s += pBox(340, 40, 80, H-80, "TOR", ["pengaman","beban lebih"], "TOR");
+      const cy = H/2;
+      [cy-60, cy, cy+60].forEach((y,ph)=>{
+        const e = circleEdge(600,cy,34, 420,y);
+        s += pWire("dpw-m-3-"+ph, 420,y, e[0],e[1], ph, "TOR", false);
+      });
+      s += pMotor(600,cy,34,"M1","MOTOR","MOTOR","motor 3 fasa");
+      s += '</svg>';
+    }
+  }
+  document.getElementById("powerHost").innerHTML = s;
+}
+
+/* ---------- Render diagram daya dari state.coils ---------- */
+function renderPower(){
+  const c = cur(), p = c.power;
+  if(!p) return;
+  const on = id => !!state.coils[id];
+  // Kabel tiap baris (seg 1-2) ikut coil barisnya; seg 3 ikut jalur yang ON.
+  p.rows.forEach((row,ri)=>{
+    const o = on(row.coil);
+    for(let seg=1; seg<=3; seg++)
+      for(let ph=0; ph<3; ph++){
+        const el = document.getElementById("dpw-"+ri+"-"+seg+"-"+ph);
+        if(el) el.classList.toggle("live", o);
+      }
+    for(let ph=0; ph<3; ph++){
+      const el = document.getElementById("dpb-"+ri+"-"+ph);
+      if(el) el.classList.toggle("open", !o);
+    }
+  });
+  // Seg 3 gabungan (fwdrev): hidup kalau salah satu arah ON.
+  const anyDir = p.rows.some(r=>on(r.coil));
+  for(let ph=0; ph<3; ph++){
+    const el = document.getElementById("dpw-m-3-"+ph);
+    if(el) el.classList.toggle("live", anyDir);
+  }
+  // Hubungan Star / Delta di kotak terminal.
+  if(p.star){ const el=document.getElementById("dpw-star"); if(el) el.classList.toggle("live", on(p.star.coil)); }
+  if(p.delta){ for(let i=0;i<3;i++){ const el=document.getElementById("dpw-delta-"+i); if(el) el.classList.toggle("live", on(p.delta.coil)); } }
+  // Putaran motor: dari status (Star = pelan, Delta/Jalan = cepat),
+  // atau dari coil-nya sendiri untuk Sequential.
+  const st = c.status(state);
+  p.motors.forEach(m=>{
+    const el = document.getElementById("dpm-"+m.id);
+    if(!el) return;
+    const speed = m.coil ? (on(m.coil) ? "fast" : "off") : st.speed;
+    el.setAttribute("class", "pmotor" + (speed!=="off" ? " "+speed : ""));
+  });
+}
+
+/* ---------- Mode sorot langkah ---------- */
+let focusOn = true;
+function applyFocus(){
+  const c = cur();
+  const ph = c.phase(state);
+  const list = (focusOn && c.focus) ? c.focus[Math.min(ph, c.focus.length-1)] : null;
+  document.querySelectorAll("#svgHost [data-ref], #powerHost [data-ref]").forEach(el=>{
+    const r = el.getAttribute("data-ref");
+    el.classList.toggle("dim", !!list && !list.includes(r));
+    el.classList.toggle("hl", !!list && list.includes(r));
+  });
+}
+
+/* ---------- Render UI dari state ---------- */
+function render(){
+  const c = cur();
+  const st = c.status(state);
+  const big = document.getElementById("statusBig");
+  big.textContent = st.label; big.className = "big" + (st.cls ? " "+st.cls : "");
+  document.getElementById("statusSub").textContent = st.sub;
+  document.getElementById("motor").className = "motor" + (st.speed!=="off" ? " "+st.speed : "");
+  // Langkah
+  const ph = c.phase(state);
+  document.querySelectorAll("#steps li").forEach((li,i)=>{
+    li.className = i < ph ? "done" : (i===ph ? "active" : "");
+  });
+  // Teks penjelasan: animasi masuk hanya saat isinya benar-benar berubah
+  // (render jalan tiap 100 ms, jadi jangan animasi ulang tiap tick).
+  const dyn = document.getElementById("dynamic");
+  const dynHtml = c.dynamic(state);
+  if(dyn.dataset.last !== dynHtml){
+    dyn.dataset.last = dynHtml;
+    dyn.innerHTML = dynHtml;
+    dyn.classList.remove("swap"); void dyn.offsetWidth; dyn.classList.add("swap");
+  }
+  // Timer
+  const tp = document.getElementById("timerPanel");
+  if(c.timers.length){
+    const t = c.timers[0], tm = state.timers[t.id];
+    tp.style.display = "block";
+    document.getElementById("timerLabel").textContent = "Timer "+t.id+" — "+t.delay+" detik" + (tm.done ? " — selesai" : (state.coils[t.id] ? " — menghitung…" : ""));
+    document.getElementById("timerCount").textContent = tm.elapsed.toFixed(1).replace(".",",")+" dtk";
+    document.getElementById("timerFill").style.width = (tm.elapsed/t.delay*100)+"%";
+  } else tp.style.display = "none";
+  // SVG: kabel, kontak, coil
+  Object.entries(state.live.wires).forEach(([id,live])=>{
+    const el = document.getElementById(id); if(!el) return;
+    const isRet = id.endsWith("-ret");
+    el.classList.toggle(isRet ? "liveN" : "live", !!live);
+  });
+  Object.entries(state.live.blades).forEach(([key,info])=>{
+    const el = document.getElementById("blade-"+key); if(!el) return;
+    el.classList.toggle("open", !info.closed && info.type==="NO");
+    el.classList.toggle("open-nc", !info.closed && info.type==="NC");
+  });
+  c.coils.forEach(k=>{
+    const el = document.getElementById("coil-"+k.id);
+    if(el) el.classList.toggle("on", !!state.coils[k.id]);
+  });
+  // Diagram daya + mode sorot mengikuti state yang sama.
+  renderPower();
+  applyFocus();
+}
+
+/* ---------- Tombol ---------- */
+function press(btn, on){
+  state.pressed[btn] = on;
+  evaluate(); render();
+}
+function pulse(btn){
+  const my = ++pulseToken, id = cur().id;
+  press(btn, true);
+  setTimeout(()=>{ if(cur().id===id && my===pulseToken) press(btn, false); }, 240);
+}
+function stopAll(){
+  // RESET harus benar-benar mematikan semua — tekan S0 (STOP, NC) sesaat
+  // supaya seal-in lepas, baru bersihkan tombol dan reset timer.
+  state.pressed = {S0:true};
+  cur().timers.forEach(t=>{ state.timers[t.id] = {elapsed:0, done:false, delay:t.delay}; });
+  evaluate(); render();
+  state.pressed = {};
+  evaluate(); render();
+}
+
+/* ---------- Ganti rangkaian ---------- */
+function switchTo(i){
+  curIdx = i;
+  if(cur().id==="bebas") refreshFreeCircuit();
+  state = freshState(cur());
+  const c = cur();
+  document.querySelectorAll(".tab").forEach((t,ti)=>t.classList.toggle("active", ti===i));
+  // Editor hanya tampil di Mode Bebas; mode sorot dimatikan di sana
+  // (focus = null) supaya tidak membingungkan.
+  document.getElementById("editorPanel").style.display = c.id==="bebas" ? "block" : "none";
+  document.querySelector(".focus-row").style.display = c.id==="bebas" ? "none" : "flex";
+  if(c.id==="bebas") renderEditor();
+  // Legenda: warna tiap coil + tombol
+  document.getElementById("legend").innerHTML =
+    c.coils.map(k=>'<span><i class="dot" style="background:'+k.color+'"></i><b>'+k.label+'</b> = '+k.sub+'</span>').join("")
+    + '<span><i class="dot" style="background:#16a34a"></i><b>S1/S2</b> = tombol NO (hijau)</span>'
+    + '<span><i class="dot" style="background:#dc2626"></i><b>S0</b> = tombol STOP NC (merah)</span>';
+  document.getElementById("diagFoot").innerHTML = "<b>"+c.name+"</b> — " + c.foot;
+  buildSVG(c);
+  buildPowerSVG(c);
+  document.getElementById("powerFoot").innerHTML = "<b>Rangkaian Daya</b> — " + c.power.foot;
+  // Tombol besar
+  const ctl = document.getElementById("controls");
+  ctl.innerHTML = "";
+  c.buttons.forEach(b=>{
+    const btn = document.createElement("button");
+    btn.className = "btn "+b.cls; btn.innerHTML = b.label+"<small>"+b.sub+"</small>";
+    if(b.hold){
+      btn.addEventListener("pointerdown", e=>{e.preventDefault(); btn.classList.add("held"); press(b.btn,true);});
+      ["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev, ()=>{btn.classList.remove("held"); press(b.btn,false);}));
+    } else btn.addEventListener("click", ()=>pulse(b.btn));
+    ctl.appendChild(btn);
+  });
+  // Panel teks
+  document.getElementById("steps").innerHTML =
+    c.steps.map((s,idx)=>'<li><span class="no">'+(idx+1)+'</span><span>'+s+'</span></li>').join("");
+  document.getElementById("howText").textContent = c.how;
+  document.getElementById("rememberText").innerHTML = c.remember;
+  document.getElementById("wiringSteps").innerHTML =
+    c.wiring.map((s,idx)=>'<li><span class="no">'+(idx+1)+'</span><span>'+s+'</span></li>').join("");
+  evaluate(); render();
+}
+
+/* ---------- Init ---------- */
+document.getElementById("tabs").innerHTML = CIRCUITS.map((c,i)=>
+  '<button class="tab" role="tab" data-i="'+i+'"><b>'+c.tab+'</b><span>'+c.tabSub+'</span></button>').join("");
+document.querySelectorAll(".tab").forEach(t=>
+  t.addEventListener("click", ()=>switchTo(parseInt(t.getAttribute("data-i"),10))));
+document.getElementById("resetBtn").addEventListener("click", stopAll);
+document.getElementById("focusBtn").addEventListener("click", ()=>{
+  focusOn = !focusOn;
+  const b = document.getElementById("focusBtn");
+  b.textContent = "Sorot langkah aktif: " + (focusOn ? "ON" : "OFF");
+  b.classList.toggle("off", !focusOn);
+  render();
+});
+refreshFreeCircuit();
+switchTo(0);
+setInterval(()=>{ evaluate(); updateTimers(0.1); evaluate(); render(); }, 100);
+</script>
+</body>
+</html>
