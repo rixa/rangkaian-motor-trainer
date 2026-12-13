@@ -237,6 +237,9 @@ body.free-mode .steps-panel{display:none}
 .ftimer-led.done{fill:#22c55e;filter:drop-shadow(0 0 5px rgba(34,197,94,.95))}
 .btn.sound{background:#334155}
 .btn.sound.off{background:#111827;color:#94a3b8;border:1px solid #334155}
+.fcontact-flash{fill:rgba(250,204,21,.38);stroke:rgba(245,158,11,.85);stroke-width:2;pointer-events:none;filter:drop-shadow(0 0 7px rgba(245,158,11,.95))}
+.fcontact-sparks{stroke:#f59e0b;stroke-width:3;stroke-linecap:round;pointer-events:none;filter:drop-shadow(0 0 3px rgba(245,158,11,.9))}
+.fcoil-flash{fill:none;stroke:#fbbf24;stroke-width:4;pointer-events:none;filter:drop-shadow(0 0 9px rgba(245,158,11,.95))}
 .free-selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:13px;color:#cbd5e1;min-height:40px}
 .free-selbar select{background:#1f2937;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:13px}
 .free-controls{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
@@ -833,6 +836,36 @@ let free = {
    klik pengguna, sesuai aturan browser. */
 const freeSound = {enabled:true, ctx:null, master:null, motor:null,
   lastLampBeep:0, lastTimerSecond:-1, wasTimerDone:false};
+const freeFx = {states:{K1:false,K2:false,K3:false,KT:false}, transitions:{}};
+function freeFxReset(){
+  freeFx.states = {K1:false,K2:false,K3:false,KT:false};
+  freeFx.transitions = {};
+}
+function freeContactFlash(ref){
+  const tr = freeFx.transitions[ref];
+  return !!tr && Date.now()-tr.at < 380;
+}
+function freeContactAngle(ref, closed, openAngle){
+  const target = closed ? 0 : openAngle;
+  const tr = freeFx.transitions[ref];
+  if(!tr) return target;
+  const elapsed = Date.now()-tr.at;
+  if(elapsed < 0 || elapsed >= 240) return target;
+  const previous = closed ? openAngle : 0;
+  const t = elapsed/240, eased = 1-Math.pow(1-t,3);
+  return Math.round((previous+(target-previous)*eased)*10)/10;
+}
+function freeSparkSVG(x,y,small){
+  const r = small ? 12 : 19, a = small ? 8 : 13, b = small ? 15 : 23;
+  return '<g class="fcontact-fx"><circle class="fcontact-flash" cx="'+x+'" cy="'+y+'" r="'+r+'"/>'
+    + '<g class="fcontact-sparks">'
+    + '<line x1="'+x+'" y1="'+(y-a)+'" x2="'+x+'" y2="'+(y-b)+'"/>'
+    + '<line x1="'+(x-a)+'" y1="'+(y-a)+'" x2="'+(x-b)+'" y2="'+(y-b)+'"/>'
+    + '<line x1="'+(x+a)+'" y1="'+(y-a)+'" x2="'+(x+b)+'" y2="'+(y-b)+'"/>'
+    + '<line x1="'+(x-a)+'" y1="'+(y+a)+'" x2="'+(x-b)+'" y2="'+(y+b)+'"/>'
+    + '<line x1="'+(x+a)+'" y1="'+(y+a)+'" x2="'+(x+b)+'" y2="'+(y+b)+'"/>'
+    + '</g></g>';
+}
 function freeAudioUnlock(){
   if(!freeSound.enabled) return null;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -856,6 +889,43 @@ function freeTone(freq, dur, type, volume, delay){
   gain.gain.exponentialRampToValueAtTime(0.0001, t+dur);
   osc.connect(gain); gain.connect(freeSound.master);
   osc.start(t); osc.stop(t+dur+0.03);
+}
+function freeNoiseClick(volume, freq, delay){
+  const ctx = freeSound.ctx; if(!ctx) return;
+  const t = ctx.currentTime + (delay || 0);
+  const len = Math.max(1, Math.floor(ctx.sampleRate*0.065));
+  const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for(let i=0;i<len;i++) data[i] = (Math.random()*2-1)*Math.pow(1-i/len,2);
+  const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+  src.buffer = buffer; filter.type = "bandpass"; filter.frequency.value = freq; filter.Q.value = 0.7;
+  gain.gain.setValueAtTime(volume, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t+0.07);
+  src.connect(filter); filter.connect(gain); gain.connect(freeSound.master);
+  src.start(t); src.stop(t+0.08);
+}
+function freeContactorSound(on){
+  // ON: CTAK berat. OFF: klik pegas lebih ringan.
+  freeNoiseClick(on ? 0.34 : 0.22, on ? 1350 : 1900);
+  freeTone(on ? 92 : 138, on ? 0.10 : 0.065, "triangle", on ? 0.085 : 0.045);
+  freeNoiseClick(on ? 0.14 : 0.09, 2400, 0.045);
+}
+function freeTimerRelaySound(on){
+  freeNoiseClick(0.18, 2600);
+  freeTone(on ? 220 : 185, 0.045, "triangle", 0.035);
+}
+function freeSyncContactFx(){
+  if(!free.running || cur().id!=="bebas"){ freeFxReset(); return; }
+  const nowStates = {K1:!!free.coils.K1, K2:!!free.coils.K2, K3:!!free.coils.K3, KT:!!free.timer.done};
+  Object.keys(nowStates).forEach(ref=>{
+    if(freeFx.states[ref] !== nowStates[ref]){
+      freeFx.transitions[ref] = {at:Date.now(), on:nowStates[ref]};
+      if(freeSound.enabled && freeSound.ctx){
+        if(ref==="KT") freeTimerRelaySound(nowStates[ref]); else freeContactorSound(nowStates[ref]);
+      }
+    }
+    freeFx.states[ref] = nowStates[ref];
+  });
 }
 function freeMotorSoundStart(){
   const ctx = freeSound.ctx;
@@ -889,6 +959,7 @@ function freeMotorSoundStop(){
   freeSound.motor = null;
 }
 function freeSyncSound(){
+  freeSyncContactFx();
   const active = freeSound.enabled && freeSound.ctx && free.running && cur().id==="bebas";
   if(!active){
     freeMotorSoundStop();
@@ -977,11 +1048,13 @@ function freeCompSVG(c){
     const col = isTimer ? "#7c3aed" : (FREE_COIL_COLOR[c.ref] || "#334155");
     const closed = isTimer ? (c.type==="tno" ? free.timer.done : !free.timer.done)
       : isNC ? !free.coils[c.ref] : !!free.coils[c.ref];
-    const bladeCls = isNC ? (closed?"blade":"blade open-nc") : (closed?"blade":"blade open");
+    const fxRef = isTimer ? "KT" : c.ref;
+    const angle = freeContactAngle(fxRef, closed, isNC ? -38 : 38);
     const lbl = isTimer ? "KT" : c.ref;
     const sub = isTimer ? (c.type==="tno"?"1–4 · NO":"1–3 · NC") : (isNC?"21–22 · NC":"13–14 · NO");
     g += '<rect x="-8" y="-16" width="92" height="72" fill="transparent"/>'
-      + '<line class="'+bladeCls+'" x1="76" y1="20" x2="0" y2="20" stroke="'+col+'" style="transform-origin:76px 20px"/>'
+      + '<line class="blade fcontact-blade" x1="76" y1="20" x2="0" y2="20" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:76px 20px"/>'
+      + (freeContactFlash(fxRef) ? freeSparkSVG(4,20,false) : '')
       + '<text class="flabel" x="38" y="-4" style="font-size:12px">'+lbl+'</text>'
       + '<text class="fsub" x="38" y="38">'+sub+'</text>'
       + freeTermDots(c);
@@ -999,6 +1072,7 @@ function freeCompSVG(c){
       + '<rect class="ftimer-track" x="10" y="61" width="76" height="7" rx="3.5"/>'
       + '<rect class="ftimer-fill'+(done?" done":"")+'" x="10" y="61" width="'+(76*pct).toFixed(1)+'" height="7" rx="3.5"/>'
       + '<text class="fsub" x="48" y="83">target '+free.delay+' dtk</text>'
+      + (freeContactFlash("KT") ? '<rect class="fcoil-flash" x="-4" y="-4" width="104" height="100" rx="14"/>' : '')
       + freeTermDots(c);
   } else if(c.type==="coil"){
     const col = FREE_COIL_COLOR[c.ref] || "#2563eb";
@@ -1006,6 +1080,7 @@ function freeCompSVG(c){
     g += '<rect class="coil'+(on?" on":"")+'" x="0" y="0" width="76" height="48" rx="10" style="--c:'+col+';stroke:'+col+'"/>'
       + '<text class="coil-txt" x="38" y="20">'+c.ref+'</text>'
       + '<text class="coil-sub" x="38" y="36">A1–A2</text>'
+      + (freeContactFlash(c.ref) ? '<rect class="fcoil-flash" x="-4" y="-4" width="84" height="56" rx="13"/>' : '')
       + freeTermDots(c);
   } else if(c.type==="mcb" || c.type==="main" || c.type==="tor"){
     const col = c.type==="main" ? (FREE_COIL_COLOR[c.ref] || "#334155") : "#334155";
@@ -1018,7 +1093,9 @@ function freeCompSVG(c){
       if(c.type==="tor"){
         g += '<line x1="'+x+'" y1="30" x2="'+x+'" y2="54" stroke="#334155" stroke-width="3"/>';
       } else {
-        g += '<line class="'+(closed?"pblade":"pblade open")+'" x1="'+x+'" y1="54" x2="'+x+'" y2="30" stroke="'+(c.type==="main"?col:"#334155")+'" style="transform-origin:'+x+'px 54px"/>';
+        const pAngle = c.type==="main" ? freeContactAngle(c.ref, closed, -38) : (closed ? 0 : -38);
+        g += '<line class="pblade fcontact-blade" x1="'+x+'" y1="54" x2="'+x+'" y2="30" stroke="'+(c.type==="main"?col:"#334155")+'" style="transform:rotate('+pAngle+'deg);transform-origin:'+x+'px 54px"/>';
+        if(c.type==="main" && freeContactFlash(c.ref)) g += freeSparkSVG(x,30,true);
       }
       g += '<line x1="'+x+'" y1="54" x2="'+x+'" y2="84" stroke="#334155" stroke-width="3"/>';
       g += '<text class="fterm-lbl" x="'+x+'" y="-4">'+ph+'</text>';
