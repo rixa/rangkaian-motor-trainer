@@ -215,6 +215,17 @@ body.free-mode .steps-panel{display:none}
 .fwire{stroke:#94a3b8;stroke-width:3;fill:none}
 .fwire.live{stroke:#f59e0b;stroke-dasharray:7 6;animation:dashmove .5s linear infinite}
 .fwire.liveN{stroke:#3b82f6;stroke-dasharray:7 6;animation:dashmove .5s linear infinite}
+.fwire{stroke-linecap:round;stroke-linejoin:round}
+.fwire.phase-L{stroke:#c98a3d}.fwire.phase-R{stroke:#c46a64}.fwire.phase-S{stroke:#c9a83e}
+.fwire.phase-T{stroke:#5f87a0}.fwire.phase-N{stroke:#6d8fb3}
+.fwire.live{stroke-width:5;stroke-dasharray:10 5;animation:dashmove .45s linear infinite;filter:drop-shadow(0 0 3px currentColor)}
+.fwire.live.phase-L{stroke:#f59e0b;color:#f59e0b}.fwire.live.phase-R{stroke:#dc2626;color:#dc2626}
+.fwire.live.phase-S{stroke:#eab308;color:#eab308}.fwire.live.phase-T{stroke:#0284c7;color:#0284c7}
+.fwire.live.phase-N{stroke:#2563eb;color:#2563eb}
+.fresize{cursor:nwse-resize}
+.fresize circle{fill:#22302a;stroke:#c7a15a;stroke-width:2.5;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.fresize:hover circle{fill:#c7a15a}
+.fresize text{fill:#f2ead9;font-size:15px;font-weight:900;text-anchor:middle;pointer-events:none}
 .fhit{stroke:rgba(0,0,0,0);stroke-width:20;fill:none;cursor:pointer}
 .flabel{font-size:13px;font-weight:800;fill:#0f172a;text-anchor:middle}
 .fsub{font-size:10px;font-weight:700;fill:#64748b;text-anchor:middle}
@@ -1117,7 +1128,8 @@ function freeToggleSound(){
   if(freeSound.enabled) freeAudioUnlock(); else freeMotorSoundStop();
   freeSyncSound(); freeRender();
 }
-function freeTerms(c){ return c.terms.map(t=>({k:t.k, x:c.x+t.dx, y:c.y+t.dy})); }
+function freeScale(c){ return c.scale || 1; }
+function freeTerms(c){ const k=freeScale(c); return c.terms.map(t=>({k:t.k, x:c.x+t.dx*k, y:c.y+t.dy*k})); }
 function freeComp(id){ return free.comps.find(c=>c.id===id); }
 function freeCompName(c){
   if(c.type==="start") return "Tombol START (S1)";
@@ -1166,7 +1178,7 @@ function freeCompSVG(c){
       + '<text class="fsrc-lbl" x="'+(c.x-14)+'" y="'+(c.y+5)+'" text-anchor="end">'+c.label+'</text></g>';
   }
   const sel = free.selected===c.id;
-  let g = '<g class="fcomp'+((c.type==="start"||c.type==="stop")?" fpush":"")+'" data-comp="'+c.id+'" transform="translate('+c.x+','+c.y+')">';
+  let g = '<g class="fcomp'+((c.type==="start"||c.type==="stop")?" fpush":"")+'" data-comp="'+c.id+'" transform="translate('+c.x+','+c.y+') scale('+freeScale(c)+')">';
   g += '<rect class="fcomp-hit" x="-10" y="-14" width="'+(T.w+20)+'" height="'+(T.h+24)+'" rx="10"/>';
   if(sel) g += '<rect class="fsel" x="-8" y="-8" width="'+(T.w+16)+'" height="'+(T.h+16)+'" rx="10"/>';
   if(c.type==="start" || c.type==="stop"){
@@ -1275,7 +1287,9 @@ function freeCompSVG(c){
       + freeTermDots(c);
   }
   if(sel) g += '<g class="fdelete" data-delete="'+c.id+'" transform="translate('+(T.w+13)+',-13)">'
-    + '<circle r="14"/><text y="7">×</text></g>';
+    + '<circle r="14"/><text y="7">×</text></g>'
+    + '<g class="fresize" data-resize="'+c.id+'" transform="translate('+(T.w+13)+','+(T.h+13)+')">'
+    + '<circle r="13"/><text y="5">↔</text></g>';
   return g + '</g>';
 }
 function freeTermPos(ref){
@@ -1283,25 +1297,56 @@ function freeTermPos(ref){
   if(!c) return null;
   const t = c.terms.find(t=>t.k===ref.t);
   if(!t) return null;
-  return {x:c.x+t.dx, y:c.y+t.dy};
+  const k=freeScale(c); return {x:c.x+t.dx*k, y:c.y+t.dy*k};
 }
 function freeWirePts(a,b){
   if(a.x===b.x || a.y===b.y) return a.x+","+a.y+" "+b.x+","+b.y;
   const mx = Math.round((a.x+b.x)/2);
   return a.x+","+a.y+" "+mx+","+a.y+" "+mx+","+b.y+" "+b.x+","+b.y;
 }
-function freeWireClass(w, uf){
-  const ra = uf.root(w.a.c, w.a.t), rb = uf.root(w.b.c, w.b.t);
-  const liveSet = new Set([...free.reach.L, ...free.reach.R, ...free.reach.S, ...free.reach.T]);
-  if(liveSet.has(ra) || liveSet.has(rb)) return "live";
-  if(free.reach.N.has(ra) || free.reach.N.has(rb)) return "liveN";
-  return "";
+function freeWirePhases(uf){
+  // Kenali kabel L/R/S/T/N dari sumbernya, menembus tombol/kontak/MCB/TOR
+  // walau kontaknya lagi terbuka. Beban (coil/timer/motor/lampu) tidak
+  // ditembus, jadi L tidak nyampur ke N dan R/S/T tetap sendiri-sendiri.
+  const adj = new Map();
+  const add = (a,b)=>{
+    if(!a || !b || a===b) return;
+    if(!adj.has(a)) adj.set(a,new Set());
+    if(!adj.has(b)) adj.set(b,new Set());
+    adj.get(a).add(b); adj.get(b).add(a);
+  };
+  free.comps.forEach(c=>{
+    const edge=(a,b)=>add(uf.root(c.id,a),uf.root(c.id,b));
+    if(c.type==="start") edge("3","4");
+    else if(c.type==="stop") edge("1","2");
+    else if(["no","nc","tno","tnc"].includes(c.type)) edge("a","b");
+    else if(["mcb","main","tor"].includes(c.type)) ["R","S","T"].forEach(p=>edge(p+"1",p+"2"));
+  });
+  const labels = new Map(), q = [];
+  [["L","srcL:L"],["R","srcR:R"],["S","srcS:S"],["T","srcT:T"],["N","srcN:N"]].forEach(([phase,key])=>{
+    const r=uf.rootKey(key);
+    if(r && !labels.has(r)){ labels.set(r,phase); q.push(r); }
+  });
+  while(q.length){
+    const r=q.shift();
+    (adj.get(r)||[]).forEach(m=>{
+      if(!labels.has(m)){ labels.set(m,labels.get(r)); q.push(m); }
+    });
+  }
+  return labels;
+}
+function freeWireClass(w, uf, phases){
+  const r = uf.root(w.a.c, w.a.t);
+  const phase = phases.get(r);
+  if(!phase) return "";
+  return "phase-"+phase+(free.reach[phase].has(r) ? " live" : "");
 }
 /* ---------- Gambar kanvas ---------- */
 function freeRender(){
   const host = document.getElementById("freeCanvas");
   if(!host) return;
   const uf = freeBuildUF();
+  const wirePhases = freeWirePhases(uf);
   let s = '<svg class="'+(free.pendingTerm?"wiring":"")+'" viewBox="0 0 '+FREE_W+' '+FREE_H+'" role="img" aria-label="Kanvas bebas rangkaian motor">';
   s += '<defs><pattern id="fgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d6c9ae"/></pattern></defs>';
   s += '<rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" rx="12" fill="#f4eee1"/><rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" fill="url(#fgrid)"/>';
@@ -1309,7 +1354,7 @@ function freeRender(){
     const a = freeTermPos(w.a), b = freeTermPos(w.b);
     if(!a || !b) return;
     const pts = w.pts || freeWirePts(a,b);
-    const cls = freeWireClass(w, uf);
+    const cls = freeWireClass(w, uf, wirePhases);
     s += '<polyline class="fwire'+(cls?" "+cls:"")+'" data-wire="'+w.id+'" points="'+pts+'"/>';
     s += '<polyline class="fhit" data-wire="'+w.id+'" points="'+pts+'"/>';
   });
@@ -1345,6 +1390,10 @@ function freeRender(){
   const bar = document.getElementById("freeSelBar");
   const sel = free.selected ? freeComp(free.selected) : null;
   let selHTML;
+  const sizeHTML = sel ? ' <button class="free-pal" onclick="freeResizeSel(-0.1)">− Perkecil</button>'
+    + '<b>'+Math.round(freeScale(sel)*100)+'%</b>'
+    + '<button class="free-pal" onclick="freeResizeSel(0.1)">+ Perbesar</button>'
+    + '<span class="free-note">atau seret ↔ di pojok item</span>' : '';
   if(free.pendingTerm){
     selHTML = '<b>Menyambung kabel…</b><span class="free-note">Klik / lepas di dekat titik tujuan. Esc buat batal.</span>'
       + ' <button class="free-pal" onclick="freeCancelWire()">Batal kabel</button>';
@@ -1353,10 +1402,10 @@ function freeRender(){
   } else if(sel.type==="no" || sel.type==="nc" || sel.type==="main"){
     selHTML = '<b>'+freeCompName(sel)+'</b> acuan: <select onchange="freeSetRef(this.value)">'
       + ["K1","K2","K3","K4"].map(r=>'<option'+(sel.ref===r?" selected":"")+'>'+r+'</option>').join("")+'</select>'
-      + ' <button class="free-pal free-delete" onclick="freeDelSel()">Hapus komponen</button>'
+      + sizeHTML + ' <button class="free-pal free-delete" onclick="freeDelSel()">Hapus komponen</button>'
       + '<span class="free-note">atau tekan × merah / Delete</span>';
   } else {
-    selHTML = '<b>'+freeCompName(sel)+'</b> <button class="free-pal free-delete" onclick="freeDelSel()">Hapus komponen</button>'
+    selHTML = '<b>'+freeCompName(sel)+'</b>' + sizeHTML + ' <button class="free-pal free-delete" onclick="freeDelSel()">Hapus komponen</button>'
       + '<span class="free-note">atau tekan × merah / Delete</span>';
   }
   if(selHTML !== freeSelHTML){ freeSelHTML = selHTML; bar.innerHTML = selHTML; }
@@ -1496,7 +1545,7 @@ function freeTick(dt){
 /* ---------- Aksi kanvas (dipanggil dari onclick/onchange) ---------- */
 function freeCenter(c){
   const T = FREE_TYPES[c.type] || {w:0,h:0};
-  return {x:c.x+T.w/2, y:c.y+T.h/2};
+  const k=freeScale(c); return {x:c.x+T.w*k/2, y:c.y+T.h*k/2};
 }
 function freeAdd(type, ref){
   if(type==="timer" && free.comps.some(c=>c.type==="timer")){
@@ -1546,6 +1595,25 @@ function freeCancelWire(){ free.pendingTerm = null; freeRender(); }
 function freeSetRef(v){
   const c = free.selected ? freeComp(free.selected) : null;
   if(c){ c.ref = v; freeRender(); }
+}
+function freeSetScale(c, next, keepCenter){
+  if(!c || c.fixed) return;
+  const T = FREE_TYPES[c.type], old = freeScale(c);
+  next = Math.max(0.6, Math.min(1.8, Math.round(next*100)/100));
+  if(keepCenter){
+    c.x -= T.w*(next-old)/2;
+    c.y -= T.h*(next-old)/2;
+  }
+  c.scale = next;
+  c.x = Math.max(8, Math.min(FREE_W-T.w*next-8, Math.round(c.x)));
+  c.y = Math.max(16, Math.min(FREE_H-T.h*next-8, Math.round(c.y)));
+  free.wires.forEach(w=>{ if(w.a.c===c.id || w.b.c===c.id) delete w.pts; });
+}
+function freeResizeSel(delta){
+  const c = free.selected ? freeComp(free.selected) : null;
+  if(!c) return;
+  freeSetScale(c, freeScale(c)+delta, true);
+  freeEval(); freeRender();
 }
 function freeDelSel(){
   if(!free.selected) return;
@@ -1645,7 +1713,7 @@ function freeInitCanvas(){
     free.comps.forEach(c=>{
       if(c.id===excludeComp) return;
       c.terms.forEach(t=>{
-        const d = Math.hypot(c.x+t.dx-p.x, c.y+t.dy-p.y);
+        const k=freeScale(c), d = Math.hypot(c.x+t.dx*k-p.x, c.y+t.dy*k-p.y);
         if(d < bestD){ bestD = d; best = c.id+":"+t.k; }
       });
     });
@@ -1665,6 +1733,14 @@ function freeInitCanvas(){
     freePointer = p;
     const delEl = e.target.closest ? e.target.closest("[data-delete]") : null;
     if(delEl){ free.selected = delEl.getAttribute("data-delete"); freeDelSel(); return; }
+    const resizeEl = e.target.closest ? e.target.closest("[data-resize]") : null;
+    if(resizeEl){
+      const c = freeComp(resizeEl.getAttribute("data-resize"));
+      if(!c) return;
+      free.selected = c.id;
+      drag = {kind:"resize", id:c.id, sx:p.x, sy:p.y, moved:false};
+      capture(e); return;
+    }
     const termEl = e.target.closest ? e.target.closest("[data-term]") : null;
     if(termEl){
       const key = termEl.getAttribute("data-term");
@@ -1719,6 +1795,15 @@ function freeInitCanvas(){
     if(free.pendingTerm) updatePreview();
     if(!drag) return;
     if(Math.abs(p.x-drag.sx)>3 || Math.abs(p.y-drag.sy)>3) drag.moved = true;
+    if(drag.kind==="resize"){
+      freeInteracting = true;
+      const c = freeComp(drag.id); if(!c) return;
+      const T = FREE_TYPES[c.type];
+      const base = Math.hypot(T.w+13, T.h+13);
+      freeSetScale(c, Math.hypot(p.x-c.x, p.y-c.y)/base, false);
+      freeEval(); freeRender();
+      return;
+    }
     if(drag.kind==="comp" && drag.moved){
       freeInteracting = true;
       const c = freeComp(drag.id); if(!c) return;
@@ -1729,8 +1814,9 @@ function freeInitCanvas(){
       }
       const T = FREE_TYPES[c.type];
       // Tanpa snap grid: komponen mengikuti mouse persis, tidak terasa nyangkut.
-      c.x = Math.max(8, Math.min(FREE_W-T.w-8, Math.round(drag.ox + p.x - drag.sx)));
-      c.y = Math.max(16, Math.min(FREE_H-T.h-8, Math.round(drag.oy + p.y - drag.sy)));
+      const k = freeScale(c);
+      c.x = Math.max(8, Math.min(FREE_W-T.w*k-8, Math.round(drag.ox + p.x - drag.sx)));
+      c.y = Math.max(16, Math.min(FREE_H-T.h*k-8, Math.round(drag.oy + p.y - drag.sy)));
       // Rute kabel preset yang nempel ke komponen ini harus dihitung ulang,
       // kalau tidak kabelnya tertinggal saat komponen digeser.
       free.wires.forEach(w=>{ if(w.a.c===c.id || w.b.c===c.id) delete w.pts; });
@@ -1756,6 +1842,8 @@ function freeInitCanvas(){
         }
         if(!drag.moved && c.type==="mcb") c.on = !c.on;
       }
+      freeEval();
+    } else if(drag.kind==="resize"){
       freeEval();
     } else if(drag.kind==="wire" && !drag.moved){
       free.wires = free.wires.filter(w=>w.id!==drag.id);
