@@ -221,6 +221,22 @@ body.free-mode .steps-panel{display:none}
 .fsrc-lbl{font-size:15px;font-weight:800;fill:#0f172a}
 .flamp{fill:#fff;stroke:#334155;stroke-width:2.5}
 .flamp.on{fill:#fef08a;filter:drop-shadow(0 0 6px rgba(250,204,21,.9))}
+.flamp-halo{fill:rgba(250,204,21,.22);stroke:rgba(245,158,11,.45);stroke-width:2;pointer-events:none}
+.flamp-rays{stroke:#f59e0b;stroke-width:3;stroke-linecap:round;pointer-events:none}
+.fmotor-on .parc{animation:none;opacity:1}
+.ftimer-box{fill:#fff;stroke:#7c3aed;stroke-width:2.5}
+.ftimer-box.on{fill:#f5f3ff;filter:drop-shadow(0 0 7px rgba(124,58,237,.65))}
+.ftimer-display{fill:#111827;stroke:#312e81;stroke-width:1.5}
+.ftimer-time{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:17px;font-weight:800;fill:#4ade80;text-anchor:middle;letter-spacing:.02em}
+.ftimer-time.done{fill:#fbbf24}
+.ftimer-track{fill:#e2e8f0}
+.ftimer-fill{fill:#7c3aed}
+.ftimer-fill.done{fill:#16a34a}
+.ftimer-led{fill:#cbd5e1;stroke:#94a3b8;stroke-width:1}
+.ftimer-led.on{fill:#a855f7;filter:drop-shadow(0 0 5px rgba(168,85,247,.95))}
+.ftimer-led.done{fill:#22c55e;filter:drop-shadow(0 0 5px rgba(34,197,94,.95))}
+.btn.sound{background:#334155}
+.btn.sound.off{background:#111827;color:#94a3b8;border:1px solid #334155}
 .free-selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:13px;color:#cbd5e1;min-height:40px}
 .free-selbar select{background:#1f2937;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:13px}
 .free-controls{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
@@ -290,6 +306,7 @@ footer{text-align:center;color:#64748b;font-size:12px;margin-top:18px;line-heigh
         <div class="free-controls">
           <button class="btn start" id="freeRunBtn" onclick="freeToggleRun()">▶ RUN</button>
           <button class="btn maju" onclick="freeLoadDOL()">Muat DOL</button>
+          <button class="btn sound" id="freeSoundBtn" onclick="freeToggleSound()">🔊 Sound ON</button>
           <button class="btn stop" onclick="freeClear()">Bersihkan kanvas</button>
         </div>
         <div class="free-status" id="freeStatus"></div>
@@ -790,7 +807,7 @@ const FREE_TYPES = {
   tno:{w:76,h:40, terms:[{k:"a",dx:0,dy:20},{k:"b",dx:76,dy:20}]},
   tnc:{w:76,h:40, terms:[{k:"a",dx:0,dy:20},{k:"b",dx:76,dy:20}]},
   coil:{w:76,h:48, terms:[{k:"A1",dx:38,dy:0},{k:"A2",dx:38,dy:48}]},
-  timer:{w:76,h:48, terms:[{k:"2",dx:38,dy:0},{k:"7",dx:38,dy:48}]},
+  timer:{w:96,h:92, terms:[{k:"2",dx:48,dy:0},{k:"7",dx:48,dy:92}]},
   mcb:{w:70,h:112, terms:[{k:"R1",dx:14,dy:0},{k:"S1",dx:35,dy:0},{k:"T1",dx:56,dy:0},{k:"R2",dx:14,dy:84},{k:"S2",dx:35,dy:84},{k:"T2",dx:56,dy:84}]},
   main:{w:70,h:100, terms:[{k:"R1",dx:14,dy:0},{k:"S1",dx:35,dy:0},{k:"T1",dx:56,dy:0},{k:"R2",dx:14,dy:84},{k:"S2",dx:35,dy:84},{k:"T2",dx:56,dy:84}]},
   tor:{w:70,h:100, terms:[{k:"R1",dx:14,dy:0},{k:"S1",dx:35,dy:0},{k:"T1",dx:56,dy:0},{k:"R2",dx:14,dy:84},{k:"S2",dx:35,dy:84},{k:"T2",dx:56,dy:84}]},
@@ -811,6 +828,101 @@ let free = {
   reach:{L:new Set(), N:new Set(), R:new Set(), S:new Set(), T:new Set()},
   pressed:{}, selected:null, pendingTerm:null, nextId:1, nextWire:1,
 };
+/* Suara Mode Bebas dibuat langsung dengan Web Audio: timer tik-tik,
+   lampu bip-bip, motor dengung listrik. Audio baru dibuka setelah
+   klik pengguna, sesuai aturan browser. */
+const freeSound = {enabled:true, ctx:null, master:null, motor:null,
+  lastLampBeep:0, lastTimerSecond:-1, wasTimerDone:false};
+function freeAudioUnlock(){
+  if(!freeSound.enabled) return null;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!freeSound.ctx){
+    freeSound.ctx = new AC();
+    freeSound.master = freeSound.ctx.createGain();
+    freeSound.master.gain.value = 0.9;
+    freeSound.master.connect(freeSound.ctx.destination);
+  }
+  if(freeSound.ctx.state==="suspended") freeSound.ctx.resume();
+  return freeSound.ctx;
+}
+function freeTone(freq, dur, type, volume, delay){
+  const ctx = freeSound.ctx; if(!ctx) return;
+  const t = ctx.currentTime + (delay || 0);
+  const osc = ctx.createOscillator(), gain = ctx.createGain();
+  osc.type = type || "sine"; osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(volume, t+0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  osc.connect(gain); gain.connect(freeSound.master);
+  osc.start(t); osc.stop(t+dur+0.03);
+}
+function freeMotorSoundStart(){
+  const ctx = freeSound.ctx;
+  if(!ctx || freeSound.motor) return;
+  const t = ctx.currentTime;
+  const gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.055, t+0.45);
+  filter.type = "lowpass"; filter.frequency.value = 280; filter.Q.value = 0.8;
+  filter.connect(gain); gain.connect(freeSound.master);
+  const parts = [
+    ["sawtooth",36,50,0.52], ["sine",72,100,0.38], ["triangle",170,240,0.07]
+  ].map(cfg=>{
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = cfg[0];
+    osc.frequency.setValueAtTime(cfg[1], t);
+    osc.frequency.exponentialRampToValueAtTime(cfg[2], t+0.5);
+    g.gain.value = cfg[3]; osc.connect(g); g.connect(filter); osc.start(t);
+    return osc;
+  });
+  freeSound.motor = {gain, parts};
+}
+function freeMotorSoundStop(){
+  const ctx = freeSound.ctx, motor = freeSound.motor;
+  if(!ctx || !motor) return;
+  const t = ctx.currentTime;
+  motor.gain.gain.cancelScheduledValues(t);
+  motor.gain.gain.setValueAtTime(Math.max(motor.gain.gain.value, 0.0001), t);
+  motor.gain.gain.exponentialRampToValueAtTime(0.0001, t+0.28);
+  motor.parts.forEach(osc=>osc.stop(t+0.32));
+  freeSound.motor = null;
+}
+function freeSyncSound(){
+  const active = freeSound.enabled && freeSound.ctx && free.running && cur().id==="bebas";
+  if(!active){
+    freeMotorSoundStop();
+    freeSound.lastLampBeep = 0; freeSound.lastTimerSecond = -1; freeSound.wasTimerDone = false;
+    return;
+  }
+  if(Object.values(free.motorOn).some(Boolean)) freeMotorSoundStart(); else freeMotorSoundStop();
+  const now = performance.now();
+  if(Object.values(free.lampOn).some(Boolean)){
+    if(!freeSound.lastLampBeep || now-freeSound.lastLampBeep >= 650){
+      freeTone(1046, 0.10, "sine", 0.050);
+      freeSound.lastLampBeep = now;
+    }
+  } else freeSound.lastLampBeep = 0;
+  if(free.coils["KT"]){
+    const sec = Math.floor(free.timer.elapsed+0.0001);
+    if(!free.timer.done && sec!==freeSound.lastTimerSecond){
+      freeTone(sec%2 ? 1500 : 1900, 0.035, "square", 0.020);
+      freeSound.lastTimerSecond = sec;
+    }
+    if(free.timer.done && !freeSound.wasTimerDone){
+      freeTone(880, 0.16, "sine", 0.055);
+      freeTone(1318, 0.22, "sine", 0.050, 0.11);
+    }
+    freeSound.wasTimerDone = free.timer.done;
+  } else {
+    freeSound.lastTimerSecond = -1; freeSound.wasTimerDone = false;
+  }
+}
+function freeToggleSound(){
+  freeSound.enabled = !freeSound.enabled;
+  if(freeSound.enabled) freeAudioUnlock(); else freeMotorSoundStop();
+  freeSyncSound(); freeRender();
+}
 function freeTerms(c){ return c.terms.map(t=>({k:t.k, x:c.x+t.dx, y:c.y+t.dy})); }
 function freeComp(id){ return free.comps.find(c=>c.id===id); }
 function freeCompName(c){
@@ -873,13 +985,27 @@ function freeCompSVG(c){
       + '<text class="flabel" x="38" y="-4" style="font-size:12px">'+lbl+'</text>'
       + '<text class="fsub" x="38" y="38">'+sub+'</text>'
       + freeTermDots(c);
-  } else if(c.type==="coil" || c.type==="timer"){
-    const isTimer = c.type==="timer";
-    const col = isTimer ? "#7c3aed" : (FREE_COIL_COLOR[c.ref] || "#2563eb");
-    const on = isTimer ? !!free.coils["KT"] : !!free.compOn[c.id];
+  } else if(c.type==="timer"){
+    const on = !!free.coils["KT"], done = free.timer.done;
+    const pct = Math.max(0, Math.min(1, free.delay ? free.timer.elapsed/free.delay : 0));
+    const secs = free.timer.elapsed.toFixed(1).replace(".",",");
+    const ledOn = on && (done || Math.floor(free.timer.elapsed*2)%2===0);
+    g += '<rect class="ftimer-box'+(on?" on":"")+'" x="0" y="0" width="96" height="92" rx="11"/>'
+      + '<text class="flabel" x="43" y="18">KT</text>'
+      + '<text class="fsub" x="68" y="18">2–7</text>'
+      + '<circle class="ftimer-led'+(done&&on?" done":ledOn?" on":"")+'" cx="14" cy="13" r="5"/>'
+      + '<rect class="ftimer-display" x="9" y="24" width="78" height="30" rx="6"/>'
+      + '<text class="ftimer-time'+(done?" done":"")+'" x="48" y="46">'+secs+' dtk</text>'
+      + '<rect class="ftimer-track" x="10" y="61" width="76" height="7" rx="3.5"/>'
+      + '<rect class="ftimer-fill'+(done?" done":"")+'" x="10" y="61" width="'+(76*pct).toFixed(1)+'" height="7" rx="3.5"/>'
+      + '<text class="fsub" x="48" y="83">target '+free.delay+' dtk</text>'
+      + freeTermDots(c);
+  } else if(c.type==="coil"){
+    const col = FREE_COIL_COLOR[c.ref] || "#2563eb";
+    const on = !!free.compOn[c.id];
     g += '<rect class="coil'+(on?" on":"")+'" x="0" y="0" width="76" height="48" rx="10" style="--c:'+col+';stroke:'+col+'"/>'
-      + '<text class="coil-txt" x="38" y="20">'+(isTimer?"KT":c.ref)+'</text>'
-      + '<text class="coil-sub" x="38" y="36">'+(isTimer?"2–7":"A1–A2")+'</text>'
+      + '<text class="coil-txt" x="38" y="20">'+c.ref+'</text>'
+      + '<text class="coil-sub" x="38" y="36">A1–A2</text>'
       + freeTermDots(c);
   } else if(c.type==="mcb" || c.type==="main" || c.type==="tor"){
     const col = c.type==="main" ? (FREE_COIL_COLOR[c.ref] || "#334155") : "#334155";
@@ -902,14 +1028,16 @@ function freeCompSVG(c){
     if(c.type==="mcb") g += '<text class="fsub" x="35" y="111" style="fill:'+(c.on?"#16a34a":"#dc2626")+'">'+(c.on?"ON":"OFF")+'</text>';
     g += freeTermDots(c);
   } else if(c.type==="motor"){
-    const speed = free.motorOn[c.id] ? " fast" : "";
+    const motorRunning = !!free.motorOn[c.id];
+    const speed = motorRunning ? " fmotor-on" : "";
+    const angle = motorRunning ? Math.round((Date.now()/2.5)%360) : 0;
     g += '<rect x="-8" y="-8" width="104" height="104" fill="transparent"/>'
       + '<g class="pmotor'+speed+'">'
       + '<line x1="0" y1="24" x2="18" y2="24" stroke="#334155" stroke-width="3"/>'
       + '<line x1="0" y1="44" x2="18" y2="44" stroke="#334155" stroke-width="3"/>'
       + '<line x1="0" y1="64" x2="18" y2="64" stroke="#334155" stroke-width="3"/>'
       + '<circle class="ring" cx="48" cy="44" r="30"/>'
-      + '<circle class="parc" cx="48" cy="44" r="22"/>'
+      + '<circle class="parc" cx="48" cy="44" r="22" style="transform:rotate('+angle+'deg)"/>'
       + '<text x="48" y="51">M</text></g>'
       + '<text class="fsub" x="48" y="86">MOTOR</text>'
       + '<text class="fterm-lbl" x="-4" y="28" text-anchor="end">U</text>'
@@ -918,7 +1046,10 @@ function freeCompSVG(c){
       + freeTermDots(c);
   } else if(c.type==="lampu"){
     const on = !!free.lampOn[c.id];
+    const flash = on && Date.now()%650 < 180;
     g += '<rect x="-8" y="-8" width="56" height="72" fill="transparent"/>'
+      + (on ? '<circle class="flamp-halo" cx="20" cy="20" r="'+(flash?24:19)+'"/>' : '')
+      + (flash ? '<g class="flamp-rays"><line x1="20" y1="-10" x2="20" y2="-3"/><line x1="-4" y1="-2" x2="2" y2="4"/><line x1="44" y1="-2" x2="38" y2="4"/><line x1="-6" y1="38" x2="1" y2="34"/><line x1="46" y1="38" x2="39" y2="34"/></g>' : '')
       + '<line x1="0" y1="20" x2="6" y2="20" stroke="#334155" stroke-width="3"/>'
       + '<line x1="34" y1="20" x2="40" y2="20" stroke="#334155" stroke-width="3"/>'
       + '<circle class="flamp'+(on?" on":"")+'" cx="20" cy="20" r="14"/>'
@@ -986,6 +1117,11 @@ function freeRender(){
   document.getElementById("freeStatus").innerHTML = freeStatusHTML();
   const runBtn = document.getElementById("freeRunBtn");
   if(runBtn) runBtn.textContent = free.running ? "■ STOP" : "▶ RUN";
+  const soundBtn = document.getElementById("freeSoundBtn");
+  if(soundBtn){
+    soundBtn.textContent = freeSound.enabled ? "🔊 Sound ON" : "🔇 Sound OFF";
+    soundBtn.classList.toggle("off", !freeSound.enabled);
+  }
   const hasKT = free.comps.some(c=>c.type==="timer"||c.type==="tno"||c.type==="tnc");
   document.getElementById("freeTimerRow").style.display = hasKT ? "flex" : "none";
   // Bar komponen terpilih. Hanya ditulis kalau isinya berubah: menulis
@@ -1131,6 +1267,7 @@ function freeTick(dt){
       free.timer.elapsed = 0; free.timer.done = false;
     }
     freeEval();
+    freeSyncSound();
     if(!freeInteracting) freeRender();
   }
 }
@@ -1205,19 +1342,20 @@ function freeSetDelay(v){
   freeRender();
 }
 function freeToggleRun(){
+  freeAudioUnlock();
   free.running = !free.running;
   if(!free.running){
     free.timer = {elapsed:0, done:false};
     free.pressed = {};
     freeEval();
   }
-  freeRender();
+  freeSyncSound(); freeRender();
 }
 function freeClear(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
   free.coils = {}; free.compOn = {}; free.motorOn = {}; free.lampOn = {}; free.pressed = {};
-  freeRender();
+  freeSyncSound(); freeRender();
 }
 function freePlace(type, x, y, ref){
   const c = {id:"f"+(free.nextId++), type, x, y, ref:ref, on: type==="mcb", terms: FREE_TYPES[type].terms};
@@ -1255,7 +1393,7 @@ function freeLoadDOL(){
   setPts(tor.id+":R2", motor.id+":U", "199,574 199,394 790,394");
   setPts(tor.id+":S2", motor.id+":V", "220,574 220,414 790,414");
   setPts(tor.id+":T2", motor.id+":W", "241,574 241,434 790,434");
-  freeRender();
+  freeSyncSound(); freeRender();
 }
 /* ---------- Interaksi kanvas: drag, tekan tombol, sambung kabel ---------- */
 function freeInitCanvas(){
@@ -1291,6 +1429,7 @@ function freeInitCanvas(){
   const capture = e=>{ if(host.setPointerCapture){ try{ host.setPointerCapture(e.pointerId); }catch(_){} } };
   host.addEventListener("pointerdown", e=>{
     const p = svgPos(e); if(!p) return;
+    freeAudioUnlock();
     freePointer = p;
     const delEl = e.target.closest ? e.target.closest("[data-delete]") : null;
     if(delEl){ free.selected = delEl.getAttribute("data-delete"); freeDelSel(); return; }
@@ -1867,6 +2006,7 @@ function switchTo(i){
   document.querySelectorAll(".tab").forEach((t,ti)=>t.classList.toggle("active", ti===i));
   const isFree = c.id==="bebas";
   document.body.classList.toggle("free-mode", isFree);
+  if(!isFree) freeMotorSoundStop();
   // Mode Bebas: tampilkan kanvas, sembunyikan kartu diagram contoh.
   document.getElementById("freePanel").style.display = isFree ? "block" : "none";
   document.getElementById("powerCard").style.display = isFree ? "none" : "block";
