@@ -313,6 +313,13 @@ h1{color:#f2ead9}
 .fcontact-label{font-size:15px;font-weight:800;fill:#24322c}
 .fcontact-sub{font-size:11px;font-weight:700;fill:#66736a;letter-spacing:.04em}
 .fbutton-box{fill:rgba(251,247,236,.72);stroke-width:2;stroke-dasharray:5 4}
+.fcontact-label{font-size:15px;font-weight:900}
+.fcontact-sub{font-size:11px;font-weight:800}
+.flabel{font-size:14px;font-weight:900}
+.fsub{font-size:10.5px;font-weight:800}
+.fterm-lbl{font-size:10px;font-weight:900}
+.fcontact-blade{stroke-width:4.5}
+.fterm{stroke-width:2.5}
 </style>
 </head>
 <body>
@@ -872,18 +879,18 @@ const FREE_W = 1200, FREE_H = 720;
 let freePointer = null, freeInteracting = false, freeSelHTML = "";
 const FREE_COIL_COLOR = {K1:"#2563eb", K2:"#d97706", K3:"#059669", KT:"#7c3aed"};
 const FREE_TYPES = {
-  start:{w:136,h:88, terms:[{k:"3",dx:22,dy:0},{k:"4",dx:22,dy:88}]},
-  stop:{w:136,h:88, terms:[{k:"1",dx:22,dy:0},{k:"2",dx:22,dy:88}]},
-  no:{w:136,h:88, terms:[{k:"a",dx:22,dy:0},{k:"b",dx:22,dy:88}]},
-  nc:{w:136,h:88, terms:[{k:"a",dx:22,dy:0},{k:"b",dx:22,dy:88}]},
-  tno:{w:136,h:88, terms:[{k:"a",dx:22,dy:0},{k:"b",dx:22,dy:88}]},
-  tnc:{w:136,h:88, terms:[{k:"a",dx:22,dy:0},{k:"b",dx:22,dy:88}]},
-  coil:{w:76,h:48, terms:[{k:"A1",dx:38,dy:0},{k:"A2",dx:38,dy:48}]},
-  timer:{w:96,h:92, terms:[{k:"2",dx:48,dy:0},{k:"7",dx:48,dy:92}]},
-  mcb:{w:70,h:112, terms:[{k:"R1",dx:14,dy:0},{k:"S1",dx:35,dy:0},{k:"T1",dx:56,dy:0},{k:"R2",dx:14,dy:84},{k:"S2",dx:35,dy:84},{k:"T2",dx:56,dy:84}]},
-  main:{w:70,h:100, terms:[{k:"R1",dx:14,dy:0},{k:"S1",dx:35,dy:0},{k:"T1",dx:56,dy:0},{k:"R2",dx:14,dy:84},{k:"S2",dx:35,dy:84},{k:"T2",dx:56,dy:84}]},
-  tor:{w:70,h:100, terms:[{k:"R1",dx:14,dy:0},{k:"S1",dx:35,dy:0},{k:"T1",dx:56,dy:0},{k:"R2",dx:14,dy:84},{k:"S2",dx:35,dy:84},{k:"T2",dx:56,dy:84}]},
-  motor:{w:88,h:88, terms:[{k:"U",dx:0,dy:24},{k:"V",dx:0,dy:44},{k:"W",dx:0,dy:64}]},
+  start:{w:118,h:66, terms:[{k:"3",dx:18,dy:0},{k:"4",dx:18,dy:66}]},
+  stop:{w:118,h:66, terms:[{k:"1",dx:18,dy:0},{k:"2",dx:18,dy:66}]},
+  no:{w:118,h:66, terms:[{k:"a",dx:18,dy:0},{k:"b",dx:18,dy:66}]},
+  nc:{w:118,h:66, terms:[{k:"a",dx:18,dy:0},{k:"b",dx:18,dy:66}]},
+  tno:{w:118,h:66, terms:[{k:"a",dx:18,dy:0},{k:"b",dx:18,dy:66}]},
+  tnc:{w:118,h:66, terms:[{k:"a",dx:18,dy:0},{k:"b",dx:18,dy:66}]},
+  coil:{w:68,h:42, terms:[{k:"A1",dx:34,dy:0},{k:"A2",dx:34,dy:42}]},
+  timer:{w:88,h:82, terms:[{k:"2",dx:44,dy:0},{k:"7",dx:44,dy:82}]},
+  mcb:{w:64,h:104, terms:[{k:"R1",dx:13,dy:0},{k:"S1",dx:32,dy:0},{k:"T1",dx:51,dy:0},{k:"R2",dx:13,dy:76},{k:"S2",dx:32,dy:76},{k:"T2",dx:51,dy:76}]},
+  main:{w:64,h:92, terms:[{k:"R1",dx:13,dy:0},{k:"S1",dx:32,dy:0},{k:"T1",dx:51,dy:0},{k:"R2",dx:13,dy:76},{k:"S2",dx:32,dy:76},{k:"T2",dx:51,dy:76}]},
+  tor:{w:64,h:92, terms:[{k:"R1",dx:13,dy:0},{k:"S1",dx:32,dy:0},{k:"T1",dx:51,dy:0},{k:"R2",dx:13,dy:76},{k:"S2",dx:32,dy:76},{k:"T2",dx:51,dy:76}]},
+  motor:{w:80,h:80, terms:[{k:"U",dx:0,dy:22},{k:"V",dx:0,dy:40},{k:"W",dx:0,dy:58}]},
   lampu:{w:40,h:56, terms:[{k:"a",dx:0,dy:20},{k:"b",dx:40,dy:20}]},
   src:{w:0,h:0, terms:[{k:"*",dx:0,dy:0}]},
 };
@@ -1123,12 +1130,12 @@ function freeCompSVG(c){
     const col = c.type==="start" ? "#2e7a5a" : "#b64a42";
     const closed = c.type==="start" ? !!free.pressed[c.id] : !free.pressed[c.id];
     const angle = closed ? 0 : 32;
-    g += '<rect class="fbutton-box" x="0" y="13" width="50" height="62" rx="10" stroke="'+col+'"/>'
-      + '<line x1="22" y1="0" x2="22" y2="23" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line x1="22" y1="65" x2="22" y2="88" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line class="blade fcontact-blade" x1="22" y1="65" x2="22" y2="23" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:22px 65px"/>'
-      + '<text class="fcontact-label" x="58" y="40">'+(c.type==="start"?"S1 3–4":"S0 1–2")+'</text>'
-      + '<text class="fcontact-sub" x="58" y="58">'+(c.type==="start"?"START · NO":"STOP · NC")+'</text>'
+    g += '<rect class="fbutton-box" x="0" y="10" width="42" height="46" rx="9" stroke="'+col+'"/>'
+      + '<line x1="18" y1="0" x2="18" y2="18" stroke="#66736a" stroke-width="3.5"/>'
+      + '<line x1="18" y1="48" x2="18" y2="66" stroke="#66736a" stroke-width="3.5"/>'
+      + '<line class="blade fcontact-blade" x1="18" y1="48" x2="18" y2="18" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:18px 48px"/>'
+      + '<text class="fcontact-label" x="48" y="30">'+(c.type==="start"?"S1 3–4":"S0 1–2")+'</text>'
+      + '<text class="fcontact-sub" x="48" y="47">'+(c.type==="start"?"START · NO":"STOP · NC")+'</text>'
       + freeTermDots(c);
   } else if(c.type==="no" || c.type==="nc" || c.type==="tno" || c.type==="tnc"){
     const isNC = c.type==="nc" || c.type==="tnc";
@@ -1140,75 +1147,75 @@ function freeCompSVG(c){
     const angle = freeContactAngle(fxRef, closed, 32);
     const nums = isTimer ? (c.type==="tno"?"1–4":"1–3") : (isNC?"21–22":"13–14");
     const lbl = (isTimer ? "KT" : c.ref) + " " + nums;
-    g += '<line x1="22" y1="0" x2="22" y2="23" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line x1="22" y1="65" x2="22" y2="88" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line class="blade fcontact-blade" x1="22" y1="65" x2="22" y2="23" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:22px 65px"/>'
-      + (freeContactFlash(fxRef) ? freeSparkSVG(22,23,false) : '')
-      + '<text class="fcontact-label" x="56" y="40">'+lbl+'</text>'
-      + '<text class="fcontact-sub" x="56" y="58">'+(isNC?"NC":"NO")+'</text>'
+    g += '<line x1="18" y1="0" x2="18" y2="18" stroke="#66736a" stroke-width="3.5"/>'
+      + '<line x1="18" y1="48" x2="18" y2="66" stroke="#66736a" stroke-width="3.5"/>'
+      + '<line class="blade fcontact-blade" x1="18" y1="48" x2="18" y2="18" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:18px 48px"/>'
+      + (freeContactFlash(fxRef) ? freeSparkSVG(18,18,false) : '')
+      + '<text class="fcontact-label" x="48" y="30">'+lbl+'</text>'
+      + '<text class="fcontact-sub" x="48" y="47">'+(isNC?"NC":"NO")+'</text>'
       + freeTermDots(c);
   } else if(c.type==="timer"){
     const on = !!free.coils["KT"], done = free.timer.done;
     const pct = Math.max(0, Math.min(1, free.delay ? free.timer.elapsed/free.delay : 0));
     const secs = free.timer.elapsed.toFixed(1).replace(".",",");
     const ledOn = on && (done || Math.floor(free.timer.elapsed*2)%2===0);
-    g += '<rect class="ftimer-box'+(on?" on":"")+'" x="0" y="0" width="96" height="92" rx="11"/>'
-      + '<text class="flabel" x="43" y="18">KT</text>'
-      + '<text class="fsub" x="68" y="18">2–7</text>'
-      + '<circle class="ftimer-led'+(done&&on?" done":ledOn?" on":"")+'" cx="14" cy="13" r="5"/>'
-      + '<rect class="ftimer-display" x="9" y="24" width="78" height="30" rx="6"/>'
-      + '<text class="ftimer-time'+(done?" done":"")+'" x="48" y="46">'+secs+' dtk</text>'
-      + '<rect class="ftimer-track" x="10" y="61" width="76" height="7" rx="3.5"/>'
-      + '<rect class="ftimer-fill'+(done?" done":"")+'" x="10" y="61" width="'+(76*pct).toFixed(1)+'" height="7" rx="3.5"/>'
-      + '<text class="fsub" x="48" y="83">target '+free.delay+' dtk</text>'
-      + (freeContactFlash("KT") ? '<rect class="fcoil-flash" x="-4" y="-4" width="104" height="100" rx="14"/>' : '')
+    g += '<rect class="ftimer-box'+(on?" on":"")+'" x="0" y="0" width="88" height="82" rx="10"/>'
+      + '<text class="flabel" x="39" y="17">KT</text>'
+      + '<text class="fsub" x="63" y="17">2–7</text>'
+      + '<circle class="ftimer-led'+(done&&on?" done":ledOn?" on":"")+'" cx="13" cy="12" r="5"/>'
+      + '<rect class="ftimer-display" x="8" y="22" width="72" height="29" rx="6"/>'
+      + '<text class="ftimer-time'+(done?" done":"")+'" x="44" y="43">'+secs+' dtk</text>'
+      + '<rect class="ftimer-track" x="9" y="56" width="70" height="7" rx="3.5"/>'
+      + '<rect class="ftimer-fill'+(done?" done":"")+'" x="9" y="56" width="'+(70*pct).toFixed(1)+'" height="7" rx="3.5"/>'
+      + '<text class="fsub" x="44" y="76">target '+free.delay+' dtk</text>'
+      + (freeContactFlash("KT") ? '<rect class="fcoil-flash" x="-4" y="-4" width="96" height="90" rx="13"/>' : '')
       + freeTermDots(c);
   } else if(c.type==="coil"){
     const col = FREE_COIL_COLOR[c.ref] || "#2563eb";
     const on = !!free.compOn[c.id];
-    g += '<rect class="coil'+(on?" on":"")+'" x="0" y="0" width="76" height="48" rx="10" style="--c:'+col+';stroke:'+col+'"/>'
-      + '<text class="coil-txt" x="38" y="20">'+c.ref+'</text>'
-      + '<text class="coil-sub" x="38" y="36">A1–A2</text>'
-      + (freeContactFlash(c.ref) ? '<rect class="fcoil-flash" x="-4" y="-4" width="84" height="56" rx="13"/>' : '')
+    g += '<rect class="coil'+(on?" on":"")+'" x="0" y="0" width="68" height="42" rx="9" style="--c:'+col+';stroke:'+col+'"/>'
+      + '<text class="coil-txt" x="34" y="19">'+c.ref+'</text>'
+      + '<text class="coil-sub" x="34" y="34">A1–A2</text>'
+      + (freeContactFlash(c.ref) ? '<rect class="fcoil-flash" x="-4" y="-4" width="76" height="50" rx="12"/>' : '')
       + freeTermDots(c);
   } else if(c.type==="mcb" || c.type==="main" || c.type==="tor"){
     const col = c.type==="main" ? (FREE_COIL_COLOR[c.ref] || "#334155") : "#334155";
     const closed = c.type==="mcb" ? !!c.on : c.type==="main" ? !!free.coils[c.ref] : true;
-    const xs = [14,35,56];
-    g += '<rect class="pbox" x="0" y="0" width="70" height="84" rx="8" style="'+(c.type==="mcb" ? (c.on?"fill:#f0fdf4":"fill:#f1f5f9") : "")+'"/>';
+    const xs = [13,32,51];
+    g += '<rect class="pbox" x="0" y="0" width="64" height="76" rx="8" style="'+(c.type==="mcb" ? (c.on?"fill:#f0fdf4":"fill:#f1f5f9") : "")+'"/>';
     xs.forEach((x,i)=>{
       const ph = ["R","S","T"][i];
-      g += '<line x1="'+x+'" y1="0" x2="'+x+'" y2="30" stroke="#334155" stroke-width="3"/>';
+      g += '<line x1="'+x+'" y1="0" x2="'+x+'" y2="27" stroke="#334155" stroke-width="3"/>';
       if(c.type==="tor"){
-        g += '<line x1="'+x+'" y1="30" x2="'+x+'" y2="54" stroke="#334155" stroke-width="3"/>';
+        g += '<line x1="'+x+'" y1="27" x2="'+x+'" y2="49" stroke="#334155" stroke-width="3"/>';
       } else {
         const pAngle = c.type==="main" ? freeContactAngle(c.ref, closed, -38) : (closed ? 0 : -38);
-        g += '<line class="pblade fcontact-blade" x1="'+x+'" y1="54" x2="'+x+'" y2="30" stroke="'+(c.type==="main"?col:"#334155")+'" style="transform:rotate('+pAngle+'deg);transform-origin:'+x+'px 54px"/>';
-        if(c.type==="main" && freeContactFlash(c.ref)) g += freeSparkSVG(x,30,true);
+        g += '<line class="pblade fcontact-blade" x1="'+x+'" y1="49" x2="'+x+'" y2="27" stroke="'+(c.type==="main"?col:"#334155")+'" style="transform:rotate('+pAngle+'deg);transform-origin:'+x+'px 49px"/>';
+        if(c.type==="main" && freeContactFlash(c.ref)) g += freeSparkSVG(x,27,true);
       }
-      g += '<line x1="'+x+'" y1="54" x2="'+x+'" y2="84" stroke="#334155" stroke-width="3"/>';
+      g += '<line x1="'+x+'" y1="49" x2="'+x+'" y2="76" stroke="#334155" stroke-width="3"/>';
       g += '<text class="fterm-lbl" x="'+x+'" y="-4">'+ph+'</text>';
     });
     const lbl = c.type==="mcb" ? "MCB" : c.type==="main" ? c.ref : "TOR";
-    g += '<text class="flabel" x="35" y="99" style="font-size:13px">'+lbl+'</text>';
-    if(c.type==="mcb") g += '<text class="fsub" x="35" y="111" style="fill:'+(c.on?"#16a34a":"#dc2626")+'">'+(c.on?"ON":"OFF")+'</text>';
+    g += '<text class="flabel" x="32" y="90">'+lbl+'</text>';
+    if(c.type==="mcb") g += '<text class="fsub" x="32" y="102" style="fill:'+(c.on?"#16a34a":"#dc2626")+'">'+(c.on?"ON":"OFF")+'</text>';
     g += freeTermDots(c);
   } else if(c.type==="motor"){
     const motorRunning = !!free.motorOn[c.id];
     const speed = motorRunning ? " fmotor-on" : "";
     const angle = motorRunning ? Math.round((Date.now()/2.5)%360) : 0;
-    g += '<rect x="-8" y="-8" width="104" height="104" fill="transparent"/>'
+    g += '<rect x="-8" y="-8" width="96" height="96" fill="transparent"/>'
       + '<g class="pmotor'+speed+'">'
-      + '<line x1="0" y1="24" x2="18" y2="24" stroke="#334155" stroke-width="3"/>'
-      + '<line x1="0" y1="44" x2="18" y2="44" stroke="#334155" stroke-width="3"/>'
-      + '<line x1="0" y1="64" x2="18" y2="64" stroke="#334155" stroke-width="3"/>'
-      + '<circle class="ring" cx="48" cy="44" r="30"/>'
-      + '<circle class="parc" cx="48" cy="44" r="22" style="transform:rotate('+angle+'deg)"/>'
-      + '<text x="48" y="51">M</text></g>'
-      + '<text class="fsub" x="48" y="86">MOTOR</text>'
-      + '<text class="fterm-lbl" x="-4" y="28" text-anchor="end">U</text>'
-      + '<text class="fterm-lbl" x="-4" y="48" text-anchor="end">V</text>'
-      + '<text class="fterm-lbl" x="-4" y="68" text-anchor="end">W</text>'
+      + '<line x1="0" y1="22" x2="18" y2="22" stroke="#334155" stroke-width="3"/>'
+      + '<line x1="0" y1="40" x2="18" y2="40" stroke="#334155" stroke-width="3"/>'
+      + '<line x1="0" y1="58" x2="18" y2="58" stroke="#334155" stroke-width="3"/>'
+      + '<circle class="ring" cx="44" cy="40" r="27"/>'
+      + '<circle class="parc" cx="44" cy="40" r="20" style="transform:rotate('+angle+'deg)"/>'
+      + '<text x="44" y="47">M</text></g>'
+      + '<text class="fsub" x="44" y="79">MOTOR</text>'
+      + '<text class="fterm-lbl" x="-4" y="26" text-anchor="end">U</text>'
+      + '<text class="fterm-lbl" x="-4" y="44" text-anchor="end">V</text>'
+      + '<text class="fterm-lbl" x="-4" y="62" text-anchor="end">W</text>'
       + freeTermDots(c);
   } else if(c.type==="lampu"){
     const on = !!free.lampOn[c.id];
@@ -1455,12 +1462,12 @@ function freeAdd(type, ref){
   }
   const T = FREE_TYPES[type];
   let x=140, y=80, found=false;
-  for(let gy=80; gy<=560 && !found; gy+=120){
-    for(let gx=140; gx<=1020 && !found; gx+=150){
+  for(let gy=80; gy<=570 && !found; gy+=96){
+    for(let gx=130; gx<=1040 && !found; gx+=132){
       const cx = gx+T.w/2, cy = gy+T.h/2;
       const clash = free.comps.some(c=>{
         const cc = freeCenter(c);
-        return Math.abs(cc.x-cx)<110 && Math.abs(cc.y-cy)<92;
+        return Math.abs(cc.x-cx)<98 && Math.abs(cc.y-cy)<76;
       });
       if(!clash){ x=gx; y=gy; found=true; }
     }
@@ -1537,10 +1544,10 @@ function freeLoadDOL(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
   free.coils = {}; free.compOn = {}; free.motorOn = {}; free.lampOn = {}; free.pressed = {};
-  const stop = freePlace("stop", 533, 95);
-  const start = freePlace("start", 533, 220);
-  const seal = freePlace("no", 733, 220, "K1");
-  const coil = freePlace("coil", 517, 475, "K1");
+  const stop = freePlace("stop", 537, 95);
+  const start = freePlace("start", 537, 205);
+  const seal = freePlace("no", 737, 205, "K1");
+  const coil = freePlace("coil", 521, 475, "K1");
   const mcb = freePlace("mcb", 185, 205);
   const main = freePlace("main", 185, 350, "K1");
   const tor = freePlace("tor", 185, 490);
@@ -1561,9 +1568,9 @@ function freeLoadDOL(){
       (w.a.c+":"+w.a.t===bKey && w.b.c+":"+w.b.t===aKey));
     if(w) w.pts = pts;
   };
-  setPts(tor.id+":R2", motor.id+":U", "199,574 199,394 850,394");
-  setPts(tor.id+":S2", motor.id+":V", "220,574 220,414 850,414");
-  setPts(tor.id+":T2", motor.id+":W", "241,574 241,434 850,434");
+  setPts(tor.id+":R2", motor.id+":U", "198,566 198,392 850,392");
+  setPts(tor.id+":S2", motor.id+":V", "217,566 217,410 850,410");
+  setPts(tor.id+":T2", motor.id+":W", "236,566 236,428 850,428");
   freeSyncSound(); freeRender();
 }
 /* ---------- Interaksi kanvas: drag, tekan tombol, sambung kabel ---------- */
