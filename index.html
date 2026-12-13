@@ -207,6 +207,7 @@ body.free-mode .steps-panel{display:none}
 .free-delete{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important}
 .fcomp{cursor:grab}
 .fcomp:active{cursor:grabbing}
+.fcomp.fpush{cursor:pointer}
 .fsel{fill:none;stroke:#f59e0b;stroke-width:2;stroke-dasharray:5 4}
 .fterm{fill:#fff;stroke:#334155;stroke-width:2;cursor:pointer}
 .fterm:hover{stroke:#f59e0b;stroke-width:3}
@@ -886,7 +887,7 @@ const freeCircuit = {
   id:"bebas", tab:"Mode Bebas", tabSub:"coba-coba sendiri",
   name:"Mode Bebas — Kanvas Bebas",
   coils:[], timers:[], branches:[], buttons:[],
-  foot:"Kanvas bebas — susun sendiri, lalu tekan RUN.",
+  foot:"Kanvas bebas — susun sendiri, lalu tekan START di kanvas.",
   power:{kind:"free", rows:[], star:null, delta:null, motors:[], foot:""},
   focus:null,
   steps:[
@@ -894,20 +895,20 @@ const freeCircuit = {
     "Drag komponen untuk memindahkannya; kabel ikut bergerak.",
     "Tarik kabel dari satu titik terminal ke titik lain, atau klik titik pertama lalu titik tujuan.",
     "Klik kabel untuk menghapusnya. Komponen salah? Klik komponennya, lalu tekan tombol × merah / Hapus / Delete.",
-    "Tekan RUN, lalu tekan-tahan tombol START di kanvas — lihat coil dan motor bekerja.",
+    "Tekan tombol START langsung di kanvas — simulasi nyala sendiri, lalu lihat coil dan motor bekerja.",
   ],
   how:"Kanvas bebas meniru meja kerja nyata: taruh MCB, kontaktor, tombol, timer, TOR dan motor, lalu sambung kabel antar terminal. Simulasinya memakai netlist — coil menyala kalau ada jalur dari L ke A1 dan dari A2 ke N; motor jalan kalau U/V/W tersambung ke R/S/T lewat MCB, kontak utama dan TOR.",
-  remember:"<b>Susun dulu, kabel rapi, baru RUN. Satu kabel salah, motor tidak jalan.</b>",
+  remember:"<b>Susun dulu, kabel rapi, baru tekan START. Satu kabel salah, motor tidak jalan.</b>",
   wiring:[
     "Klik tombol palette untuk menambah komponen — komponen muncul di kanvas.",
     "Drag komponen ke posisi yang enak dibaca (daya di kanan, kontrol di kiri).",
     "Tarik dari titik terminal ke titik tujuan — dekat titik tujuan saja kabelnya nempel sendiri. Bisa juga klik-klik.",
     "Klik kabel untuk menghapusnya; komponen salah tinggal klik lalu tekan × merah, tombol Hapus, atau Delete.",
-    "Tekan RUN, lalu tekan-tahan tombol START di kanvas untuk mencoba rangkaiannya.",
+    "Tekan tombol START langsung di kanvas untuk mencoba rangkaiannya; simulasi nyala sendiri.",
   ],
   phase:()=>0,
-  dynamic:()=>"Tekan RUN untuk menjalankan simulasi kanvas.",
-  status:()=>({label:"MATI", cls:"", sub:"Kanvas bebas — tekan RUN untuk mulai.", speed:"off"}),
+  dynamic:()=>"Tekan START di kanvas untuk menjalankan simulasi.",
+  status:()=>({label:"MATI", cls:"", sub:"Kanvas bebas — tekan START di kanvas untuk mulai.", speed:"off"}),
 };
 CIRCUITS.push(freeCircuit);
 
@@ -1165,7 +1166,7 @@ function freeCompSVG(c){
       + '<text class="fsrc-lbl" x="'+(c.x-14)+'" y="'+(c.y+5)+'" text-anchor="end">'+c.label+'</text></g>';
   }
   const sel = free.selected===c.id;
-  let g = '<g class="fcomp" data-comp="'+c.id+'" transform="translate('+c.x+','+c.y+')">';
+  let g = '<g class="fcomp'+((c.type==="start"||c.type==="stop")?" fpush":"")+'" data-comp="'+c.id+'" transform="translate('+c.x+','+c.y+')">';
   g += '<rect class="fcomp-hit" x="-10" y="-14" width="'+(T.w+20)+'" height="'+(T.h+24)+'" rx="10"/>';
   if(sel) g += '<rect class="fsel" x="-8" y="-8" width="'+(T.w+16)+'" height="'+(T.h+16)+'" rx="10"/>';
   if(c.type==="start" || c.type==="stop"){
@@ -1327,7 +1328,7 @@ function freeRender(){
   big.className = "big" + (motorAny ? " on" : "");
   document.getElementById("statusSub").textContent = motorAny
     ? "Motor berputar — kanvas bebas."
-    : (free.running ? "RUN — tekan-tahan tombol START di kanvas." : "Kanvas bebas — tekan RUN untuk mulai.");
+    : (free.running ? "Simulasi hidup — tekan START atau STOP di kanvas." : "Kanvas bebas — tekan START di kanvas untuk mulai.");
   document.getElementById("motor").className = "motor" + (motorAny ? " fast" : "");
   document.getElementById("freeStatus").innerHTML = freeStatusHTML();
   const runBtn = document.getElementById("freeRunBtn");
@@ -1366,7 +1367,7 @@ function freeStatusHTML(){
   let h = "<b>Coil ON: "+(on.join(", ")||"—")+" • Motor: "+(motorAny?"JALAN":"MATI")+"</b>";
   const hasKT = free.comps.some(c=>c.type==="timer"||c.type==="tno"||c.type==="tnc");
   if(hasKT) h += " • Timer: "+free.timer.elapsed.toFixed(1).replace(".",",")+"/"+free.delay+" dtk"+(free.timer.done?" (selesai)":"");
-  if(!free.running) h += "<br>Tekan RUN untuk menjalankan simulasi.";
+  if(!free.running) h += "<br>Tekan START di kanvas untuk menjalankan simulasi. Tombol RUN cuma pilihan lain.";
   const coilRefs = new Set(free.comps.filter(c=>c.type==="coil").map(c=>c.ref));
   const used = new Set();
   free.comps.forEach(c=>{ if(c.type==="no"||c.type==="nc"||c.type==="main") used.add(c.ref); });
@@ -1561,6 +1562,17 @@ function freeSetDelay(v){
   free.delay = isNaN(n) ? 4 : Math.max(1, Math.min(60, n));
   freeRender();
 }
+function freeSetButtonPressed(c, on){
+  if(!c) return;
+  if(on){
+    freeAudioUnlock();
+    // START/STOP di kanvas adalah tombol sungguhan: simulasi hidup
+    // sendiri, tidak perlu menekan RUN di panel kontrol dulu.
+    free.running = true;
+  }
+  free.pressed[c.id] = !!on;
+  freeEval(); freeSyncSound();
+}
 function freeToggleRun(){
   freeAudioUnlock();
   free.running = !free.running;
@@ -1678,9 +1690,19 @@ function freeInitCanvas(){
       const c = freeComp(compEl.getAttribute("data-comp"));
       if(!c || c.fixed) return;
       free.selected = c.id;
-      drag = {kind:"comp", id:c.id, sx:p.x, sy:p.y, ox:c.x, oy:c.y, moved:false, press:(c.type==="start"||c.type==="stop")};
-      if(drag.press) free.pressed[c.id] = true;
-      capture(e); freeEval(); freeRender();
+      drag = {kind:"comp", id:c.id, sx:p.x, sy:p.y, ox:c.x, oy:c.y, moved:false,
+        press:(c.type==="start"||c.type==="stop"), pressActive:false, pressTimer:null};
+      if(drag.press){
+        const thisDrag = drag;
+        // Tahan sebentar = tekan tombol. Langsung diseret = pindah komponen,
+        // jadi menggeser START tidak ikut menyalakan rangkaian.
+        thisDrag.pressTimer = setTimeout(()=>{
+          if(drag!==thisDrag || thisDrag.moved || !thisDrag.press) return;
+          thisDrag.pressActive = true;
+          freeSetButtonPressed(c, true); freeRender();
+        }, 120);
+      }
+      capture(e); freeRender();
       return;
     }
     const wireEl = e.target.closest ? e.target.closest("[data-wire]") : null;
@@ -1700,7 +1722,11 @@ function freeInitCanvas(){
     if(drag.kind==="comp" && drag.moved){
       freeInteracting = true;
       const c = freeComp(drag.id); if(!c) return;
-      if(drag.press){ drag.press = false; free.pressed[c.id] = false; }
+      if(drag.press){
+        clearTimeout(drag.pressTimer);
+        if(drag.pressActive) freeSetButtonPressed(c, false);
+        drag.press = false; drag.pressActive = false;
+      }
       const T = FREE_TYPES[c.type];
       // Tanpa snap grid: komponen mengikuti mouse persis, tidak terasa nyangkut.
       c.x = Math.max(8, Math.min(FREE_W-T.w-8, Math.round(drag.ox + p.x - drag.sx)));
@@ -1723,7 +1749,11 @@ function freeInitCanvas(){
     } else if(drag.kind==="comp"){
       const c = freeComp(drag.id);
       if(c){
-        if(drag.press) free.pressed[c.id] = false;
+        clearTimeout(drag.pressTimer);
+        if(drag.press && !drag.moved){
+          if(!drag.pressActive) freeSetButtonPressed(c, true);
+          freeSetButtonPressed(c, false);
+        }
         if(!drag.moved && c.type==="mcb") c.on = !c.on;
       }
       freeEval();
@@ -1736,7 +1766,10 @@ function freeInitCanvas(){
   };
   host.addEventListener("pointerup", endDrag);
   host.addEventListener("pointercancel", ()=>{
-    if(drag && drag.press){ const c = freeComp(drag.id); if(c) free.pressed[c.id] = false; }
+    if(drag){
+      clearTimeout(drag.pressTimer);
+      if(drag.pressActive) freeSetButtonPressed(freeComp(drag.id), false);
+    }
     drag = null; freeInteracting = false; freeEval(); freeRender();
   });
   document.addEventListener("keydown", e=>{
