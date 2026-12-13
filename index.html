@@ -320,6 +320,10 @@ h1{color:#f2ead9}
 .fterm-lbl{font-size:10px;font-weight:900}
 .fcontact-blade{stroke-width:4.5}
 .fterm{stroke-width:2.5}
+.free-palette{gap:5px}
+.free-pal{padding:6px 10px;font-size:11.5px}
+.fcontact-label{font-size:14px}
+.fcontact-sub{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -357,16 +361,26 @@ h1{color:#f2ead9}
         <div class="free-palette">
           <button class="free-pal" onclick="freeAdd('start')">START (NO)</button>
           <button class="free-pal" onclick="freeAdd('stop')">STOP (NC)</button>
-          <button class="free-pal" onclick="freeAdd('no')">Kontak NO</button>
-          <button class="free-pal" onclick="freeAdd('nc')">Kontak NC</button>
-          <button class="free-pal" onclick="freeAdd('tno')">Kontak Timer NO</button>
-          <button class="free-pal" onclick="freeAdd('tnc')">Kontak Timer NC</button>
+          <button class="free-pal" onclick="freeAdd('no','K1')">NO K1</button>
+          <button class="free-pal" onclick="freeAdd('no','K2')">NO K2</button>
+          <button class="free-pal" onclick="freeAdd('no','K3')">NO K3</button>
+          <button class="free-pal" onclick="freeAdd('no','K4')">NO K4</button>
+          <button class="free-pal" onclick="freeAdd('nc','K1')">NC K1</button>
+          <button class="free-pal" onclick="freeAdd('nc','K2')">NC K2</button>
+          <button class="free-pal" onclick="freeAdd('nc','K3')">NC K3</button>
+          <button class="free-pal" onclick="freeAdd('nc','K4')">NC K4</button>
+          <button class="free-pal" onclick="freeAdd('tno')">Timer NO</button>
+          <button class="free-pal" onclick="freeAdd('tnc')">Timer NC</button>
           <button class="free-pal" onclick="freeAdd('coil','K1')">Coil K1</button>
           <button class="free-pal" onclick="freeAdd('coil','K2')">Coil K2</button>
           <button class="free-pal" onclick="freeAdd('coil','K3')">Coil K3</button>
+          <button class="free-pal" onclick="freeAdd('coil','K4')">Coil K4</button>
           <button class="free-pal" onclick="freeAdd('timer')">Timer KT</button>
           <button class="free-pal" onclick="freeAdd('mcb')">MCB</button>
-          <button class="free-pal" onclick="freeAdd('main')">Kontak Utama</button>
+          <button class="free-pal" onclick="freeAdd('main','K1')">Utama K1</button>
+          <button class="free-pal" onclick="freeAdd('main','K2')">Utama K2</button>
+          <button class="free-pal" onclick="freeAdd('main','K3')">Utama K3</button>
+          <button class="free-pal" onclick="freeAdd('main','K4')">Utama K4</button>
           <button class="free-pal" onclick="freeAdd('tor')">TOR</button>
           <button class="free-pal" onclick="freeAdd('motor')">Motor 3 fasa</button>
           <button class="free-pal" onclick="freeAdd('lampu')">Lampu</button>
@@ -877,16 +891,16 @@ CIRCUITS.push(freeCircuit);
    pindah tab lalu kembali tidak menghapus susunan. */
 const FREE_W = 1200, FREE_H = 720;
 let freePointer = null, freeInteracting = false, freeSelHTML = "";
-const FREE_COIL_COLOR = {K1:"#2563eb", K2:"#d97706", K3:"#059669", KT:"#7c3aed"};
+const FREE_COIL_COLOR = {K1:"#2563eb", K2:"#d97706", K3:"#059669", K4:"#0d9488", KT:"#7c3aed"};
 const FREE_TYPES = {
-  start:{w:118,h:66, terms:[{k:"3",dx:18,dy:0},{k:"4",dx:18,dy:66}]},
-  stop:{w:118,h:66, terms:[{k:"1",dx:18,dy:0},{k:"2",dx:18,dy:66}]},
-  no:{w:118,h:66, terms:[{k:"a",dx:18,dy:0},{k:"b",dx:18,dy:66}]},
-  nc:{w:118,h:66, terms:[{k:"a",dx:18,dy:0},{k:"b",dx:18,dy:66}]},
-  tno:{w:118,h:66, terms:[{k:"a",dx:18,dy:0},{k:"b",dx:18,dy:66}]},
-  tnc:{w:118,h:66, terms:[{k:"a",dx:18,dy:0},{k:"b",dx:18,dy:66}]},
+  start:{w:102,h:44, terms:[{k:"3",dx:12,dy:0},{k:"4",dx:12,dy:44}]},
+  stop:{w:102,h:44, terms:[{k:"1",dx:12,dy:0},{k:"2",dx:12,dy:44}]},
+  no:{w:102,h:44, terms:[{k:"a",dx:12,dy:0},{k:"b",dx:12,dy:44}]},
+  nc:{w:102,h:44, terms:[{k:"a",dx:12,dy:0},{k:"b",dx:12,dy:44}]},
+  tno:{w:102,h:44, terms:[{k:"a",dx:12,dy:0},{k:"b",dx:12,dy:44}]},
+  tnc:{w:102,h:44, terms:[{k:"a",dx:12,dy:0},{k:"b",dx:12,dy:44}]},
   coil:{w:68,h:42, terms:[{k:"A1",dx:34,dy:0},{k:"A2",dx:34,dy:42}]},
-  timer:{w:88,h:82, terms:[{k:"2",dx:44,dy:0},{k:"7",dx:44,dy:82}]},
+  timer:{w:84,h:78, terms:[{k:"2",dx:42,dy:0},{k:"7",dx:42,dy:78}]},
   mcb:{w:64,h:104, terms:[{k:"R1",dx:13,dy:0},{k:"S1",dx:32,dy:0},{k:"T1",dx:51,dy:0},{k:"R2",dx:13,dy:76},{k:"S2",dx:32,dy:76},{k:"T2",dx:51,dy:76}]},
   main:{w:64,h:92, terms:[{k:"R1",dx:13,dy:0},{k:"S1",dx:32,dy:0},{k:"T1",dx:51,dy:0},{k:"R2",dx:13,dy:76},{k:"S2",dx:32,dy:76},{k:"T2",dx:51,dy:76}]},
   tor:{w:64,h:92, terms:[{k:"R1",dx:13,dy:0},{k:"S1",dx:32,dy:0},{k:"T1",dx:51,dy:0},{k:"R2",dx:13,dy:76},{k:"S2",dx:32,dy:76},{k:"T2",dx:51,dy:76}]},
@@ -916,9 +930,9 @@ let free = {
    klik pengguna, sesuai aturan browser. */
 const freeSound = {enabled:true, ctx:null, master:null, motor:null,
   lastLampBeep:0, lastTimerSecond:-1, wasTimerDone:false};
-const freeFx = {states:{K1:false,K2:false,K3:false,KT:false}, transitions:{}};
+const freeFx = {states:{K1:false,K2:false,K3:false,K4:false,KT:false}, transitions:{}};
 function freeFxReset(){
-  freeFx.states = {K1:false,K2:false,K3:false,KT:false};
+  freeFx.states = {K1:false,K2:false,K3:false,K4:false,KT:false};
   freeFx.transitions = {};
 }
 function freeContactFlash(ref){
@@ -996,7 +1010,7 @@ function freeTimerRelaySound(on){
 }
 function freeSyncContactFx(){
   if(!free.running || cur().id!=="bebas"){ freeFxReset(); return; }
-  const nowStates = {K1:!!free.coils.K1, K2:!!free.coils.K2, K3:!!free.coils.K3, KT:!!free.timer.done};
+  const nowStates = {K1:!!free.coils.K1, K2:!!free.coils.K2, K3:!!free.coils.K3, K4:!!free.coils.K4, KT:!!free.timer.done};
   Object.keys(nowStates).forEach(ref=>{
     if(freeFx.states[ref] !== nowStates[ref]){
       freeFx.transitions[ref] = {at:Date.now(), on:nowStates[ref]};
@@ -1097,7 +1111,7 @@ function freeTermDots(c){
     const pend = free.pendingTerm === c.id+":"+t.k;
     return '<g class="fterm-hit" data-term="'+c.id+':'+t.k+'">'
       + '<circle class="fterm-zone" cx="'+t.dx+'" cy="'+t.dy+'" r="17"/>'
-      + '<circle class="fterm'+(pend?" pend":"")+'" cx="'+t.dx+'" cy="'+t.dy+'" r="7"/></g>';
+      + '<circle class="fterm'+(pend?" pend":"")+'" cx="'+t.dx+'" cy="'+t.dy+'" r="6"/></g>';
   }).join("");
 }
 function freeCompSVG(c){
@@ -1130,12 +1144,12 @@ function freeCompSVG(c){
     const col = c.type==="start" ? "#2e7a5a" : "#b64a42";
     const closed = c.type==="start" ? !!free.pressed[c.id] : !free.pressed[c.id];
     const angle = closed ? 0 : 32;
-    g += '<rect class="fbutton-box" x="0" y="10" width="42" height="46" rx="9" stroke="'+col+'"/>'
-      + '<line x1="18" y1="0" x2="18" y2="18" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line x1="18" y1="48" x2="18" y2="66" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line class="blade fcontact-blade" x1="18" y1="48" x2="18" y2="18" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:18px 48px"/>'
-      + '<text class="fcontact-label" x="48" y="30">'+(c.type==="start"?"S1 3–4":"S0 1–2")+'</text>'
-      + '<text class="fcontact-sub" x="48" y="47">'+(c.type==="start"?"START · NO":"STOP · NC")+'</text>'
+    g += '<rect class="fbutton-box" x="0" y="4" width="36" height="36" rx="8" stroke="'+col+'"/>'
+      + '<line x1="12" y1="0" x2="12" y2="6" stroke="#66736a" stroke-width="3.5"/>'
+      + '<line x1="12" y1="38" x2="12" y2="44" stroke="#66736a" stroke-width="3.5"/>'
+      + '<line class="blade fcontact-blade" x1="12" y1="38" x2="12" y2="6" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
+      + '<text class="fcontact-label" x="36" y="20">'+(c.type==="start"?"S1 3–4":"S0 1–2")+'</text>'
+      + '<text class="fcontact-sub" x="36" y="35">'+(c.type==="start"?"START · NO":"STOP · NC")+'</text>'
       + freeTermDots(c);
   } else if(c.type==="no" || c.type==="nc" || c.type==="tno" || c.type==="tnc"){
     const isNC = c.type==="nc" || c.type==="tnc";
@@ -1147,28 +1161,28 @@ function freeCompSVG(c){
     const angle = freeContactAngle(fxRef, closed, 32);
     const nums = isTimer ? (c.type==="tno"?"1–4":"1–3") : (isNC?"21–22":"13–14");
     const lbl = (isTimer ? "KT" : c.ref) + " " + nums;
-    g += '<line x1="18" y1="0" x2="18" y2="18" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line x1="18" y1="48" x2="18" y2="66" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line class="blade fcontact-blade" x1="18" y1="48" x2="18" y2="18" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:18px 48px"/>'
-      + (freeContactFlash(fxRef) ? freeSparkSVG(18,18,false) : '')
-      + '<text class="fcontact-label" x="48" y="30">'+lbl+'</text>'
-      + '<text class="fcontact-sub" x="48" y="47">'+(isNC?"NC":"NO")+'</text>'
+    g += '<line x1="12" y1="0" x2="12" y2="6" stroke="#66736a" stroke-width="3.5"/>'
+      + '<line x1="12" y1="38" x2="12" y2="44" stroke="#66736a" stroke-width="3.5"/>'
+      + '<line class="blade fcontact-blade" x1="12" y1="38" x2="12" y2="6" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
+      + (freeContactFlash(fxRef) ? freeSparkSVG(12,6,false) : '')
+      + '<text class="fcontact-label" x="36" y="20">'+lbl+'</text>'
+      + '<text class="fcontact-sub" x="36" y="35">'+(isNC?"NC":"NO")+'</text>'
       + freeTermDots(c);
   } else if(c.type==="timer"){
     const on = !!free.coils["KT"], done = free.timer.done;
     const pct = Math.max(0, Math.min(1, free.delay ? free.timer.elapsed/free.delay : 0));
     const secs = free.timer.elapsed.toFixed(1).replace(".",",");
     const ledOn = on && (done || Math.floor(free.timer.elapsed*2)%2===0);
-    g += '<rect class="ftimer-box'+(on?" on":"")+'" x="0" y="0" width="88" height="82" rx="10"/>'
-      + '<text class="flabel" x="39" y="17">KT</text>'
-      + '<text class="fsub" x="63" y="17">2–7</text>'
+    g += '<rect class="ftimer-box'+(on?" on":"")+'" x="0" y="0" width="84" height="78" rx="10"/>'
+      + '<text class="flabel" x="37" y="17">KT</text>'
+      + '<text class="fsub" x="61" y="17">2–7</text>'
       + '<circle class="ftimer-led'+(done&&on?" done":ledOn?" on":"")+'" cx="13" cy="12" r="5"/>'
-      + '<rect class="ftimer-display" x="8" y="22" width="72" height="29" rx="6"/>'
-      + '<text class="ftimer-time'+(done?" done":"")+'" x="44" y="43">'+secs+' dtk</text>'
-      + '<rect class="ftimer-track" x="9" y="56" width="70" height="7" rx="3.5"/>'
-      + '<rect class="ftimer-fill'+(done?" done":"")+'" x="9" y="56" width="'+(70*pct).toFixed(1)+'" height="7" rx="3.5"/>'
-      + '<text class="fsub" x="44" y="76">target '+free.delay+' dtk</text>'
-      + (freeContactFlash("KT") ? '<rect class="fcoil-flash" x="-4" y="-4" width="96" height="90" rx="13"/>' : '')
+      + '<rect class="ftimer-display" x="7" y="21" width="70" height="28" rx="6"/>'
+      + '<text class="ftimer-time'+(done?" done":"")+'" x="42" y="41">'+secs+' dtk</text>'
+      + '<rect class="ftimer-track" x="8" y="54" width="68" height="7" rx="3.5"/>'
+      + '<rect class="ftimer-fill'+(done?" done":"")+'" x="8" y="54" width="'+(68*pct).toFixed(1)+'" height="7" rx="3.5"/>'
+      + '<text class="fsub" x="42" y="73">target '+free.delay+' dtk</text>'
+      + (freeContactFlash("KT") ? '<rect class="fcoil-flash" x="-4" y="-4" width="92" height="86" rx="13"/>' : '')
       + freeTermDots(c);
   } else if(c.type==="coil"){
     const col = FREE_COIL_COLOR[c.ref] || "#2563eb";
@@ -1309,7 +1323,7 @@ function freeRender(){
     selHTML = '<span class="free-note">Seret komponen buat mindahin. Kabel: tarik dari titik terminal ke titik lain, atau klik titik pertama lalu titik tujuan.</span>';
   } else if(sel.type==="no" || sel.type==="nc" || sel.type==="main"){
     selHTML = '<b>'+freeCompName(sel)+'</b> acuan: <select onchange="freeSetRef(this.value)">'
-      + ["K1","K2","K3"].map(r=>'<option'+(sel.ref===r?" selected":"")+'>'+r+'</option>').join("")+'</select>'
+      + ["K1","K2","K3","K4"].map(r=>'<option'+(sel.ref===r?" selected":"")+'>'+r+'</option>').join("")+'</select>'
       + ' <button class="free-pal free-delete" onclick="freeDelSel()">Hapus komponen</button>'
       + '<span class="free-note">atau tekan × merah / Delete</span>';
   } else {
@@ -1462,12 +1476,12 @@ function freeAdd(type, ref){
   }
   const T = FREE_TYPES[type];
   let x=140, y=80, found=false;
-  for(let gy=80; gy<=570 && !found; gy+=96){
-    for(let gx=130; gx<=1040 && !found; gx+=132){
+  for(let gy=78; gy<=590 && !found; gy+=70){
+    for(let gx=120; gx<=1060 && !found; gx+=112){
       const cx = gx+T.w/2, cy = gy+T.h/2;
       const clash = free.comps.some(c=>{
         const cc = freeCenter(c);
-        return Math.abs(cc.x-cx)<98 && Math.abs(cc.y-cy)<76;
+        return Math.abs(cc.x-cx)<84 && Math.abs(cc.y-cy)<56;
       });
       if(!clash){ x=gx; y=gy; found=true; }
     }
@@ -1544,9 +1558,9 @@ function freeLoadDOL(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
   free.coils = {}; free.compOn = {}; free.motorOn = {}; free.lampOn = {}; free.pressed = {};
-  const stop = freePlace("stop", 537, 95);
-  const start = freePlace("start", 537, 205);
-  const seal = freePlace("no", 737, 205, "K1");
+  const stop = freePlace("stop", 543, 95);
+  const start = freePlace("start", 543, 185);
+  const seal = freePlace("no", 743, 185, "K1");
   const coil = freePlace("coil", 521, 475, "K1");
   const mcb = freePlace("mcb", 185, 205);
   const main = freePlace("main", 185, 350, "K1");
