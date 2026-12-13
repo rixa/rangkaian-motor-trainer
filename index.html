@@ -320,7 +320,9 @@ h1{color:#f2ead9}
 .fterm-lbl{font-size:10px;font-weight:900}
 .fcontact-blade{stroke-width:4.5}
 .fterm{stroke-width:2.5}
-.free-palette{gap:5px}
+.free-palette{gap:7px;align-items:flex-start}
+.free-pal-col{display:grid;gap:5px}
+.free-pal-col .free-pal{width:100%;white-space:nowrap}
 .free-pal{padding:6px 10px;font-size:11.5px}
 .fcontact-label{font-size:14px}
 .fcontact-sub{font-size:10.5px}
@@ -359,31 +361,57 @@ h1{color:#f2ead9}
       <div class="panel" id="freePanel" style="display:none">
         <h2>Kanvas Bebas — Susun Sendiri</h2>
         <div class="free-palette">
-          <button class="free-pal" onclick="freeAdd('start')">START (NO)</button>
-          <button class="free-pal" onclick="freeAdd('stop')">STOP (NC)</button>
-          <button class="free-pal" onclick="freeAdd('no','K1')">NO K1</button>
-          <button class="free-pal" onclick="freeAdd('no','K2')">NO K2</button>
-          <button class="free-pal" onclick="freeAdd('no','K3')">NO K3</button>
-          <button class="free-pal" onclick="freeAdd('no','K4')">NO K4</button>
-          <button class="free-pal" onclick="freeAdd('nc','K1')">NC K1</button>
-          <button class="free-pal" onclick="freeAdd('nc','K2')">NC K2</button>
-          <button class="free-pal" onclick="freeAdd('nc','K3')">NC K3</button>
-          <button class="free-pal" onclick="freeAdd('nc','K4')">NC K4</button>
-          <button class="free-pal" onclick="freeAdd('tno')">Timer NO</button>
-          <button class="free-pal" onclick="freeAdd('tnc')">Timer NC</button>
-          <button class="free-pal" onclick="freeAdd('coil','K1')">Coil K1</button>
-          <button class="free-pal" onclick="freeAdd('coil','K2')">Coil K2</button>
-          <button class="free-pal" onclick="freeAdd('coil','K3')">Coil K3</button>
-          <button class="free-pal" onclick="freeAdd('coil','K4')">Coil K4</button>
-          <button class="free-pal" onclick="freeAdd('timer')">Timer KT</button>
-          <button class="free-pal" onclick="freeAdd('mcb')">MCB</button>
-          <button class="free-pal" onclick="freeAdd('main','K1')">Utama K1</button>
-          <button class="free-pal" onclick="freeAdd('main','K2')">Utama K2</button>
-          <button class="free-pal" onclick="freeAdd('main','K3')">Utama K3</button>
-          <button class="free-pal" onclick="freeAdd('main','K4')">Utama K4</button>
-          <button class="free-pal" onclick="freeAdd('tor')">TOR</button>
-          <button class="free-pal" onclick="freeAdd('motor')">Motor 3 fasa</button>
-          <button class="free-pal" onclick="freeAdd('lampu')">Lampu</button>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('start')">START (NO)</button>
+            <button class="free-pal" onclick="freeAdd('stop')">STOP (NC)</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('no','K1')">NO K1</button>
+            <button class="free-pal" onclick="freeAdd('nc','K1')">NC K1</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('no','K2')">NO K2</button>
+            <button class="free-pal" onclick="freeAdd('nc','K2')">NC K2</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('no','K3')">NO K3</button>
+            <button class="free-pal" onclick="freeAdd('nc','K3')">NC K3</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('no','K4')">NO K4</button>
+            <button class="free-pal" onclick="freeAdd('nc','K4')">NC K4</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('tno')">Timer NO</button>
+            <button class="free-pal" onclick="freeAdd('tnc')">Timer NC</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('coil','K1')">Coil K1</button>
+            <button class="free-pal" onclick="freeAdd('main','K1')">Utama K1</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('coil','K2')">Coil K2</button>
+            <button class="free-pal" onclick="freeAdd('main','K2')">Utama K2</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('coil','K3')">Coil K3</button>
+            <button class="free-pal" onclick="freeAdd('main','K3')">Utama K3</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('coil','K4')">Coil K4</button>
+            <button class="free-pal" onclick="freeAdd('main','K4')">Utama K4</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('timer')">Timer KT</button>
+            <button class="free-pal" onclick="freeAdd('lampu')">Lampu</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('mcb')">MCB</button>
+            <button class="free-pal" onclick="freeAdd('tor')">TOR</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('motor')">Motor 3 fasa</button>
+          </div>
         </div>
         <div class="free-timer-row" id="freeTimerRow" style="display:none">
           <label>Delay timer KT (detik) <input id="freeDelay" type="number" min="1" max="60" value="4" onchange="freeSetDelay(this.value)"></label>
