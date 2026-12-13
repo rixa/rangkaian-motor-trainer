@@ -71,7 +71,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.15;m
 .term-legend b{color:#0f172a}
 
 /* SVG: kabel, kontak, coil */
-.wire{stroke:#94a3b8;stroke-width:3;fill:none;transition:stroke .2s}
+.wire{stroke:#64748b;stroke-width:3.5;fill:none;transition:stroke .2s}
 .wire.live{stroke:#f59e0b;stroke-dasharray:7 6;animation:dashmove .5s linear infinite}
 .wire.liveN{stroke:#3b82f6;stroke-dasharray:7 6;animation:dashmove .5s linear infinite}
 @keyframes dashmove{to{stroke-dashoffset:-13}}
@@ -81,7 +81,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.15;m
 .blade.open{transform:rotate(38deg)}
 .blade.open-nc{transform:rotate(-38deg)}
 .clabel{font-size:15px;font-weight:800;fill:#0f172a}
-.ctype{font-size:10px;fill:#64748b}
+.ctype{font-size:10.5px;font-weight:700;fill:#475569}
 .hit{cursor:pointer}
 .coil{fill:#fff;stroke-width:2.5;transition:filter .25s,fill .25s}
 .coil.on{fill:#e0f2fe;filter:drop-shadow(0 0 7px var(--c,#2563eb))}
@@ -101,16 +101,16 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.15;m
 .diagram + .diagram{margin-top:12px}
 #powerHost svg{width:100%;height:auto;display:block}
 /* Diagram daya: kabel tebal per fasa (R merah, S kuning, T biru) */
-.pwire{stroke-width:5;fill:none;opacity:.35;transition:opacity .25s}
+.pwire{stroke-width:5;fill:none;opacity:.78;transition:opacity .25s}
 .pwire.ph-R{stroke:#dc2626}.pwire.ph-S{stroke:#eab308}.pwire.ph-T{stroke:#2563eb}
 .pwire.live{opacity:1;stroke-dasharray:9 7;animation:dashmove .45s linear infinite}
 .pblade{stroke:#334155;stroke-width:5;stroke-linecap:round;transition:transform .3s ease;transform-box:view-box}
 .pblade.open{transform:rotate(-38deg)}
 .pbox{fill:#fff;stroke:#334155;stroke-width:2}
 .pbox-t{font-size:15px;font-weight:800;fill:#0f172a;text-anchor:middle}
-.pbox-s{font-size:10px;font-weight:600;fill:#64748b;text-anchor:middle}
+.pbox-s{font-size:10.5px;font-weight:700;fill:#475569;text-anchor:middle}
 .plabel{font-size:13px;font-weight:800;fill:#0f172a}
-.psub{font-size:10px;fill:#64748b}
+.psub{font-size:10.5px;font-weight:700;fill:#475569}
 .pterm{font-size:10px;font-weight:700;fill:#475569;text-anchor:middle}
 .pmotor circle.ring{fill:#fff;stroke:#334155;stroke-width:2.5}
 .pmotor .parc{fill:none;stroke:#22c55e;stroke-width:4;stroke-dasharray:34 110;opacity:0;
@@ -118,8 +118,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.15;m
 .pmotor.slow .parc{opacity:1;animation:spin 2.4s linear infinite}
 .pmotor.fast .parc{opacity:1;animation:spin .9s linear infinite}
 .pmotor text{font-size:20px;font-weight:800;fill:#0f172a;text-anchor:middle}
-/* Sorot langkah: redupkan yang tidak terkait, beri glow pada yang terkait */
-.dim{opacity:.30 !important;transition:opacity .3s ease}
+/* Sorot langkah: yang aktif glow; sisanya tetap jelas terbaca */
+.dim{opacity:.86 !important;transition:opacity .3s ease}
 .hl{filter:drop-shadow(0 0 6px rgba(245,158,11,.95));transition:filter .3s ease}
 
 /* ===== Timer ===== */
@@ -242,13 +242,70 @@ body.free-mode .steps-panel{display:none}
 .fcoil-flash{fill:none;stroke:#fbbf24;stroke-width:4;pointer-events:none;filter:drop-shadow(0 0 9px rgba(245,158,11,.95))}
 .free-selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:13px;color:#cbd5e1;min-height:40px}
 .free-selbar select{background:#1f2937;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:13px}
-.free-controls{display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
-.free-controls .btn{flex:1;min-width:140px}
+.free-workspace{display:grid;grid-template-columns:minmax(0,1fr) 196px;gap:14px;align-items:start}
+.free-canvas-col{min-width:0}
+.free-controls{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px;padding:14px;background:#0b1220;border:1px solid #1f2937;border-radius:16px}
+.free-controls-title{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#94a3b8;text-align:center;margin-bottom:2px}
+.free-controls .btn{width:100%;min-height:66px;padding:12px 10px;line-height:1.25}
+.free-controls #freeRunBtn{min-height:82px;font-size:19px}
+@media(max-width:900px){.free-workspace{grid-template-columns:1fr}.free-controls{position:static;flex-direction:row;flex-wrap:wrap}.free-controls-title{width:100%}.free-controls .btn{flex:1;min-width:140px}}
 .free-status{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;color:#fde68a}
 .free-status b{color:#fff}
 .wiring-panel{margin-bottom:12px}
 .wiring-steps li{color:#cbd5e1}
 footer{text-align:center;color:#64748b;font-size:12px;margin-top:18px;line-height:1.6}
+
+/* ===== Tema elegan: hijau arang, kuningan lembut, kertas hangat ===== */
+body{background:
+  radial-gradient(900px 480px at 50% -120px,rgba(199,161,90,.14),transparent 65%),
+  radial-gradient(760px 520px at 100% 18%,rgba(56,106,134,.12),transparent 68%),
+  linear-gradient(180deg,#111916 0%,#0d1311 52%,#101714 100%);
+  color:#e9eee9}
+.eyebrow{color:#c7a15a}
+h1{color:#f2ead9}
+.sub,.status .instr,.focus-hint,.free-note,footer{color:#a8b8ae}
+.tab,.status,.panel,.timer-panel{background:linear-gradient(180deg,#1a241f,#151e1a);border-color:#2e3d36;box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.tab{color:#d7ded7;box-shadow:none}
+.tab span{color:#91a298}
+.tab:hover{border-color:#c7a15a}
+.tab.active{background:#e9dfc9;color:#22302a;border-color:#e9dfc9}
+.tab.active span{color:#657268}
+.status .big{color:#f2ead9}
+.status .big.on,.status .big.delta{color:#7fc8a2}
+.status .big.star{color:#e0bd78}
+.motor{background:#101714;border-color:#3a4a42}
+.motor b{color:#e9eee9}.motor small{color:#91a298}.motor .arc{border-top-color:#5fae87}
+.panel h2{color:#d3b273}
+.steps li{color:#a8b8ae}
+.steps li .no{background:#27342e;color:#d7ded7}
+.steps li.done{color:#b9ddc9}.steps li.done .no{background:#2e7a5a}
+.steps li.active{color:#f0deb8;background:rgba(199,161,90,.11);border-left-color:#c7a15a}
+.steps li.active .no{background:#c7a15a;color:#1c241f}
+.dynamic,.free-status{background:rgba(199,161,90,.09);border-color:rgba(199,161,90,.38);color:#ecd9b2}
+.panel p,.wiring-steps li{color:#ccd6ce}
+.remember{background:#101714;border-color:#3a4a42;color:#e9eee9}.remember b{color:#d3b273}
+.diagram{background:linear-gradient(180deg,#f4eee1,#eee5d4);color:#24322c;border:1px solid #d8cdb8;box-shadow:0 20px 48px rgba(0,0,0,.30)}
+.legend,.term-legend,.card-title,.diag-foot{border-color:#d8cdb8}
+.legend,.diag-foot{color:#5d665f}.term-legend,.card-title span{color:#6b746b}
+.legend b,.diag-foot b,.term-legend b,.card-title{color:#24322c}
+.coil,.pbox,.pmotor circle.ring,.fterm,.flamp,.ftimer-box{fill:#fbf7ec}
+.focus-btn{background:#18221e;border-color:#c7a15a;color:#ecd9b2}
+.focus-btn.off{border-color:#3a4a42;color:#91a298}
+.timer-panel .row{color:#ccd6ce}.bar{background:#27342e}
+.btn{box-shadow:0 10px 22px rgba(0,0,0,.18)}
+.btn.start{background:#2e7a5a}.btn.start:active,.btn.start.held{background:#25664b}
+.btn.stop{background:#f4eee1;color:#93463e;border-color:#b65b50}.btn.stop:active{background:#ead9cf}
+.btn.maju,.btn.m1{background:#386a86}.btn.mundur{background:#a66a2c}.btn.m2{background:#35745f}
+.btn.sound{background:#3b4a43}.btn.sound.off{background:#141c19;color:#91a298;border-color:#3a4a42}
+.reset{border-color:#3a4a42;color:#a8b8ae}.reset:hover{color:#f2ead9;border-color:#c7a15a}
+.free-pal{background:#22302a;border-color:#3a4a42;color:#e9eee9}
+.free-pal:hover{border-color:#c7a15a;color:#f0deb8}
+.free-timer-row,.free-selbar{color:#ccd6ce}
+.free-timer-row input,.free-selbar select{background:#101714;color:#e9eee9;border-color:#3a4a42}
+#freeCanvas{background:#f4eee1;border:1px solid #d8cdb8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.free-controls{background:linear-gradient(180deg,#1c2721,#141c19);border-color:#2e3d36}
+.free-controls-title{color:#a8b8ae}
+.fwire{stroke:#7a857d;stroke-width:3.5}
 </style>
 </head>
 <body>
@@ -304,13 +361,18 @@ footer{text-align:center;color:#64748b;font-size:12px;margin-top:18px;line-heigh
           <label>Delay timer KT (detik) <input id="freeDelay" type="number" min="1" max="60" value="4" onchange="freeSetDelay(this.value)"></label>
           <span class="free-note">Timer colok 8 kaki: power 2–7, kontak NO 1–4, NC 1–3.</span>
         </div>
-        <div id="freeCanvas"></div>
-        <div class="free-selbar" id="freeSelBar"></div>
-        <div class="free-controls">
-          <button class="btn start" id="freeRunBtn" onclick="freeToggleRun()">▶ RUN</button>
-          <button class="btn maju" onclick="freeLoadDOL()">Muat DOL</button>
-          <button class="btn sound" id="freeSoundBtn" onclick="freeToggleSound()">🔊 Sound ON</button>
-          <button class="btn stop" onclick="freeClear()">Bersihkan kanvas</button>
+        <div class="free-workspace">
+          <div class="free-canvas-col">
+            <div id="freeCanvas"></div>
+            <div class="free-selbar" id="freeSelBar"></div>
+          </div>
+          <div class="free-controls">
+            <div class="free-controls-title">Kontrol</div>
+            <button class="btn start" id="freeRunBtn" onclick="freeToggleRun()">▶ RUN</button>
+            <button class="btn maju" onclick="freeLoadDOL()">Muat DOL</button>
+            <button class="btn sound" id="freeSoundBtn" onclick="freeToggleSound()">🔊 Sound ON</button>
+            <button class="btn stop" onclick="freeClear()">Bersihkan kanvas</button>
+          </div>
         </div>
         <div class="free-status" id="freeStatus"></div>
       </div>
@@ -1037,7 +1099,7 @@ function freeCompSVG(c){
     const col = c.type==="start" ? "#16a34a" : "#dc2626";
     const closed = c.type==="start" ? !!free.pressed[c.id] : !free.pressed[c.id];
     const bladeCls = c.type==="start" ? (closed?"blade":"blade open") : (closed?"blade":"blade open-nc");
-    g += '<rect x="0" y="0" width="76" height="40" rx="8" fill="#fff" stroke="'+col+'" stroke-width="2.5"/>'
+    g += '<rect x="0" y="0" width="76" height="40" rx="8" fill="#fbf7ec" stroke="'+col+'" stroke-width="2.5"/>'
       + '<line class="'+bladeCls+'" x1="76" y1="20" x2="0" y2="20" stroke="'+col+'" style="transform-origin:76px 20px"/>'
       + '<text class="flabel" x="38" y="17">'+(c.type==="start"?"S1":"S0")+'</text>'
       + '<text class="fsub" x="38" y="33">'+(c.type==="start"?"3–4":"1–2")+'</text>'
@@ -1164,8 +1226,8 @@ function freeRender(){
   if(!host) return;
   const uf = freeBuildUF();
   let s = '<svg class="'+(free.pendingTerm?"wiring":"")+'" viewBox="0 0 '+FREE_W+' '+FREE_H+'" role="img" aria-label="Kanvas bebas rangkaian motor">';
-  s += '<defs><pattern id="fgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#e2e8f0"/></pattern></defs>';
-  s += '<rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" rx="12" fill="#fff"/><rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" fill="url(#fgrid)"/>';
+  s += '<defs><pattern id="fgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d6c9ae"/></pattern></defs>';
+  s += '<rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" rx="12" fill="#f4eee1"/><rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" fill="url(#fgrid)"/>';
   free.wires.forEach(w=>{
     const a = freeTermPos(w.a), b = freeTermPos(w.b);
     if(!a || !b) return;
