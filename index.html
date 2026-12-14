@@ -366,6 +366,20 @@ h1{color:#f2ead9}
 .free-viewbtn:hover{border-color:#c7a15a;color:#f0deb8}
 .free-viewbtn:active{transform:scale(.96)}
 .fphase-lbl{font-size:15px;font-weight:900;paint-order:stroke;stroke:#f4eee1;stroke-width:3.5px}
+/* Contoh Star-Delta: bus terminal + kontaktor K2/K3 sungguhan.
+   Halo krem di bawah kabel yang menyilang bus membuat celah jembatan,
+   jadi persilangan tanpa titik tidak terlihat sebagai sambungan. */
+.pwire-halo{stroke:#f1e9d8;stroke-width:11;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pwire{stroke-linecap:round;stroke-linejoin:round}
+.pwire.ph-star{stroke:#c46a12}
+.psd-box{fill:rgba(251,247,236,.35);stroke-width:2.5;stroke-dasharray:7 5}
+.psd-link{stroke:#66736a;stroke-width:2;stroke-dasharray:4 5;fill:none}
+.psd-title{font-size:19px;font-weight:900;letter-spacing:.02em}
+.psd-sub{font-size:13.5px;font-weight:800;fill:#475569}
+.psd-term{font-size:16px;font-weight:900;fill:#24322c;paint-order:stroke;stroke:#f4eee1;stroke-width:3.5px}
+.psd-num{font-size:10.5px;font-weight:900;fill:#66736a;text-anchor:middle}
+.psd-dot{fill:#24322c;stroke:#f4eee1;stroke-width:2}
+.psd-lead{stroke:#8a958d;stroke-width:2.5;fill:none}
 @media(max-width:700px){
   /* Kanvas HP dibuat tinggi: yang diperas cuma viewBox-nya (zoom),
      bukan seluruh 1200x720 ke lebar layar. */
@@ -1454,9 +1468,12 @@ function freeCompSVG(c){
   } else if(c.type==="main"){
     const col = FREE_COIL_COLOR[c.ref] || "#334155";
     const closed = !!free.coils[c.ref];
-    g += '<text class="fpower-lbl" x="66" y="15">'+c.ref+' · kontak utama</text>';
+    // Nama di jalur aman paling atas dan sudut pisau 22°: ujung pisau R
+    // yang terbuka berhenti di y≈17, di bawah teks (baseline 11), jadi
+    // nama tidak pernah terpotong pisau saat terbuka/animasi/tertutup.
+    g += '<text class="fpower-lbl" x="66" y="11">'+c.ref+' · kontak utama</text>';
     [35,115,195].forEach((y,i)=>{
-      const angle = freeContactAngle(c.ref, closed, 34);
+      const angle = freeContactAngle(c.ref, closed, 22);
       g += '<line x1="0" y1="'+y+'" x2="42" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>'
         + '<line x1="90" y1="'+y+'" x2="132" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>'
         + '<circle cx="42" cy="'+y+'" r="3.5" fill="#334155"/><circle cx="90" cy="'+y+'" r="3.5" fill="#334155"/>'
@@ -1544,6 +1561,51 @@ function freeWirePts(a,b){
   if(a.x===b.x || a.y===b.y) return a.x+","+a.y+" "+b.x+","+b.y;
   const mx = Math.round((a.x+b.x)/2);
   return a.x+","+a.y+" "+mx+","+a.y+" "+mx+","+b.y+" "+b.x+","+b.y;
+}
+function freeWireRoute(w,a,b){
+  // Jumper antar-terminal komponen yang sama TIDAK boleh memakai siku
+  // tengah biasa: kabel digambar sebelum komponen, jadi U1-W2 motor
+  // 6 terminal sebenarnya tersambung tetapi seluruh rutenya ketutup
+  // kotak terminal dan terlihat "tidak bisa". Rute dihitung di ruang
+  // lokal komponen (lalu ditransform sama persis, jadi ikut rotasi dan
+  // resize) dan selalu mengelilingi sisi luar. Jumper yang bentangannya
+  // lebih panjang mengambil jalur lebih luar, jadi tiga jumper Delta
+  // tidak menumpuk jadi satu garis yang terlihat korslet.
+  if(w.a.c!==w.b.c) return freeWirePts(a,b);
+  const c = freeComp(w.a.c), T = c && FREE_TYPES[c.type];
+  const ta = c && c.terms.find(t=>t.k===w.a.t), tb = c && c.terms.find(t=>t.k===w.b.t);
+  if(!c || !T || !ta || !tb) return freeWirePts(a,b);
+  const W=T.w, H=T.h, A={x:ta.dx,y:ta.dy}, B={x:tb.dx,y:tb.dy};
+  const side = p => p.x<=0 ? "L" : p.x>=W ? "R" : p.y<=0 ? "T" : p.y>=H ? "B"
+    : [["L",p.x],["R",W-p.x],["T",p.y],["B",H-p.y]].sort((m,n)=>m[1]-n[1])[0][0];
+  const sa=side(A), sb=side(B);
+  const lane = span => Math.round(30 + Math.abs(span)*0.18);
+  let pts=null;
+  if(sa===sb){
+    const d = lane(sa==="L"||sa==="R" ? B.y-A.y : B.x-A.x);
+    if(sa==="L") pts=[A,{x:-d,y:A.y},{x:-d,y:B.y},B];
+    else if(sa==="R") pts=[A,{x:W+d,y:A.y},{x:W+d,y:B.y},B];
+    else if(sa==="T") pts=[A,{x:A.x,y:-d},{x:B.x,y:-d},B];
+    else pts=[A,{x:A.x,y:H+d},{x:B.x,y:H+d},B];
+  } else if((sa==="L"&&sb==="R") || (sa==="R"&&sb==="L")){
+    const d = lane(B.y-A.y), above = (A.y+B.y)/2 < H/2, y = above ? -d : H+d;
+    const xa = sa==="L" ? -d : W+d, xb = sb==="L" ? -d : W+d;
+    pts=[A,{x:xa,y:A.y},{x:xa,y},{x:xb,y},{x:xb,y:B.y},B];
+  } else if((sa==="T"&&sb==="B") || (sa==="B"&&sb==="T")){
+    const d = lane(B.x-A.x), left = (A.x+B.x)/2 < W/2, x = left ? -d : W+d;
+    const ya = sa==="T" ? -d : H+d, yb = sb==="T" ? -d : H+d;
+    pts=[A,{x:A.x,y:ya},{x,y:ya},{x,y:yb},{x:B.x,y:yb},B];
+  } else {
+    // Sisi bersebelahan: keluar tegak lurus dari tiap terminal, lalu
+    // satu siku di luar sudut komponen.
+    const d=36, out=(p,s)=> s==="L" ? {x:-d,y:p.y} : s==="R" ? {x:W+d,y:p.y}
+      : s==="T" ? {x:p.x,y:-d} : {x:p.x,y:H+d};
+    const oa=out(A,sa), ob=out(B,sb);
+    const corner = (sa==="L"||sa==="R") ? {x:oa.x,y:ob.y} : {x:ob.x,y:oa.y};
+    pts=[A,oa,corner,ob,B];
+  }
+  return pts.map(p=>{ const q=freeLocalToCanvas(c,p.x,p.y);
+    return Math.round(q.x*10)/10+","+Math.round(q.y*10)/10; }).join(" ");
 }
 function freeWirePhases(uf){
   // Kenali kabel L/R/S/T/N dari sumbernya, menembus tombol/kontak/MCB/TOR
@@ -1703,7 +1765,7 @@ function freeRender(){
   free.wires.forEach(w=>{
     const a = freeTermPos(w.a), b = freeTermPos(w.b);
     if(!a || !b) return;
-    const pts = w.pts || freeWirePts(a,b);
+    const pts = w.pts || freeWireRoute(w,a,b);
     const cls = freeWireClass(w, uf, wirePhases);
     s += '<polyline class="fwire'+(cls?" "+cls:"")+'" data-wire="'+w.id+'" points="'+pts+'"/>';
     const wireRoot = uf.root(w.a.c,w.a.t);
@@ -2617,7 +2679,7 @@ function buildSVG(c){
 /* ---------- Diagram daya (3 fasa) ----------
    Digenerate dari c.power. Satu baris (row) = satu jalur
    MCB -> kontak utama -> TOR -> motor. Star/Delta digambar
-   sebagai hubungan di kotak terminal motor (U1/V1/W1/U2/V2/W2).
+   sebagai kontaktor 3 kutub sungguhan di bawah bus terminal motor.
    Semua mengikuti state.coils yang sama dengan diagram kontrol. */
 const PH = ["R","S","T"];
 const PHC = ["ph-R","ph-S","ph-T"];
@@ -2656,30 +2718,102 @@ function pMotor(cx,cy,r,id,ref,label,sub){
     + (sub ? '<text class="psub" x="'+cx+'" y="'+(cy+r+30)+'" text-anchor="middle">'+sub+'</text>' : '')
     + '</g>';
 }
-function pTermBox(x,y,w, starCoil, deltaCoil, starTxt, deltaTxt){
-  // Kotak terminal motor: atas U1/V1/W1, bawah U2/V2/W2, rotor di tengah.
-  const tx = [x+50, x+w/2, x+w-50];
-  const tyT = y+20, tyB = y+100;
-  let s = '<rect class="pbox" x="'+x+'" y="'+y+'" width="'+w+'" height="120" rx="10"/>';
-  // Delta dulu (di bawah rotor), lalu Star, lalu rotor, lalu terminal.
-  s += '<g data-ref="'+deltaCoil+'">'
-    + '<line id="dpw-delta-0" data-ref="'+deltaCoil+'" class="pwire ph-R" x1="'+tx[0]+'" y1="'+tyT+'" x2="'+tx[2]+'" y2="'+tyB+'"/>'
-    + '<line id="dpw-delta-1" data-ref="'+deltaCoil+'" class="pwire ph-S" x1="'+tx[1]+'" y1="'+tyT+'" x2="'+tx[0]+'" y2="'+tyB+'"/>'
-    + '<line id="dpw-delta-2" data-ref="'+deltaCoil+'" class="pwire ph-T" x1="'+tx[2]+'" y1="'+tyT+'" x2="'+tx[1]+'" y2="'+tyB+'"/>'
-    + '</g>';
-  s += '<line id="dpw-star" data-ref="'+starCoil+'" class="pwire ph-S" x1="'+tx[0]+'" y1="'+tyB+'" x2="'+tx[2]+'" y2="'+tyB+'"/>';
+function pStarDelta(c, o){
+  // Motor 6 terminal dengan bus U1/V1/W1/U2/V2/W2 ke bawah, lalu
+  // kontaktor Delta dan Star SUNGGUHAN (3 pisau utama masing-masing),
+  // bukan garis silang ajaib di dalam kotak motor. Delta menyambung
+  // U1-W2 / V1-U2 / W1-V2 lewat pisaunya; Star menurunkan U2/V2/W2
+  // lewat pisaunya ke satu batang titik bintang. Kabel yang menyilang
+  // bus diberi halo krem (celah jembatan) dan hanya sambungan nyata
+  // yang diberi titik, jadi persilangan tidak terlihat tersambung.
+  const Y=o.y, cols=[555,615,675,745,805,865], names=["U1","V1","W1","U2","V2","W2"];
+  const star=o.star, delta=o.delta;
+  const color=id=>{ const k=c.coils.find(k=>k.id===id); return k ? k.color : "#334155"; };
+  const wire=(pts,cls,ref,attrs,halo)=>
+    (halo ? '<polyline class="pwire-halo" points="'+pts+'"/>' : '')
+    + '<polyline class="pwire '+cls+'" data-ref="'+ref+'" '+(attrs||'')+' points="'+pts+'"/>';
+  const dot=(x,y)=>'<circle class="psd-dot" cx="'+x+'" cy="'+y+'" r="5"/>';
+  const blade=(id,coil,x1,y1,x2,y2)=>
+    '<g data-ref="'+coil+'"><circle cx="'+x1+'" cy="'+y1+'" r="4" fill="#334155"/>'
+    + '<circle cx="'+x2+'" cy="'+y2+'" r="4" fill="#334155"/>'
+    + '<line id="'+id+'" class="pblade open" data-blade-coil="'+coil+'" x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2
+    + '" style="stroke:'+color(coil)+';transform-origin:'+x1+'px '+y1+'px"/></g>';
+  let s = "";
+  // Kotak putus-putus kontaktor + penghubung mekanik 3 kutubnya.
+  s += '<rect class="psd-box" data-ref="'+delta+'" x="680" y="'+(Y+298)+'" width="60" height="184" rx="10" style="stroke:'+color(delta)+'"/>'
+    + '<line class="psd-link" x1="688" y1="'+(Y+340)+'" x2="688" y2="'+(Y+450)+'"/>'
+    + '<rect class="psd-box" data-ref="'+star+'" x="712" y="'+(Y+498)+'" width="190" height="94" rx="10" style="stroke:'+color(star)+'"/>'
+    + '<line class="psd-link" x1="745" y1="'+(Y+525)+'" x2="865" y2="'+(Y+525)+'"/>';
+  // Motor: kotak terminal, rotor, enam terminal di sisi bawah.
+  s += '<g data-ref="MOTOR"><rect class="pbox" x="520" y="'+Y+'" width="380" height="165" rx="10"/>'
+    + '<text x="710" y="'+(Y+26)+'" text-anchor="middle" style="font-size:12px;font-weight:900;letter-spacing:.1em;fill:#66736a">MOTOR 6 TERMINAL</text>';
+  cols.forEach(x=>{ s += '<line class="psd-lead" x1="710" y1="'+(Y+92)+'" x2="'+x+'" y2="'+(Y+165)+'"/>'; });
   s += '<g id="dpm-M1" data-ref="MOTOR" class="pmotor">'
-    + '<circle class="ring" cx="'+(x+w/2)+'" cy="'+(y+60)+'" r="17"/>'
-    + '<circle class="parc" cx="'+(x+w/2)+'" cy="'+(y+60)+'" r="10"/>'
-    + '<text x="'+(x+w/2)+'" y="'+(y+65)+'" style="font-size:14px">M</text></g>';
-  const names=["U1","V1","W1","U2","V2","W2"];
-  const pts=[[tx[0],tyT],[tx[1],tyT],[tx[2],tyT],[tx[0],tyB],[tx[1],tyB],[tx[2],tyB]];
-  pts.forEach((q,i)=>{
-    s += '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="#334155"/>';
-    if(i<3) s += '<text class="pterm" x="'+q[0]+'" y="'+(q[1]-10)+'">'+names[i]+'</text>';
-    else s += '<text class="pterm" x="'+(q[0]-10)+'" y="'+(q[1]+4)+'" text-anchor="end">'+names[i]+'</text>';
+    + '<circle class="ring" cx="710" cy="'+(Y+92)+'" r="38"/>'
+    + '<circle class="parc" cx="710" cy="'+(Y+92)+'" r="29"/>'
+    + '<text x="710" y="'+(Y+100)+'" style="font-size:26px">M</text></g></g>';
+  // Bus terminal ke bawah, dipotong per segmen supaya animasi arus
+  // tidak pernah mengalir ke kontaktor yang terbuka. Arus hanya ada
+  // bila rangkaian lengkap: kontaktor utama/arah ON dan Star atau
+  // Delta menutup. Segmen U1/V1/W1 di bawah titik suplai hanya hidup
+  // saat Delta; segmen U2/V2/W2 di bawah sambungan Delta hanya hidup
+  // saat Star. Star+Delta sama-sama terbuka = semua bus tenang.
+  const mainGate='data-live-main="'+o.main.join(" ")+'"';
+  const running=mainGate+' data-live-any="'+star+" "+delta+'"';
+  const busEnd=[340,395,450,525,525,525], deltaTap=[340,395,450,395,450,340];
+  cols.forEach((x,i)=>{
+    if(i<3){
+      const tap=218+i*27;
+      s += wire(x+","+(Y+165)+" "+x+","+(Y+tap), PHC[i], "MOTOR", running)
+        + wire(x+","+(Y+tap)+" "+x+","+(Y+busEnd[i]), PHC[i], "MOTOR", mainGate+' data-live-coil="'+delta+'"');
+    } else {
+      s += wire(x+","+(Y+165)+" "+x+","+(Y+deltaTap[i]), PHC[i%3], "MOTOR", running)
+        + wire(x+","+(Y+deltaTap[i])+" "+x+","+(Y+busEnd[i]), PHC[i%3], "MOTOR", mainGate+' data-live-coil="'+star+'"');
+    }
   });
-  s += '<text class="psub" x="'+(x+w/2)+'" y="'+(y+112)+'" text-anchor="middle">'+starTxt+': U2–V2–W2 disingkat · '+deltaTxt+': U1–W2, V1–U2, W1–V2</text>';
+  // Suplai utama masuk ke bus U1/V1/W1 (titik = sambungan nyata).
+  o.supply.forEach((q,i)=>{
+    const tap=Y+218+i*27;
+    s += '<polyline class="pwire-halo" points="'+q.x+","+q.y+" "+q.ch+","+q.y+" "+q.ch+","+tap+" "+cols[i]+","+tap+'"/>'
+      + '<polyline id="'+q.id+'" data-ref="'+q.ref+'" class="pwire '+PHC[q.ph]+'" points="'
+      + q.x+","+q.y+" "+q.ch+","+q.y+" "+q.ch+","+tap+" "+cols[i]+","+tap+'"/>' + dot(cols[i],tap);
+  });
+  // Delta: tiga pisau utama di celah W1-U2, kabel putus di pisau
+  // supaya kontak terbuka tidak terlihat tersambung.
+  const deltaRows=[{a:0,b:5,ph:0,y:340},{a:1,b:3,ph:1,y:395},{a:2,b:4,ph:2,y:450}];
+  deltaRows.forEach((r,i)=>{
+    const y=Y+r.y, at=mainGate+' data-live-coil="'+delta+'"';
+    s += wire(cols[r.a]+","+y+" 688,"+y, PHC[r.ph], delta, at, true)
+      + wire("732,"+y+" "+cols[r.b]+","+y, PHC[r.ph], delta, at, true)
+      + blade("dpb-delta-"+i, delta, 688, y, 732, y)
+      + dot(cols[r.a],y) + dot(cols[r.b],y)
+      + '<text class="psd-num" x="710" y="'+(y+21)+'">'+PTERM[i]+'</text>';
+  });
+  // Star: tiga pisau utama vertikal ke batang titik bintang.
+  [3,4,5].forEach((ci,i)=>{
+    const x=cols[ci], at=mainGate+' data-live-coil="'+star+'"';
+    s += wire(x+","+(Y+570)+" "+x+","+(Y+600), PHC[i], star, at, true)
+      + blade("dpb-star-"+i, star, x, Y+525, x, Y+570)
+      + '<text class="psd-num" x="'+(x-9)+'" y="'+(Y+552)+'" style="text-anchor:end">'+PTERM[i]+'</text>';
+  });
+  s += wire("745,"+(Y+600)+" 865,"+(Y+600), "ph-star", star, 'id="dpw-star" '+mainGate+' data-live-coil="'+star+'"');
+  [745,805,865].forEach(x=>{ s += dot(x,Y+600); });
+  s += '<text class="psd-sub" x="805" y="'+(Y+630)+'" text-anchor="middle">titik bintang</text>';
+  // Nama terminal di kiri bus-nya, tidak ketimpa kabel.
+  cols.forEach((x,i)=>{
+    s += dot(x,Y+165)
+      + '<text class="psd-term" x="'+(x-8)+'" y="'+(Y+192)+'" text-anchor="end">'+names[i]+'</text>';
+  });
+  // Tag nama langsung di kotak kontaktornya.
+  s += '<text data-ref="'+delta+'" x="710" y="'+(Y+290)+'" text-anchor="middle" style="font-size:16px;font-weight:900" fill="'+color(delta)+'">'+delta+'</text>'
+    + '<text data-ref="'+star+'" x="775" y="'+(Y+490)+'" text-anchor="middle" style="font-size:16px;font-weight:900" fill="'+color(star)+'">'+star+'</text>';
+  // Judul besar di ruang kosong kiri, sewarna kotak kontaktornya.
+  s += '<g data-ref="'+delta+'"><text class="psd-title" x="65" y="'+(Y+378)+'" fill="'+color(delta)+'">'+delta+' · DELTA Δ</text>'
+    + '<text class="psd-sub" x="65" y="'+(Y+404)+'">U1–W2 · V1–U2 · W1–V2</text>'
+    + '<text class="psd-sub" x="65" y="'+(Y+428)+'">3 kontak utama menutup bersama</text></g>'
+    + '<g data-ref="'+star+'"><text class="psd-title" x="65" y="'+(Y+548)+'" fill="'+color(star)+'">'+star+' · STAR Y</text>'
+    + '<text class="psd-sub" x="65" y="'+(Y+574)+'">U2–V2–W2 disingkat jadi satu</text>'
+    + '<text class="psd-sub" x="65" y="'+(Y+598)+'">3 kontak utama menutup bersama</text></g>';
   return s;
 }
 function powerRow(c, ri, y0, opts){
@@ -2717,15 +2851,10 @@ function buildPowerSVG(c){
     s += pMotor(600,130,34,"M1","MOTOR","MOTOR","motor 3 fasa");
     s += '</svg>';
   } else if(p.kind==="star-delta"){
-    s += '<svg viewBox="0 0 780 400" role="img" aria-label="Rangkaian daya '+c.name+'">';
+    s += '<svg viewBox="0 0 920 700" role="img" aria-label="Rangkaian daya '+c.name+'">';
     s += powerRow(c, 0, 40, {mcb:"row", tor:"row", torX:340, label:"K1 · kontak utama"});
-    const tx=[520,615,710];
-    [70,130,190].forEach((y,ph)=>{
-      s += pPoly("dpw-0-3-"+ph, "420,"+y+" "+tx[ph]+","+y+" "+tx[ph]+",260", ph, p.rows[0].coil);
-    });
-    s += '<text class="psub" x="615" y="232" text-anchor="middle">K3 Delta: U1–W2 · V1–U2 · W1–V2 (menyala saat K3 ON)</text>';
-    s += pTermBox(470, 240, 290, "K2", "K3", "K2 Star", "K3 Delta");
-    s += '<text class="psub" x="615" y="388" text-anchor="middle" style="font-weight:800;fill:#0f172a">MOTOR 3 fasa — kotak terminal</text>';
+    s += pStarDelta(c, {y:35, star:p.star.coil, delta:p.delta.coil, main:[p.rows[0].coil],
+      supply:[70,130,190].map((y,ph)=>({id:"dpw-0-3-"+ph, ph, ref:p.rows[0].coil, x:420, y, ch:445+ph*25}))});
     s += '</svg>';
   } else if(p.kind==="fwdrev"){
     s += '<svg viewBox="0 0 780 410" role="img" aria-label="Rangkaian daya '+c.name+'">';
@@ -2752,17 +2881,12 @@ function buildPowerSVG(c){
     });
     s += '</svg>';
   } else if(p.kind==="fwdrev-star-delta"){
-    s += '<svg viewBox="0 0 780 590" role="img" aria-label="Rangkaian daya '+c.name+'">';
+    s += '<svg viewBox="0 0 920 1095" role="img" aria-label="Rangkaian daya '+c.name+'">';
     s += powerRow(c, 0, 30, {mcb:"shared", sharedH:365, tor:"none", torX:380, label:"K1 · MAJU", swap:["U","V","W"]});
     s += powerRow(c, 1, 230, {mcb:"none", tor:"none", torX:380, label:"K2 · MUNDUR", swap:["W","V","U"]});
     s += pBox(380, 30, 80, 365, "TOR", ["pengaman","beban lebih"], "TOR");
-    const tx=[520,615,710];
-    [140,185,230].forEach((y,ph)=>{
-      s += pPoly("dpw-m-3-"+ph, "460,"+y+" "+tx[ph]+","+y+" "+tx[ph]+",430", ph, "TOR");
-    });
-    s += '<text class="psub" x="615" y="402" text-anchor="middle">K4 Delta: U1–W2 · V1–U2 · W1–V2 (menyala saat K4 ON)</text>';
-    s += pTermBox(470, 410, 290, "K3", "K4", "K3 Star", "K4 Delta");
-    s += '<text class="psub" x="615" y="558" text-anchor="middle" style="font-weight:800;fill:#0f172a">MOTOR 3 fasa — kotak terminal</text>';
+    s += pStarDelta(c, {y:430, star:p.star.coil, delta:p.delta.coil, main:p.rows.map(r=>r.coil),
+      supply:[140,185,230].map((y,ph)=>({id:"dpw-m-3-"+ph, ph, ref:"TOR", x:460, y, ch:474+ph*16}))});
     s += '</svg>';
   }
   document.getElementById("powerHost").innerHTML = s;
@@ -2792,9 +2916,23 @@ function renderPower(){
     const el = document.getElementById("dpw-m-3-"+ph);
     if(el) el.classList.toggle("live", anyDir);
   }
-  // Hubungan Star / Delta di kotak terminal.
-  if(p.star){ const el=document.getElementById("dpw-star"); if(el) el.classList.toggle("live", on(p.star.coil)); }
-  if(p.delta){ for(let i=0;i<3;i++){ const el=document.getElementById("dpw-delta-"+i); if(el) el.classList.toggle("live", on(p.delta.coil)); } }
+  // Kontaktor Star/Delta sungguhan: pisau mengikuti coil-nya, tetapi
+  // animasi arus hanya jalan bila rangkaian lengkap. data-live-main
+  // mewajibkan kontaktor utama/arah ON juga, jadi bus U2/V2/W2 tidak
+  // menyala saat Star dan Delta sama-sama terbuka atau suplai mati.
+  const mainOn = el => {
+    const m = el.getAttribute("data-live-main");
+    return !m || m.split(" ").some(on);
+  };
+  document.querySelectorAll("#powerHost [data-blade-coil]").forEach(el=>{
+    el.classList.toggle("open", !on(el.getAttribute("data-blade-coil")));
+  });
+  document.querySelectorAll("#powerHost [data-live-coil]").forEach(el=>{
+    el.classList.toggle("live", mainOn(el) && on(el.getAttribute("data-live-coil")));
+  });
+  document.querySelectorAll("#powerHost [data-live-any]").forEach(el=>{
+    el.classList.toggle("live", mainOn(el) && el.getAttribute("data-live-any").split(" ").some(on));
+  });
   // Putaran motor: dari status (Star = pelan, Delta/Jalan = cepat),
   // atau dari coil-nya sendiri untuk Sequential.
   const st = c.status(state);
