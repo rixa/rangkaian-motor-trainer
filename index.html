@@ -450,6 +450,7 @@ h1{color:#f2ead9}
           </div>
           <div class="free-pal-col">
             <button class="free-pal" onclick="freeAdd('motor')">Motor 3 fasa</button>
+            <button class="free-pal" onclick="freeAdd('motor6')">Motor 6 terminal</button>
           </div>
         </div>
         <div class="free-timer-row" id="freeTimerRow" style="display:none">
@@ -943,6 +944,7 @@ const freeCircuit = {
     "Susun daya kiri→kanan seperti contoh: R/S/T → MCB → Kontak Utama → TOR → Motor. Komponen terpilih bisa diputar 90° dengan tombol di bar bawah atau tombol R.",
     "Tarik dari titik terminal ke titik tujuan — dekat titik tujuan saja kabelnya nempel sendiri. Bisa juga klik-klik.",
     "Klik kabel untuk menghapusnya; komponen salah tinggal klik lalu tekan × merah, tombol Hapus, atau Delete.",
+    "Motor 6 terminal: suplai lewat kontaktor ke U1/V1/W1. Star = U2–V2–W2 jadi satu; Delta = U1–W2, V1–U2, W1–V2. Jangan Star dan Delta bersamaan.",
     "Tekan tombol START langsung di kanvas untuk mencoba rangkaiannya; simulasi nyala sendiri.",
   ],
   phase:()=>0,
@@ -976,6 +978,9 @@ const FREE_TYPES = {
   main:{w:132,h:220, terms:[{k:"R1",dx:0,dy:35},{k:"S1",dx:0,dy:115},{k:"T1",dx:0,dy:195},{k:"R2",dx:132,dy:35},{k:"S2",dx:132,dy:115},{k:"T2",dx:132,dy:195}]},
   tor:{w:96,h:220, terms:[{k:"R1",dx:0,dy:35},{k:"S1",dx:0,dy:115},{k:"T1",dx:0,dy:195},{k:"R2",dx:96,dy:35},{k:"S2",dx:96,dy:115},{k:"T2",dx:96,dy:195}]},
   motor:{w:154,h:220, terms:[{k:"U",dx:0,dy:35},{k:"V",dx:0,dy:115},{k:"W",dx:0,dy:195}]},
+  // U1/V1/W1 di kiri pada baris daya yang sama; U2/V2/W2 lega di kanan
+  // supaya kontak Star/Delta gampang dikabeli tanpa menumpuk suplai.
+  motor6:{w:238,h:220, terms:[{k:"U1",dx:0,dy:35},{k:"V1",dx:0,dy:115},{k:"W1",dx:0,dy:195},{k:"U2",dx:238,dy:35},{k:"V2",dx:238,dy:115},{k:"W2",dx:238,dy:195}]},
   lampu:{w:40,h:56, terms:[{k:"a",dx:0,dy:20},{k:"b",dx:40,dy:20}]},
   src:{w:0,h:0, terms:[{k:"*",dx:0,dy:0}]},
 };
@@ -992,7 +997,7 @@ function freeSources(){
 }
 let free = {
   comps: freeSources(), wires: [], running:false, delay:4,
-  timer:{elapsed:0, done:false}, coils:{}, compOn:{}, motorOn:{}, motorDir:{}, lampOn:{},
+  timer:{elapsed:0, done:false}, coils:{}, compOn:{}, motorOn:{}, motorDir:{}, motorMode:{}, motorNote:{}, starFlowRoots:new Set(), lampOn:{},
   reach:{L:new Set(), N:new Set(), R:new Set(), S:new Set(), T:new Set()},
   pressed:{}, selected:null, pendingTerm:null, nextId:1, nextWire:1,
 };
@@ -1112,10 +1117,29 @@ function freeSyncContactFx(){
     freeFx.states[ref] = nowStates[ref];
   });
 }
-function freeMotorSoundStart(){
+function freeMotorSoundStart(speed){
   const ctx = freeSound.ctx;
-  if(!ctx || freeSound.motor) return;
+  if(!ctx) return;
+  speed = speed==="slow" ? "slow" : "fast";
   const t = ctx.currentTime;
+  if(freeSound.motor){
+    // Star -> Delta (atau sebaliknya) cukup menggeser nada mesin yang
+    // sudah jalan; tidak perlu mematikan dan menyalakan ulang audionya.
+    const m = freeSound.motor;
+    if(m.speed !== speed){
+      m.speed = speed;
+      const slow = speed==="slow";
+      const ramp=(param,value)=>{ param.cancelScheduledValues(t);
+        param.setValueAtTime(Math.max(param.value,0.0001),t);
+        param.exponentialRampToValueAtTime(value,t+0.45); };
+      m.oscs.forEach(o=>ramp(o.osc.frequency,o.base*(slow?0.95:1.55)));
+      ramp(m.lfo.frequency,slow?14:22);
+      ramp(m.filter.frequency,slow?850:1250);
+      ramp(m.gain.gain,slow?0.15:0.20);
+    }
+    return;
+  }
+  const slow = speed==="slow";
   // Moge V-twin sintetis: starter/geberan awal, lalu geraman kasar.
   // Sawtooth + distorsi + denyut amplitudo bikin bunyi "blar-blar",
   // noise rendah jadi embusan knalpotnya. Bukan rekaman, semua Web Audio.
@@ -1127,23 +1151,23 @@ function freeMotorSoundStart(){
   }
   shaper.curve = curve; shaper.oversample = "2x";
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.30, t+0.10);
-  gain.gain.exponentialRampToValueAtTime(0.20, t+0.85);
+  gain.gain.exponentialRampToValueAtTime(slow?0.22:0.30, t+0.10);
+  gain.gain.exponentialRampToValueAtTime(slow?0.15:0.20, t+0.85);
   filter.type = "lowpass"; filter.Q.value = 1.1;
   filter.frequency.setValueAtTime(650, t);
-  filter.frequency.exponentialRampToValueAtTime(2400, t+0.38);
-  filter.frequency.exponentialRampToValueAtTime(1250, t+0.90);
+  filter.frequency.exponentialRampToValueAtTime(slow?1400:2400, t+0.38);
+  filter.frequency.exponentialRampToValueAtTime(slow?850:1250, t+0.90);
   shaper.connect(filter); filter.connect(gain); gain.connect(freeSound.master);
 
   const pulse = ctx.createGain(); pulse.gain.value = 0.72; pulse.connect(shaper);
   const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
   lfo.type = "square";
   lfo.frequency.setValueAtTime(11, t);
-  lfo.frequency.exponentialRampToValueAtTime(34, t+0.38);
-  lfo.frequency.exponentialRampToValueAtTime(22, t+0.90);
+  lfo.frequency.exponentialRampToValueAtTime(slow?20:34, t+0.38);
+  lfo.frequency.exponentialRampToValueAtTime(slow?14:22, t+0.90);
   lfoGain.gain.value = 0.28; lfo.connect(lfoGain); lfoGain.connect(pulse.gain); lfo.start(t);
 
-  const parts = [lfo];
+  const parts = [lfo], oscs = [];
   [
     ["sawtooth",42,0.50], ["sawtooth",84,0.34], ["square",63,0.20],
     ["sawtooth",126,0.18], ["triangle",168,0.12], ["sawtooth",252,0.055]
@@ -1151,10 +1175,10 @@ function freeMotorSoundStart(){
     const osc = ctx.createOscillator(), g = ctx.createGain(), base = cfg[1];
     osc.type = cfg[0];
     osc.frequency.setValueAtTime(base*0.72, t);
-    osc.frequency.exponentialRampToValueAtTime(base*2.45, t+0.38);
-    osc.frequency.exponentialRampToValueAtTime(base*1.55, t+0.90);
+    osc.frequency.exponentialRampToValueAtTime(base*(slow?1.40:2.45), t+0.38);
+    osc.frequency.exponentialRampToValueAtTime(base*(slow?0.95:1.55), t+0.90);
     g.gain.value = cfg[2]; osc.connect(g); g.connect(pulse); osc.start(t);
-    parts.push(osc);
+    parts.push(osc); oscs.push({osc,base});
   });
 
   // Embusan knalpot: noise loop yang disaring rendah.
@@ -1165,7 +1189,7 @@ function freeMotorSoundStart(){
   exhaust.buffer = buffer; exhaust.loop = true; exhaustGain.gain.value = 0.20;
   exhaust.connect(exhaustGain); exhaustGain.connect(pulse); exhaust.start(t);
   parts.push(exhaust);
-  freeSound.motor = {gain, parts};
+  freeSound.motor = {gain, parts, oscs, lfo, filter, speed};
 }
 function freeMotorSoundStop(){
   const ctx = freeSound.ctx, motor = freeSound.motor;
@@ -1185,7 +1209,7 @@ function freeSyncSound(){
     freeSound.lastLampBeep = 0; freeSound.lastTimerSecond = -1; freeSound.wasTimerDone = false;
     return;
   }
-  if(Object.values(free.motorOn).some(Boolean)) freeMotorSoundStart(); else freeMotorSoundStop();
+  if(Object.values(free.motorOn).some(Boolean)) freeMotorSoundStart(freeMotorSpeed()); else freeMotorSoundStop();
   const now = performance.now();
   if(Object.values(free.lampOn).some(Boolean)){
     if(!freeSound.lastLampBeep || now-freeSound.lastLampBeep >= 650){
@@ -1278,6 +1302,7 @@ function freeCompName(c){
   if(c.type==="main") return "Kontak Utama "+c.ref;
   if(c.type==="tor") return "TOR";
   if(c.type==="motor") return "Motor 3 fasa";
+  if(c.type==="motor6") return "Motor 6 terminal";
   if(c.type==="lampu") return "Lampu";
   return c.label || c.type;
 }
@@ -1414,6 +1439,37 @@ function freeCompSVG(c){
       + '<text class="fpower-term" x="10" y="188">W</text>'
       + '<text class="fpower-lbl" x="98" y="204">'+(motorRunning&&motorDir ? "MOTOR "+motorDir : "MOTOR 3 FASA")+'</text>'
       + freeTermDots(c);
+  } else if(c.type==="motor6"){
+    const motorRunning = !!free.motorOn[c.id];
+    const motorDir = (free.motorDir || {})[c.id];
+    const mode = (free.motorMode || {})[c.id];
+    const speed = motorRunning ? " fmotor-on" : "";
+    // Star kira-kira 2,5 detik/putaran; Delta 0,9 detik/putaran.
+    const angle = motorRunning ? Math.round((Date.now()/(mode==="STAR"?7:2.5))%360) * (motorDir==="MUNDUR" ? -1 : 1) : 0;
+    const rows=[35,115,195];
+    rows.forEach(y=>{
+      g += '<line x1="0" y1="'+y+'" x2="54" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>'
+        + '<line x1="184" y1="'+y+'" x2="238" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>';
+    });
+    g += '<rect class="pbox" x="54" y="8" width="130" height="204" rx="10"/>'
+      + '<text x="119" y="24" text-anchor="middle" style="font-size:10px;font-weight:900;letter-spacing:.08em;fill:#64748b">KOTAK TERMINAL</text>'
+      + '<g stroke="#94a3b8" stroke-width="2.5" fill="none">'
+      + '<polyline points="54,35 78,35 94,70"/><line x1="54" y1="115" x2="76" y2="110"/><polyline points="54,195 78,195 94,142"/>'
+      + '<polyline points="184,35 160,35 144,70"/><line x1="184" y1="115" x2="162" y2="110"/><polyline points="184,195 160,195 144,142"/></g>'
+      + '<g class="pmotor'+speed+'">'
+      + '<circle class="ring" cx="119" cy="106" r="43"/>'
+      + '<circle class="parc" cx="119" cy="106" r="33" style="transform:rotate('+angle+'deg)"/>'
+      + '<text x="119" y="118" style="font-size:32px">M</text></g>'
+      + '<text class="fpower-lbl" x="119" y="174" style="font-size:12px">'
+      + (motorRunning&&mode ? mode+(mode==="STAR"?" Y":" Δ")+" • "+motorDir : "MOTOR 6 TERMINAL")+'</text>'
+      + '<text class="fsub" x="119" y="190">'+(motorRunning&&mode ? (mode==="STAR"?"jalan pelan":"jalan penuh") : "Star-Delta")+'</text>'
+      + '<text class="fpower-term" x="9" y="28">U1</text>'
+      + '<text class="fpower-term" x="9" y="108">V1</text>'
+      + '<text class="fpower-term" x="9" y="188">W1</text>'
+      + '<text class="fpower-term" x="229" y="28" text-anchor="end">U2</text>'
+      + '<text class="fpower-term" x="229" y="108" text-anchor="end">V2</text>'
+      + '<text class="fpower-term" x="229" y="188" text-anchor="end">W2</text>'
+      + freeTermDots(c);
   } else if(c.type==="lampu"){
     const on = !!free.lampOn[c.id];
     const flash = on && Date.now()%650 < 180;
@@ -1477,11 +1533,18 @@ function freeWirePhases(uf){
   }
   return labels;
 }
+function freeReachedPhases(root){
+  return ["L","R","S","T","N"].filter(p=>free.reach[p] && free.reach[p].has(root));
+}
 function freeWireClass(w, uf, phases){
   const r = uf.root(w.a.c, w.a.t);
+  // Warna kabel hidup diambil dari fasa yang benar-benar mencapainya.
+  // Tebakan dari freeWirePhases bisa kalah lomba pada kabel Delta,
+  // karena graf tebakan menembus kontak Star yang lagi terbuka juga.
+  const got = freeReachedPhases(r);
+  if(got.length===1) return "phase-"+got[0]+" live";
   const phase = phases.get(r);
-  if(!phase) return "";
-  return "phase-"+phase+(free.reach[phase].has(r) ? " live" : "");
+  return phase ? "phase-"+phase : "";
 }
 function freeCompEdges(c, coils){
   coils = coils || free.coils;
@@ -1507,13 +1570,16 @@ function freeFlowDistances(){
     freeCompEdges(c).forEach(e=>{ if(e[2]) add(c.id+":"+e[0],c.id+":"+e[1]); });
     if(c.id==="srcL"||c.id==="srcN") c.terms.forEach(t=>add(c.id+":"+c.terms[0].k,c.id+":"+t.k));
   });
-  const bfs=start=>{
-    const d=new Map([[start,0]]), q=[start];
+  const bfs=starts=>{
+    starts = Array.isArray(starts) ? starts : [starts];
+    const d=new Map(starts.map(x=>[x,0])), q=[...starts];
     while(q.length){ const n=q.shift(); (adj[n]||[]).forEach(m=>{
       if(!d.has(m)){ d.set(m,d.get(n)+1); q.push(m); } }); }
     return d;
   };
-  return {L:bfs("srcL:L"),R:bfs("srcR:R"),S:bfs("srcS:S"),T:bfs("srcT:T"),N:bfs("srcN:N")};
+  const starStarts = free.comps.filter(c=>c.type==="motor6" && free.motorOn[c.id] && (free.motorMode||{})[c.id]==="STAR")
+    .flatMap(c=>["U2","V2","W2"].map(t=>c.id+":"+t));
+  return {L:bfs("srcL:L"),R:bfs("srcR:R"),S:bfs("srcS:S"),T:bfs("srcT:T"),N:bfs("srcN:N"),STAR:bfs(starStarts)};
 }
 function freeFlowDelay(now){
   // SVG ditulis ulang tiap tick; delay negatif dari jam yang sama
@@ -1536,13 +1602,20 @@ function freeRender(){
     const pts = w.pts || freeWirePts(a,b);
     const cls = freeWireClass(w, uf, wirePhases);
     s += '<polyline class="fwire'+(cls?" "+cls:"")+'" data-wire="'+w.id+'" points="'+pts+'"/>';
-    const phase = wirePhases.get(uf.root(w.a.c,w.a.t));
-    if(phase && free.reach[phase].has(uf.root(w.a.c,w.a.t))){
-      const da=flowDist[phase].get(w.a.c+":"+w.a.t), db=flowDist[phase].get(w.b.c+":"+w.b.t);
+    const wireRoot = uf.root(w.a.c,w.a.t);
+    const got = freeReachedPhases(wireRoot);
+    const phase = got.length===1 ? got[0] : null;
+    const starFlow = !phase && (free.starFlowRoots||new Set()).has(wireRoot);
+    if(phase || starFlow){
+      // Net Star tidak dicapai sumber di graf suplai (belitan sengaja
+      // bukan kabel), padahal arusnya nyata: titik oranye dari terminal
+      // U2/V2/W2 menuju titik bintangnya.
+      const dist = flowDist[phase || "STAR"];
+      const da=dist.get(w.a.c+":"+w.a.t), db=dist.get(w.b.c+":"+w.b.t);
       let flowPts=pts;
       if(da!==undefined && db!==undefined && (phase==="N" ? da<db : da>db))
         flowPts=pts.trim().split(/\s+/).reverse().join(" ");
-      s += '<polyline class="fflow phase-'+phase+'" data-flow="'+w.id+'" points="'+flowPts+'" style="animation-delay:'+flowDelay+'ms"/>';
+      s += '<polyline class="fflow phase-'+(phase||"L")+(starFlow?" fflow-star":"")+'" data-flow="'+w.id+'" points="'+flowPts+'" style="animation-delay:'+flowDelay+'ms"/>';
     }
     s += '<polyline class="fhit" data-wire="'+w.id+'" points="'+pts+'"/>';
   });
@@ -1559,11 +1632,13 @@ function freeRender(){
   const motorState = freeMotorState();
   const big = document.getElementById("statusBig");
   big.textContent = motorState || "MATI";
-  big.className = "big" + (motorAny ? " on" : "");
+  const runIds = freeRunningMotors();
+  big.className = "big" + (!motorAny ? "" : runIds.every(id=>(free.motorMode||{})[id]==="STAR") ? " star"
+    : runIds.every(id=>(free.motorMode||{})[id]==="DELTA") ? " delta" : " on");
   document.getElementById("statusSub").textContent = motorAny
-    ? "Motor berputar"+(motorState==="MAJU"||motorState==="MUNDUR" ? " "+motorState.toLowerCase() : "")+" — kanvas bebas."
+    ? "Motor berputar — "+motorState+freeMotorSpeedWord()+" — kanvas bebas."
     : (free.running ? "Simulasi hidup — tekan START atau STOP di kanvas." : "Kanvas bebas — tekan START di kanvas untuk mulai.");
-  document.getElementById("motor").className = "motor" + (motorAny ? " fast" : "");
+  document.getElementById("motor").className = "motor" + (motorAny ? " "+freeMotorSpeed() : "");
   document.getElementById("freeStatus").innerHTML = freeStatusHTML();
   const runBtn = document.getElementById("freeRunBtn");
   if(runBtn) runBtn.textContent = free.running ? "■ STOP" : "▶ RUN";
@@ -1599,16 +1674,32 @@ function freeRender(){
   }
   if(selHTML !== freeSelHTML){ freeSelHTML = selHTML; bar.innerHTML = selHTML; }
 }
+function freeRunningMotors(){
+  return Object.keys(free.motorOn).filter(id=>free.motorOn[id]);
+}
+function freeMotorSpeed(){
+  const ids = freeRunningMotors();
+  if(!ids.length) return "off";
+  return ids.every(id=>(free.motorMode||{})[id]==="STAR") ? "slow" : "fast";
+}
+function freeMotorSpeedWord(){
+  const ids = freeRunningMotors();
+  if(ids.length && ids.every(id=>(free.motorMode||{})[id]==="STAR")) return " (pelan)";
+  if(ids.length && ids.every(id=>(free.motorMode||{})[id]==="DELTA")) return " (penuh)";
+  return "";
+}
 function freeMotorState(){
-  const dirs = Object.keys(free.motorOn).filter(id=>free.motorOn[id])
-    .map(id=>(free.motorDir || {})[id]).filter(Boolean);
-  if(!dirs.length) return null;
-  return dirs.every(d=>d===dirs[0]) ? dirs[0] : "JALAN";
+  const labels = freeRunningMotors().map(id=>{
+    const dir=(free.motorDir||{})[id], mode=(free.motorMode||{})[id];
+    return mode&&dir ? mode+(mode==="STAR"?" Y":" Δ")+" • "+dir : dir;
+  }).filter(Boolean);
+  if(!labels.length) return null;
+  return labels.every(d=>d===labels[0]) ? labels[0] : "JALAN";
 }
 function freeStatusHTML(){
   const on = Object.keys(free.coils).filter(k=>free.coils[k]);
   const motorAny = Object.values(free.motorOn).some(Boolean);
-  let h = "<b>Coil ON: "+(on.join(", ")||"—")+" • Motor: "+(freeMotorState()||"MATI")+"</b>";
+  let h = "<b>Coil ON: "+(on.join(", ")||"—")+" • Motor: "+(freeMotorState()||"MATI")+freeMotorSpeedWord()+"</b>";
   const hasKT = free.comps.some(c=>c.type==="timer"||c.type==="tno"||c.type==="tnc");
   if(hasKT) h += " • Timer: "+free.timer.elapsed.toFixed(1).replace(".",",")+"/"+free.delay+" dtk"+(free.timer.done?" (selesai)":"");
   if(!free.running) h += "<br>Tekan START di kanvas untuk menjalankan simulasi. Tombol RUN cuma pilihan lain.";
@@ -1620,9 +1711,15 @@ function freeStatusHTML(){
   const hasTimerComp = free.comps.some(c=>c.type==="timer");
   const usesTimerContact = free.comps.some(c=>c.type==="tno"||c.type==="tnc");
   if(usesTimerContact && !hasTimerComp) h += "<br>Catatan: kontak timer tidak akan pernah berubah — tambah Timer KT ke kanvas.";
-  const wiredMotor = free.comps.some(c=>c.type==="motor" &&
-    free.wires.some(w=>w.a.c===c.id || w.b.c===c.id));
-  if(wiredMotor && !motorAny) h += "<br>Catatan motor: R/S/T harus sampai ke U/V/W lewat kontak utama (Utama K1–K4) yang coil-nya ON. Sambungan langsung/bypass tanpa kontaktor tidak membuat motor jalan.";
+  const wired = c=>free.wires.some(w=>w.a.c===c.id || w.b.c===c.id);
+  const notes = free.motorNote || {};
+  if(free.comps.some(c=>c.type==="motor6" && wired(c) && notes[c.id]==="fault"))
+    h += "<br><b>Peringatan hubung singkat:</b> Star dan Delta tidak boleh bersamaan, dan fasa jangan disatukan. Motor 6 terminal dimatikan.";
+  if(free.comps.some(c=>c.type==="motor6" && wired(c) && notes[c.id]==="open"))
+    h += "<br>Catatan motor 6 terminal: suplai sudah masuk U1/V1/W1, tetapi U2/V2/W2 belum membentuk Star (U2–V2–W2 jadi satu) atau Delta (U1–W2, V1–U2, W1–V2).";
+  const wiredMotor = free.comps.some(c=>(c.type==="motor" && wired(c) && !free.motorOn[c.id])
+    || (c.type==="motor6" && wired(c) && notes[c.id]==="contactor"));
+  if(wiredMotor) h += "<br>Catatan motor: R/S/T harus sampai ke U/V/W atau U1/V1/W1 lewat kontak utama (Utama K1–K4) yang coil-nya ON. Sambungan langsung/bypass tanpa kontaktor tidak membuat motor jalan.";
   return h;
 }
 function freeEnter(){ freeRender(); }
@@ -1696,36 +1793,73 @@ function freeSolve(coils){
     if(c.type==="coil") coilsNext[c.ref] = coilsNext[c.ref] || on;
     if(c.type==="timer") coilsNext["KT"] = coilsNext["KT"] || on;
   });
-  const motorOn = {}, motorDir = {}, lampOn = {};
+  // Komponen terhubung eksternal: net kabel (union-find) digabung lagi
+  // lewat sisi yang benar-benar tertutup. Inilah yang membuat Star lewat
+  // kontak utama K2 dan Delta lewat K3 terbaca, bukan cuma jumper kabel.
+  // Belitan internal motor TIDAK ditambahkan sebagai kabel, kalau tidak
+  // R/S/T akan terlihat korslet lewat U1-U2/V1-V2/W1-W2.
+  const compMap = new Map(); let compN = 0;
+  free.comps.forEach(c=>c.terms.forEach(t=>{
+    const r=uf.root(c.id,t.k);
+    if(!r || compMap.has(r)) return;
+    const id=compN++, q=[r]; compMap.set(r,id);
+    while(q.length){ const n=q.pop(); (adj[n]||[]).forEach(m=>{
+      if(!compMap.has(m)){ compMap.set(m,id); q.push(m); } }); }
+  }));
+  const motorOn = {}, motorDir = {}, motorMode = {}, motorNote = {}, lampOn = {};
+  const starFlowRoots = new Set();
   free.comps.forEach(c=>{
+    const rawPhases = t=>{
+      const r=uf.root(c.id,t), got=[];
+      if(RR.has(r)) got.push("R");
+      if(RS.has(r)) got.push("S");
+      if(RT.has(r)) got.push("T");
+      return got;
+    };
+    const validPhaseAt = t=>{
+      const r=uf.root(c.id,t), got=rawPhases(t);
+      return got.length===1 && !noMain[got[0]].has(r) ? got[0] : null;
+    };
+    const dirOf = seq=>["RST","STR","TRS"].includes(seq) ? "MAJU"
+      : ["RTS","TSR","SRT"].includes(seq) ? "MUNDUR" : null;
     if(c.type==="motor"){
       // Forward-Reverse menukar dua fasa, jadi motor tidak boleh hanya
       // menerima R-U/S-V/T-W. Yang wajib: U/V/W masing-masing dapat
       // tepat satu fasa dan ketiganya berbeda; urutannya menentukan arah.
-      const phaseAt = t=>{
-        const r = uf.root(c.id,t), got = [];
-        if(RR.has(r)) got.push("R");
-        if(RS.has(r)) got.push("S");
-        if(RT.has(r)) got.push("T");
-        // Tepat satu fasa, dan fasa itu tidak boleh punya jalan lain
-        // ke terminal ini tanpa kontak utama tertutup.
-        return got.length===1 && !noMain[got[0]].has(r) ? got[0] : null;
-      };
-      const seq = ["U","V","W"].map(phaseAt).join("");
-      motorDir[c.id] = ["RST","STR","TRS"].includes(seq) ? "MAJU"
-        : ["RTS","TSR","SRT"].includes(seq) ? "MUNDUR" : null;
+      // Tepat satu fasa, dan fasa itu tidak boleh punya jalan lain
+      // ke terminal ini tanpa kontak utama tertutup.
+      motorDir[c.id] = dirOf(["U","V","W"].map(validPhaseAt).join(""));
       motorOn[c.id] = !!motorDir[c.id];
+    }
+    if(c.type==="motor6"){
+      const net = t=>compMap.get(uf.root(c.id,t));
+      const n = {}; ["U1","V1","W1","U2","V2","W2"].forEach(t=>n[t]=net(t));
+      const dir = dirOf(["U1","V1","W1"].map(validPhaseAt).join(""));
+      const starCommon = n.U2===n.V2 && n.V2===n.W2;
+      const supplyDistinct = new Set([n.U1,n.V1,n.W1]).size===3;
+      const star = starCommon && supplyDistinct && ![n.U1,n.V1,n.W1].includes(n.U2);
+      const delta = supplyDistinct && n.U1===n.W2 && n.V1===n.U2 && n.W1===n.V2;
+      // Star+Delta bersamaan selalu menyatukan U1/V1/W1; fasa yang
+      // korslet juga terlihat sebagai >1 fasa di satu terminal.
+      const fault = !supplyDistinct
+        || ["U1","V1","W1","U2","V2","W2"].some(t=>rawPhases(t).length>1);
+      const mode = !fault && dir ? (star ? "STAR" : delta ? "DELTA" : null) : null;
+      motorMode[c.id] = mode;
+      motorDir[c.id] = mode ? dir : null;
+      motorOn[c.id] = !!mode;
+      motorNote[c.id] = fault ? "fault" : mode ? null : dir ? "open" : "contactor";
+      if(mode==="STAR") compMap.forEach((id,root)=>{ if(id===n.U2) starFlowRoots.add(root); });
     }
     if(c.type==="lampu"){
       const ra=uf.root(c.id,"a"), rb=uf.root(c.id,"b");
       lampOn[c.id] = (RL.has(ra)&&RN.has(rb)) || (RN.has(ra)&&RL.has(rb));
     }
   });
-  return {coils:coilsNext, compOn, motorOn, motorDir, lampOn, reach:{L:RL,N:RN,R:RR,S:RS,T:RT}};
+  return {coils:coilsNext, compOn, motorOn, motorDir, motorMode, motorNote, starFlowRoots, lampOn, reach:{L:RL,N:RN,R:RR,S:RS,T:RT}};
 }
 function freeEval(){
   if(!free.running){
-    free.coils={}; free.compOn={}; free.motorOn={}; free.motorDir={}; free.lampOn={};
+    free.coils={}; free.compOn={}; free.motorOn={}; free.motorDir={}; free.motorMode={}; free.motorNote={}; free.starFlowRoots=new Set(); free.lampOn={};
     free.reach={L:new Set(),N:new Set(),R:new Set(),S:new Set(),T:new Set()};
     return;
   }
@@ -1735,7 +1869,9 @@ function freeEval(){
     const keys = new Set([...Object.keys(coils), ...Object.keys(r.coils)]);
     let same = true;
     keys.forEach(k=>{ if(!!coils[k] !== !!r.coils[k]) same = false; });
-    coils = r.coils; free.reach = r.reach; free.motorOn = r.motorOn; free.motorDir = r.motorDir; free.lampOn = r.lampOn; free.compOn = r.compOn;
+    coils = r.coils; free.reach = r.reach; free.motorOn = r.motorOn; free.motorDir = r.motorDir;
+    free.motorMode = r.motorMode; free.motorNote = r.motorNote; free.starFlowRoots = r.starFlowRoots;
+    free.lampOn = r.lampOn; free.compOn = r.compOn;
     if(same) break;
   }
   free.coils = coils;
@@ -1785,7 +1921,9 @@ function freeAdd(type, ref){
 }
 function freeConnect(ka, kb){
   const pa = ka.split(":"), pb = kb.split(":");
-  if(pa[0]===pb[0]) return false;
+  // Jumper antar terminal komponen yang sama sah dan memang perlu:
+  // titik Star di sisi K2, atau jumper U2-V2-W2 / Delta di motor.
+  if(ka===kb) return false;
   const exists = free.wires.some(w=>
     (w.a.c===pa[0]&&w.a.t===pa[1]&&w.b.c===pb[0]&&w.b.t===pb[1]) ||
     (w.a.c===pb[0]&&w.a.t===pb[1]&&w.b.c===pa[0]&&w.b.t===pa[1]));
@@ -1796,9 +1934,7 @@ function freeConnect(ka, kb){
 function freeTermClick(key){
   if(free.pendingTerm === key){ free.pendingTerm = null; }
   else if(free.pendingTerm){
-    const a = free.pendingTerm.split(":"), b = key.split(":");
-    if(a[0]===b[0]){ free.pendingTerm = key; }
-    else { freeConnect(free.pendingTerm, key); free.pendingTerm = null; }
+    freeConnect(free.pendingTerm, key); free.pendingTerm = null;
   } else free.pendingTerm = key;
   freeRender();
 }
@@ -1873,7 +2009,7 @@ function freeToggleRun(){
 function freeClear(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
-  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.lampOn = {}; free.pressed = {};
+  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.motorMode = {}; free.motorNote = {}; free.starFlowRoots = new Set(); free.lampOn = {}; free.pressed = {};
   freeSyncSound(); freeRender();
 }
 function freePlace(type, x, y, ref){
@@ -1884,7 +2020,7 @@ function freePlace(type, x, y, ref){
 function freeLoadDOL(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
-  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.lampOn = {}; free.pressed = {};
+  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.motorMode = {}; free.motorNote = {}; free.starFlowRoots = new Set(); free.lampOn = {}; free.pressed = {};
   // Daya kiri→kanan persis contoh: R/S/T (235/315/395) sejajar dengan
   // baris terminal semua komponen daya di y=200. Kontrol vertikal di kanan.
   const mcb = freePlace("mcb", 130, 200);
@@ -1905,11 +2041,11 @@ function freeLoadDOL(){
   W(tor.id+":R2", motor.id+":U"); W(tor.id+":S2", motor.id+":V"); W(tor.id+":T2", motor.id+":W");
   freeSyncSound(); freeRender();
 }
-function freeNearestTerm(p, maxDist, excludeComp){
+function freeNearestTerm(p, maxDist, exclude){
   let best = null, bestD = maxDist;
   free.comps.forEach(c=>{
-    if(c.id===excludeComp) return;
     c.terms.forEach(t=>{
+      if(c.id+":"+t.k===exclude || (exclude && !exclude.includes(":") && c.id===exclude)) return;
       const q=freeLocalToCanvas(c,t.dx,t.dy), d=Math.hypot(q.x-p.x,q.y-p.y);
       if(d < bestD){ bestD=d; best=c.id+":"+t.k; }
     });
@@ -1929,7 +2065,7 @@ function freeInitCanvas(){
     if(!r.width) return null;
     return {x:(e.clientX-r.left)*FREE_W/r.width, y:(e.clientY-r.top)*FREE_H/r.height};
   };
-  const nearestTerm = (p, maxDist, excludeComp)=> freeNearestTerm(p, maxDist, excludeComp);
+  const nearestTerm = (p, maxDist, exclude)=> freeNearestTerm(p, maxDist, exclude);
   const updatePreview = ()=>{
     const el = document.getElementById("freePreview");
     if(!el || !free.pendingTerm || !freePointer) return;
@@ -1956,8 +2092,7 @@ function freeInitCanvas(){
     if(termEl){
       const key = termEl.getAttribute("data-term");
       if(free.pendingTerm && free.pendingTerm!==key){
-        if(free.pendingTerm.split(":")[0]===key.split(":")[0]) free.pendingTerm = key;
-        else { freeConnect(free.pendingTerm, key); free.pendingTerm = null; freeEval(); }
+        freeConnect(free.pendingTerm, key); free.pendingTerm = null; freeEval();
         freeRender(); return;
       }
       if(free.pendingTerm===key){ free.pendingTerm = null; freeRender(); return; }
@@ -1969,7 +2104,7 @@ function freeInitCanvas(){
     // Lagi menyambung tapi kliknya meleset sedikit dari titik? Tempelkan
     // ke terminal terdekat, jangan paksa pengguna kena titik kecil persis.
     if(free.pendingTerm){
-      const near = nearestTerm(p, 42, free.pendingTerm.split(":")[0]);
+      const near = nearestTerm(p, 42, free.pendingTerm);
       if(near){ freeConnect(free.pendingTerm, near); free.pendingTerm = null; freeEval(); freeRender(); return; }
     }
     const compEl = e.target.closest ? e.target.closest("[data-comp]") : null;
@@ -2039,7 +2174,7 @@ function freeInitCanvas(){
     if(p) freePointer = p;
     if(drag.kind==="new-wire"){
       if(drag.moved && p && free.pendingTerm){
-        const near = nearestTerm(p, 46, drag.from.split(":")[0]);
+        const near = nearestTerm(p, 46, drag.from);
         if(near){ freeConnect(free.pendingTerm, near); free.pendingTerm = null; freeEval(); }
       }
     } else if(drag.kind==="comp"){
