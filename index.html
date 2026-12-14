@@ -338,6 +338,16 @@ h1{color:#f2ead9}
 .free-pal{padding:6px 10px;font-size:11.5px}
 .fcontact-label{font-size:14px}
 .fcontact-sub{font-size:10.5px}
+.timer-badge{display:none;flex:0 0 auto;min-width:196px;padding:10px 14px;border-radius:14px;background:#100d1d;border:1px solid #5b3a9e;box-shadow:inset 0 0 24px rgba(124,58,237,.18)}
+.timer-badge.show{display:block}
+.timer-badge .timer-badge-label{font-size:10px;font-weight:900;letter-spacing:.16em;color:#c4b5fd;text-transform:uppercase}
+.timer-badge .timer-badge-time{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:34px;line-height:1.05;font-weight:900;color:#4ade80;text-shadow:0 0 14px rgba(74,222,128,.45)}
+.timer-badge .timer-badge-sub{font-size:11.5px;font-weight:800;color:#ddd6fe;margin-top:2px}
+.timer-badge .timer-badge-bar{height:7px;background:#2e2450;border-radius:99px;overflow:hidden;margin-top:7px}
+.timer-badge .timer-badge-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#4ade80);transition:width .12s linear}
+.timer-badge.running{border-color:#a855f7;box-shadow:0 0 20px rgba(168,85,247,.35),inset 0 0 24px rgba(124,58,237,.25)}
+.timer-badge.done .timer-badge-time{color:#fbbf24;text-shadow:0 0 14px rgba(251,191,36,.5)}
+@media(max-width:700px){.status{flex-wrap:wrap}.timer-badge{min-width:170px}}
 </style>
 </head>
 <body>
@@ -354,6 +364,12 @@ h1{color:#f2ead9}
     <div>
       <div class="big" id="statusBig">MATI</div>
       <div class="instr" id="statusSub">Pencet S1 START untuk mulai.</div>
+    </div>
+    <div class="timer-badge" id="timerBadge" aria-live="off">
+      <div class="timer-badge-label" id="timerBadgeLabel">Timer</div>
+      <div class="timer-badge-time" id="timerBadgeTime">0,0 dtk</div>
+      <div class="timer-badge-sub" id="timerBadgeSub">SET 4,0 dtk</div>
+      <div class="timer-badge-bar"><i id="timerBadgeFill"></i></div>
     </div>
     <div class="motor" id="motor"><span class="arc"></span><b>M</b><small>MOTOR</small></div>
   </div>
@@ -431,7 +447,7 @@ h1{color:#f2ead9}
           </div>
         </div>
         <div class="free-timer-row" id="freeTimerRow" style="display:none">
-          <label>Delay timer KT (detik) <input id="freeDelay" type="number" min="1" max="60" value="4" onchange="freeSetDelay(this.value)"></label>
+          <label>Delay timer KT (detik) <input id="freeDelay" type="number" min="1" max="60" value="4" oninput="freeSetDelay(this.value)" onchange="freeSetDelay(this.value)"></label>
           <span class="free-note">Timer colok 8 kaki: power 2–7, kontak NO 1–4, NC 1–3.</span>
         </div>
         <div class="free-workspace">
@@ -589,7 +605,7 @@ const CIRCUITS = [
     "Tekan S1 START → K1 (Utama) ON dan mengunci diri (seal-in).",
     "Kontak NO K1 menutup → coil timer K1T ikut berenergi dan mulai menghitung 4 detik.",
     "K2 Star ON (lewat K1 NO + K1T NC yang masih menutup + K3 NC) — motor jalan pelan dalam hubungan Star (Y), arus start kecil.",
-    "Timer K1T jalan 4 detik — lihat bar ungu di bawah diagram.",
+    "Timer K1T jalan 4 detik — detikannya muncul besar di panel status atas.",
     "Timer selesai → kontak NC K1T membuka → K2 Star lepas. Kontak NC K2 di cabang Delta ikut menutup kembali.",
     "Kontak NO K1T menutup → K3 Delta ON — motor pindah ke hubungan Delta (Δ) dan jalan penuh.",
   ],
@@ -1006,6 +1022,21 @@ function freeSparkSVG(x,y,small){
     + '<line x1="'+(x+a)+'" y1="'+(y+a)+'" x2="'+(x+b)+'" y2="'+(y+b)+'"/>'
     + '</g></g>';
 }
+function fmtDtk(n){ return Number(n||0).toFixed(1).replace(".",","); }
+function updateTimerBadge(info){
+  const badge = document.getElementById("timerBadge");
+  if(!badge) return;
+  if(!info){ badge.className = "timer-badge"; return; }
+  const elapsed = Math.max(0, Math.min(info.delay, info.elapsed||0));
+  badge.className = "timer-badge show"+(info.done ? " done" : info.running ? " running" : "");
+  document.getElementById("timerBadgeLabel").textContent =
+    "Timer "+info.id+(info.done ? " • selesai" : info.running ? " • jalan" : " • siap");
+  document.getElementById("timerBadgeTime").textContent = fmtDtk(elapsed)+" dtk";
+  document.getElementById("timerBadgeSub").textContent =
+    "SET "+fmtDtk(info.delay)+" dtk • sisa "+fmtDtk(info.delay-elapsed)+" dtk";
+  document.getElementById("timerBadgeFill").style.width =
+    (info.delay ? elapsed/info.delay*100 : 0)+"%";
+}
 function freeAudioUnlock(){
   if(!freeSound.enabled) return null;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -1076,24 +1107,55 @@ function freeMotorSoundStart(){
   const ctx = freeSound.ctx;
   if(!ctx || freeSound.motor) return;
   const t = ctx.currentTime;
+  // Moge V-twin sintetis: starter/geberan awal, lalu geraman kasar.
+  // Sawtooth + distorsi + denyut amplitudo bikin bunyi "blar-blar",
+  // noise rendah jadi embusan knalpotnya. Bukan rekaman, semua Web Audio.
   const gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+  const shaper = ctx.createWaveShaper(), curve = new Float32Array(512);
+  for(let i=0;i<curve.length;i++){
+    const x = i/(curve.length-1)*2-1;
+    curve[i] = Math.tanh(2.8*x);
+  }
+  shaper.curve = curve; shaper.oversample = "2x";
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.15, t+0.45);
-  filter.type = "lowpass"; filter.frequency.value = 950; filter.Q.value = 0.7;
-  filter.connect(gain); gain.connect(freeSound.master);
-  const parts = [
-    // Speaker laptop hampir tidak mengeluarkan 50 Hz, jadi dengungnya
-    // wajib punya harmonik 100/200/300/600 Hz supaya benar-benar terdengar.
-    ["sawtooth",36,50,0.30], ["sine",72,100,0.50], ["triangle",145,200,0.30],
-    ["sine",220,300,0.15], ["sine",430,600,0.055]
-  ].map(cfg=>{
-    const osc = ctx.createOscillator(), g = ctx.createGain();
+  gain.gain.exponentialRampToValueAtTime(0.30, t+0.10);
+  gain.gain.exponentialRampToValueAtTime(0.20, t+0.85);
+  filter.type = "lowpass"; filter.Q.value = 1.1;
+  filter.frequency.setValueAtTime(650, t);
+  filter.frequency.exponentialRampToValueAtTime(2400, t+0.38);
+  filter.frequency.exponentialRampToValueAtTime(1250, t+0.90);
+  shaper.connect(filter); filter.connect(gain); gain.connect(freeSound.master);
+
+  const pulse = ctx.createGain(); pulse.gain.value = 0.72; pulse.connect(shaper);
+  const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+  lfo.type = "square";
+  lfo.frequency.setValueAtTime(11, t);
+  lfo.frequency.exponentialRampToValueAtTime(34, t+0.38);
+  lfo.frequency.exponentialRampToValueAtTime(22, t+0.90);
+  lfoGain.gain.value = 0.28; lfo.connect(lfoGain); lfoGain.connect(pulse.gain); lfo.start(t);
+
+  const parts = [lfo];
+  [
+    ["sawtooth",42,0.50], ["sawtooth",84,0.34], ["square",63,0.20],
+    ["sawtooth",126,0.18], ["triangle",168,0.12], ["sawtooth",252,0.055]
+  ].forEach(cfg=>{
+    const osc = ctx.createOscillator(), g = ctx.createGain(), base = cfg[1];
     osc.type = cfg[0];
-    osc.frequency.setValueAtTime(cfg[1], t);
-    osc.frequency.exponentialRampToValueAtTime(cfg[2], t+0.5);
-    g.gain.value = cfg[3]; osc.connect(g); g.connect(filter); osc.start(t);
-    return osc;
+    osc.frequency.setValueAtTime(base*0.72, t);
+    osc.frequency.exponentialRampToValueAtTime(base*2.45, t+0.38);
+    osc.frequency.exponentialRampToValueAtTime(base*1.55, t+0.90);
+    g.gain.value = cfg[2]; osc.connect(g); g.connect(pulse); osc.start(t);
+    parts.push(osc);
   });
+
+  // Embusan knalpot: noise loop yang disaring rendah.
+  const len = ctx.sampleRate*2, buffer = ctx.createBuffer(1,len,ctx.sampleRate);
+  const data = buffer.getChannelData(0); let last = 0;
+  for(let i=0;i<len;i++){ last = last*0.82 + (Math.random()*2-1)*0.18; data[i] = last*2.4; }
+  const exhaust = ctx.createBufferSource(), exhaustGain = ctx.createGain();
+  exhaust.buffer = buffer; exhaust.loop = true; exhaustGain.gain.value = 0.20;
+  exhaust.connect(exhaustGain); exhaustGain.connect(pulse); exhaust.start(t);
+  parts.push(exhaust);
   freeSound.motor = {gain, parts};
 }
 function freeMotorSoundStop(){
@@ -1418,6 +1480,8 @@ function freeRender(){
   updateSoundButtons();
   const hasKT = free.comps.some(c=>c.type==="timer"||c.type==="tno"||c.type==="tnc");
   document.getElementById("freeTimerRow").style.display = hasKT ? "flex" : "none";
+  updateTimerBadge(hasKT ? {id:"KT", elapsed:free.timer.elapsed, delay:free.delay,
+    running:!!free.coils["KT"] && !free.timer.done, done:free.timer.done && !!free.coils["KT"]} : null);
   // Bar komponen terpilih. Hanya ditulis kalau isinya berubah: menulis
   // ulang tiap render membuat klik tombol Hapus/select sering hilang.
   const bar = document.getElementById("freeSelBar");
@@ -2395,7 +2459,9 @@ function render(){
     document.getElementById("timerLabel").textContent = "Timer "+t.id+" — "+t.delay+" detik" + (tm.done ? " — selesai" : (state.coils[t.id] ? " — menghitung…" : ""));
     document.getElementById("timerCount").textContent = tm.elapsed.toFixed(1).replace(".",",")+" dtk";
     document.getElementById("timerFill").style.width = (tm.elapsed/t.delay*100)+"%";
-  } else tp.style.display = "none";
+    updateTimerBadge({id:t.id, elapsed:tm.elapsed, delay:t.delay,
+      running:!!state.coils[t.id] && !tm.done, done:tm.done && !!state.coils[t.id]});
+  } else { tp.style.display = "none"; updateTimerBadge(null); }
   // SVG: kabel, kontak, coil
   Object.entries(state.live.wires).forEach(([id,live])=>{
     const el = document.getElementById(id); if(!el) return;
