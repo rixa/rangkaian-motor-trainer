@@ -442,6 +442,7 @@ h1{color:#f2ead9}
             <button class="btn start" id="freeRunBtn" onclick="freeToggleRun()">▶ RUN</button>
             <button class="btn maju" onclick="freeLoadDOL()">Muat DOL</button>
             <button class="btn sound" id="freeSoundBtn" onclick="freeToggleSound()">🔊 Sound ON</button>
+            <button class="btn sound" onclick="freeTestSound()">Tes suara</button>
             <button class="btn stop" onclick="freeClear()">Bersihkan kanvas</button>
           </div>
         </div>
@@ -1010,10 +1011,14 @@ function freeAudioUnlock(){
   if(!freeSound.ctx){
     freeSound.ctx = new AC();
     freeSound.master = freeSound.ctx.createGain();
-    freeSound.master.gain.value = 0.9;
-    freeSound.master.connect(freeSound.ctx.destination);
+    freeSound.master.gain.value = 1;
+    // Compressor menjaga CTAK yang keras tidak pecah di speaker laptop.
+    const comp = freeSound.ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 5;
+    comp.attack.value = 0.003; comp.release.value = 0.18;
+    freeSound.master.connect(comp); comp.connect(freeSound.ctx.destination);
   }
-  if(freeSound.ctx.state==="suspended") freeSound.ctx.resume();
+  if(freeSound.ctx.state==="suspended") freeSound.ctx.resume().then(()=>freeSyncSound()).catch(()=>{});
   return freeSound.ctx;
 }
 function freeTone(freq, dur, type, volume, delay){
@@ -1043,13 +1048,13 @@ function freeNoiseClick(volume, freq, delay){
 }
 function freeContactorSound(on){
   // ON: CTAK berat. OFF: klik pegas lebih ringan.
-  freeNoiseClick(on ? 0.34 : 0.22, on ? 1350 : 1900);
-  freeTone(on ? 92 : 138, on ? 0.10 : 0.065, "triangle", on ? 0.085 : 0.045);
-  freeNoiseClick(on ? 0.14 : 0.09, 2400, 0.045);
+  freeNoiseClick(on ? 0.68 : 0.46, on ? 1350 : 1900);
+  freeTone(on ? 110 : 150, on ? 0.12 : 0.08, "triangle", on ? 0.18 : 0.10);
+  freeNoiseClick(on ? 0.28 : 0.18, 2400, 0.045);
 }
 function freeTimerRelaySound(on){
-  freeNoiseClick(0.18, 2600);
-  freeTone(on ? 220 : 185, 0.045, "triangle", 0.035);
+  freeNoiseClick(0.38, 2600);
+  freeTone(on ? 220 : 185, 0.06, "triangle", 0.09);
 }
 function freeSyncContactFx(){
   if(!free.running || cur().id!=="bebas"){ freeFxReset(); return; }
@@ -1070,11 +1075,14 @@ function freeMotorSoundStart(){
   const t = ctx.currentTime;
   const gain = ctx.createGain(), filter = ctx.createBiquadFilter();
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.055, t+0.45);
-  filter.type = "lowpass"; filter.frequency.value = 280; filter.Q.value = 0.8;
+  gain.gain.exponentialRampToValueAtTime(0.15, t+0.45);
+  filter.type = "lowpass"; filter.frequency.value = 950; filter.Q.value = 0.7;
   filter.connect(gain); gain.connect(freeSound.master);
   const parts = [
-    ["sawtooth",36,50,0.52], ["sine",72,100,0.38], ["triangle",170,240,0.07]
+    // Speaker laptop hampir tidak mengeluarkan 50 Hz, jadi dengungnya
+    // wajib punya harmonik 100/200/300/600 Hz supaya benar-benar terdengar.
+    ["sawtooth",36,50,0.30], ["sine",72,100,0.50], ["triangle",145,200,0.30],
+    ["sine",220,300,0.15], ["sine",430,600,0.055]
   ].map(cfg=>{
     const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.type = cfg[0];
@@ -1107,19 +1115,19 @@ function freeSyncSound(){
   const now = performance.now();
   if(Object.values(free.lampOn).some(Boolean)){
     if(!freeSound.lastLampBeep || now-freeSound.lastLampBeep >= 650){
-      freeTone(1046, 0.10, "sine", 0.050);
+      freeTone(1046, 0.12, "sine", 0.15);
       freeSound.lastLampBeep = now;
     }
   } else freeSound.lastLampBeep = 0;
   if(free.coils["KT"]){
     const sec = Math.floor(free.timer.elapsed+0.0001);
     if(!free.timer.done && sec!==freeSound.lastTimerSecond){
-      freeTone(sec%2 ? 1500 : 1900, 0.035, "square", 0.020);
+      freeTone(sec%2 ? 1500 : 1900, 0.045, "square", 0.065);
       freeSound.lastTimerSecond = sec;
     }
     if(free.timer.done && !freeSound.wasTimerDone){
-      freeTone(880, 0.16, "sine", 0.055);
-      freeTone(1318, 0.22, "sine", 0.050, 0.11);
+      freeTone(880, 0.18, "sine", 0.17);
+      freeTone(1318, 0.24, "sine", 0.15, 0.11);
     }
     freeSound.wasTimerDone = free.timer.done;
   } else {
@@ -1128,7 +1136,15 @@ function freeSyncSound(){
 }
 function freeToggleSound(){
   freeSound.enabled = !freeSound.enabled;
-  if(freeSound.enabled) freeAudioUnlock(); else freeMotorSoundStop();
+  if(freeSound.enabled) freeTestSound(); else { freeMotorSoundStop(); freeSyncSound(); freeRender(); }
+}
+async function freeTestSound(){
+  freeSound.enabled = true;
+  const ctx = freeAudioUnlock();
+  if(!ctx) return;
+  if(ctx.state==="suspended"){ try{ await ctx.resume(); }catch(_){} }
+  freeContactorSound(true);
+  freeTone(1046, 0.14, "sine", 0.16, 0.20);
   freeSyncSound(); freeRender();
 }
 function freeScale(c){ return c.scale || 1; }
