@@ -374,8 +374,11 @@ h1{color:#f2ead9}
         <h2>Kanvas Bebas — Susun Sendiri</h2>
         <div class="free-palette">
           <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('start')">START (NO)</button>
-            <button class="free-pal" onclick="freeAdd('stop')">STOP (NC)</button>
+            <button class="free-pal" onclick="freeAdd('start','S1')">START S1 (NO)</button>
+            <button class="free-pal" onclick="freeAdd('stop')">STOP S0 (NC)</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('start','S2')">START S2 (NO)</button>
           </div>
           <div class="free-pal-col">
             <button class="free-pal" onclick="freeAdd('no','K1')">NO K1</button>
@@ -961,7 +964,7 @@ function freeSources(){
 }
 let free = {
   comps: freeSources(), wires: [], running:false, delay:4,
-  timer:{elapsed:0, done:false}, coils:{}, compOn:{}, motorOn:{}, lampOn:{},
+  timer:{elapsed:0, done:false}, coils:{}, compOn:{}, motorOn:{}, motorDir:{}, lampOn:{},
   reach:{L:new Set(), N:new Set(), R:new Set(), S:new Set(), T:new Set()},
   pressed:{}, selected:null, pendingTerm:null, nextId:1, nextWire:1,
 };
@@ -1132,7 +1135,7 @@ function freeScale(c){ return c.scale || 1; }
 function freeTerms(c){ const k=freeScale(c); return c.terms.map(t=>({k:t.k, x:c.x+t.dx*k, y:c.y+t.dy*k})); }
 function freeComp(id){ return free.comps.find(c=>c.id===id); }
 function freeCompName(c){
-  if(c.type==="start") return "Tombol START (S1)";
+  if(c.type==="start") return "Tombol START ("+(c.ref||"S1")+")";
   if(c.type==="stop") return "Tombol STOP (S0)";
   if(c.type==="no") return "Kontak NO "+c.ref;
   if(c.type==="nc") return "Kontak NC "+c.ref;
@@ -1189,7 +1192,7 @@ function freeCompSVG(c){
       + '<line x1="12" y1="0" x2="12" y2="6" stroke="#66736a" stroke-width="3.5"/>'
       + '<line x1="12" y1="38" x2="12" y2="44" stroke="#66736a" stroke-width="3.5"/>'
       + '<line class="blade fcontact-blade" x1="12" y1="38" x2="12" y2="6" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
-      + '<text class="fcontact-label" x="36" y="20">'+(c.type==="start"?"S1 3–4":"S0 1–2")+'</text>'
+      + '<text class="fcontact-label" x="36" y="20">'+(c.type==="start"?(c.ref||"S1")+" 3–4":"S0 1–2")+'</text>'
       + '<text class="fcontact-sub" x="36" y="35">'+(c.type==="start"?"START · NO":"STOP · NC")+'</text>'
       + freeTermDots(c);
   } else if(c.type==="no" || c.type==="nc" || c.type==="tno" || c.type==="tnc"){
@@ -1257,8 +1260,9 @@ function freeCompSVG(c){
     g += freeTermDots(c);
   } else if(c.type==="motor"){
     const motorRunning = !!free.motorOn[c.id];
+    const motorDir = (free.motorDir || {})[c.id];
     const speed = motorRunning ? " fmotor-on" : "";
-    const angle = motorRunning ? Math.round((Date.now()/2.5)%360) : 0;
+    const angle = motorRunning ? Math.round((Date.now()/2.5)%360) * (motorDir==="MUNDUR" ? -1 : 1) : 0;
     g += '<rect x="-8" y="-8" width="96" height="96" fill="transparent"/>'
       + '<g class="pmotor'+speed+'">'
       + '<line x1="0" y1="22" x2="18" y2="22" stroke="#334155" stroke-width="3"/>'
@@ -1267,7 +1271,7 @@ function freeCompSVG(c){
       + '<circle class="ring" cx="44" cy="40" r="27"/>'
       + '<circle class="parc" cx="44" cy="40" r="20" style="transform:rotate('+angle+'deg)"/>'
       + '<text x="44" y="47">M</text></g>'
-      + '<text class="fsub" x="44" y="79">MOTOR</text>'
+      + '<text class="fsub" x="44" y="79">'+(motorRunning&&motorDir ? "MOTOR "+motorDir : "MOTOR")+'</text>'
       + '<text class="fterm-lbl" x="-4" y="26" text-anchor="end">U</text>'
       + '<text class="fterm-lbl" x="-4" y="44" text-anchor="end">V</text>'
       + '<text class="fterm-lbl" x="-4" y="62" text-anchor="end">W</text>'
@@ -1368,11 +1372,12 @@ function freeRender(){
   host.innerHTML = s;
   // Status hidup + header
   const motorAny = Object.values(free.motorOn).some(Boolean);
+  const motorState = freeMotorState();
   const big = document.getElementById("statusBig");
-  big.textContent = motorAny ? "JALAN" : "MATI";
+  big.textContent = motorState || "MATI";
   big.className = "big" + (motorAny ? " on" : "");
   document.getElementById("statusSub").textContent = motorAny
-    ? "Motor berputar — kanvas bebas."
+    ? "Motor berputar"+(motorState==="MAJU"||motorState==="MUNDUR" ? " "+motorState.toLowerCase() : "")+" — kanvas bebas."
     : (free.running ? "Simulasi hidup — tekan START atau STOP di kanvas." : "Kanvas bebas — tekan START di kanvas untuk mulai.");
   document.getElementById("motor").className = "motor" + (motorAny ? " fast" : "");
   document.getElementById("freeStatus").innerHTML = freeStatusHTML();
@@ -1410,10 +1415,16 @@ function freeRender(){
   }
   if(selHTML !== freeSelHTML){ freeSelHTML = selHTML; bar.innerHTML = selHTML; }
 }
+function freeMotorState(){
+  const dirs = Object.keys(free.motorOn).filter(id=>free.motorOn[id])
+    .map(id=>(free.motorDir || {})[id]).filter(Boolean);
+  if(!dirs.length) return null;
+  return dirs.every(d=>d===dirs[0]) ? dirs[0] : "JALAN";
+}
 function freeStatusHTML(){
   const on = Object.keys(free.coils).filter(k=>free.coils[k]);
   const motorAny = Object.values(free.motorOn).some(Boolean);
-  let h = "<b>Coil ON: "+(on.join(", ")||"—")+" • Motor: "+(motorAny?"JALAN":"MATI")+"</b>";
+  let h = "<b>Coil ON: "+(on.join(", ")||"—")+" • Motor: "+(freeMotorState()||"MATI")+"</b>";
   const hasKT = free.comps.some(c=>c.type==="timer"||c.type==="tno"||c.type==="tnc");
   if(hasKT) h += " • Timer: "+free.timer.elapsed.toFixed(1).replace(".",",")+"/"+free.delay+" dtk"+(free.timer.done?" (selesai)":"");
   if(!free.running) h += "<br>Tekan START di kanvas untuk menjalankan simulasi. Tombol RUN cuma pilihan lain.";
@@ -1499,19 +1510,34 @@ function freeSolve(coils){
     if(c.type==="coil") coilsNext[c.ref] = coilsNext[c.ref] || on;
     if(c.type==="timer") coilsNext["KT"] = coilsNext["KT"] || on;
   });
-  const motorOn = {}, lampOn = {};
+  const motorOn = {}, motorDir = {}, lampOn = {};
   free.comps.forEach(c=>{
-    if(c.type==="motor") motorOn[c.id] = RR.has(uf.root(c.id,"U")) && RS.has(uf.root(c.id,"V")) && RT.has(uf.root(c.id,"W"));
+    if(c.type==="motor"){
+      // Forward-Reverse menukar dua fasa, jadi motor tidak boleh hanya
+      // menerima R-U/S-V/T-W. Yang wajib: U/V/W masing-masing dapat
+      // tepat satu fasa dan ketiganya berbeda; urutannya menentukan arah.
+      const phaseAt = t=>{
+        const r = uf.root(c.id,t), got = [];
+        if(RR.has(r)) got.push("R");
+        if(RS.has(r)) got.push("S");
+        if(RT.has(r)) got.push("T");
+        return got.length===1 ? got[0] : null;
+      };
+      const seq = ["U","V","W"].map(phaseAt).join("");
+      motorDir[c.id] = ["RST","STR","TRS"].includes(seq) ? "MAJU"
+        : ["RTS","TSR","SRT"].includes(seq) ? "MUNDUR" : null;
+      motorOn[c.id] = !!motorDir[c.id];
+    }
     if(c.type==="lampu"){
       const ra=uf.root(c.id,"a"), rb=uf.root(c.id,"b");
       lampOn[c.id] = (RL.has(ra)&&RN.has(rb)) || (RN.has(ra)&&RL.has(rb));
     }
   });
-  return {coils:coilsNext, compOn, motorOn, lampOn, reach:{L:RL,N:RN,R:RR,S:RS,T:RT}};
+  return {coils:coilsNext, compOn, motorOn, motorDir, lampOn, reach:{L:RL,N:RN,R:RR,S:RS,T:RT}};
 }
 function freeEval(){
   if(!free.running){
-    free.coils={}; free.compOn={}; free.motorOn={}; free.lampOn={};
+    free.coils={}; free.compOn={}; free.motorOn={}; free.motorDir={}; free.lampOn={};
     free.reach={L:new Set(),N:new Set(),R:new Set(),S:new Set(),T:new Set()};
     return;
   }
@@ -1521,7 +1547,7 @@ function freeEval(){
     const keys = new Set([...Object.keys(coils), ...Object.keys(r.coils)]);
     let same = true;
     keys.forEach(k=>{ if(!!coils[k] !== !!r.coils[k]) same = false; });
-    coils = r.coils; free.reach = r.reach; free.motorOn = r.motorOn; free.lampOn = r.lampOn; free.compOn = r.compOn;
+    coils = r.coils; free.reach = r.reach; free.motorOn = r.motorOn; free.motorDir = r.motorDir; free.lampOn = r.lampOn; free.compOn = r.compOn;
     if(same) break;
   }
   free.coils = coils;
@@ -1566,7 +1592,7 @@ function freeAdd(type, ref){
   }
   if(!found){ x = 140 + (free.nextId*37)%880; y = 80 + (free.nextId*53)%500; }
   const c = {id:"f"+(free.nextId++), type, x, y,
-    ref: ref || ((type==="coil"||type==="main"||type==="no"||type==="nc") ? "K1" : undefined),
+    ref: ref || (type==="start" ? "S1" : (type==="coil"||type==="main"||type==="no"||type==="nc") ? "K1" : undefined),
     on: type==="mcb", terms: T.terms};
   free.comps.push(c);
   free.selected = c.id;
@@ -1654,7 +1680,7 @@ function freeToggleRun(){
 function freeClear(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
-  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.lampOn = {}; free.pressed = {};
+  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.lampOn = {}; free.pressed = {};
   freeSyncSound(); freeRender();
 }
 function freePlace(type, x, y, ref){
@@ -1665,9 +1691,9 @@ function freePlace(type, x, y, ref){
 function freeLoadDOL(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
-  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.lampOn = {}; free.pressed = {};
+  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.lampOn = {}; free.pressed = {};
   const stop = freePlace("stop", 543, 95);
-  const start = freePlace("start", 543, 185);
+  const start = freePlace("start", 543, 185, "S1");
   const seal = freePlace("no", 743, 185, "K1");
   const coil = freePlace("coil", 521, 475, "K1");
   const mcb = freePlace("mcb", 185, 205);
