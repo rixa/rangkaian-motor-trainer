@@ -368,6 +368,8 @@ h1{color:#f2ead9}
     <div class="diagram-col">
       <div class="focus-row">
         <button class="focus-btn" id="focusBtn">Sorot langkah aktif: ON</button>
+        <button class="focus-btn" id="exampleSoundBtn" onclick="freeToggleSound()">🔊 Sound ON</button>
+        <button class="focus-btn" onclick="freeTestSound()">Tes suara</button>
         <span class="focus-hint">Daya = listrik besar buat motor &bull; Kontrol = listrik kecil buat perintah</span>
       </div>
       <div class="panel" id="freePanel" style="display:none">
@@ -1018,7 +1020,7 @@ function freeAudioUnlock(){
     comp.attack.value = 0.003; comp.release.value = 0.18;
     freeSound.master.connect(comp); comp.connect(freeSound.ctx.destination);
   }
-  if(freeSound.ctx.state==="suspended") freeSound.ctx.resume().then(()=>freeSyncSound()).catch(()=>{});
+  if(freeSound.ctx.state==="suspended") freeSound.ctx.resume().then(()=>{ if(cur().id==="bebas") freeSyncSound(); else syncExampleSound(); }).catch(()=>{});
   return freeSound.ctx;
 }
 function freeTone(freq, dur, type, volume, delay){
@@ -1046,11 +1048,12 @@ function freeNoiseClick(volume, freq, delay){
   src.connect(filter); filter.connect(gain); gain.connect(freeSound.master);
   src.start(t); src.stop(t+0.08);
 }
-function freeContactorSound(on){
+function freeContactorSound(on, delay){
+  delay = delay || 0;
   // ON: CTAK berat. OFF: klik pegas lebih ringan.
-  freeNoiseClick(on ? 0.68 : 0.46, on ? 1350 : 1900);
-  freeTone(on ? 110 : 150, on ? 0.12 : 0.08, "triangle", on ? 0.18 : 0.10);
-  freeNoiseClick(on ? 0.28 : 0.18, 2400, 0.045);
+  freeNoiseClick(on ? 0.68 : 0.46, on ? 1350 : 1900, delay);
+  freeTone(on ? 110 : 150, on ? 0.12 : 0.08, "triangle", on ? 0.18 : 0.10, delay);
+  freeNoiseClick(on ? 0.28 : 0.18, 2400, delay+0.045);
 }
 function freeTimerRelaySound(on){
   freeNoiseClick(0.38, 2600);
@@ -1134,9 +1137,22 @@ function freeSyncSound(){
     freeSound.lastTimerSecond = -1; freeSound.wasTimerDone = false;
   }
 }
+function updateSoundButtons(){
+  ["freeSoundBtn","exampleSoundBtn"].forEach(id=>{
+    const b = document.getElementById(id); if(!b) return;
+    b.textContent = freeSound.enabled ? "🔊 Sound ON" : "🔇 Sound OFF";
+    b.classList.toggle("off", !freeSound.enabled);
+  });
+}
+function soundRender(){
+  updateSoundButtons();
+  if(cur().id==="bebas"){ freeSyncSound(); freeRender(); }
+  else { syncExampleSound(); render(); }
+}
 function freeToggleSound(){
   freeSound.enabled = !freeSound.enabled;
-  if(freeSound.enabled) freeTestSound(); else { freeMotorSoundStop(); freeSyncSound(); freeRender(); }
+  if(freeSound.enabled) freeTestSound();
+  else { freeMotorSoundStop(); soundRender(); }
 }
 async function freeTestSound(){
   freeSound.enabled = true;
@@ -1145,7 +1161,7 @@ async function freeTestSound(){
   if(ctx.state==="suspended"){ try{ await ctx.resume(); }catch(_){} }
   freeContactorSound(true);
   freeTone(1046, 0.14, "sine", 0.16, 0.20);
-  freeSyncSound(); freeRender();
+  soundRender();
 }
 function freeScale(c){ return c.scale || 1; }
 function freeTerms(c){ const k=freeScale(c); return c.terms.map(t=>({k:t.k, x:c.x+t.dx*k, y:c.y+t.dy*k})); }
@@ -1399,11 +1415,7 @@ function freeRender(){
   document.getElementById("freeStatus").innerHTML = freeStatusHTML();
   const runBtn = document.getElementById("freeRunBtn");
   if(runBtn) runBtn.textContent = free.running ? "■ STOP" : "▶ RUN";
-  const soundBtn = document.getElementById("freeSoundBtn");
-  if(soundBtn){
-    soundBtn.textContent = freeSound.enabled ? "🔊 Sound ON" : "🔇 Sound OFF";
-    soundBtn.classList.toggle("off", !freeSound.enabled);
-  }
+  updateSoundButtons();
   const hasKT = free.comps.some(c=>c.type==="timer"||c.type==="tno"||c.type==="tnc");
   document.getElementById("freeTimerRow").style.display = hasKT ? "flex" : "none";
   // Bar komponen terpilih. Hanya ditulis kalau isinya berubah: menulis
@@ -2308,6 +2320,51 @@ function applyFocus(){
   });
 }
 
+/* ---------- Suara rangkaian contoh ----------
+   Mesin audionya sama dengan Mode Bebas: kontaktor CTAK saat coil
+   berubah, timer tik-tik lalu ding, motor berdengung selama jalan. */
+let exampleSound = {circuit:null, coils:{}, timerDone:{}, timerSecond:{}};
+function syncExampleSound(){
+  const c = cur();
+  if(c.id==="bebas" || !state) return;
+  if(exampleSound.circuit !== c.id){
+    exampleSound = {circuit:c.id, coils:Object.assign({},state.coils), timerDone:{}, timerSecond:{}};
+    c.timers.forEach(t=>{ exampleSound.timerDone[t.id]=!!state.timers[t.id].done; exampleSound.timerSecond[t.id]=-1; });
+    freeMotorSoundStop();
+    return;
+  }
+  const audible = freeSound.enabled && !!freeSound.ctx;
+  let ctak = 0;
+  c.coils.filter(k=>!k.timer).forEach(k=>{
+    const on = !!state.coils[k.id];
+    if(exampleSound.coils[k.id] !== on){
+      if(audible) freeContactorSound(on, ctak++*0.055);
+      exampleSound.coils[k.id] = on;
+    }
+  });
+  c.timers.forEach(t=>{
+    const tm = state.timers[t.id], on = !!state.coils[t.id];
+    if(on && !tm.done){
+      const sec = Math.floor(tm.elapsed+0.0001);
+      if(sec !== exampleSound.timerSecond[t.id]){
+        if(audible) freeTone(sec%2 ? 1500 : 1900, 0.045, "square", 0.065);
+        exampleSound.timerSecond[t.id] = sec;
+      }
+    } else if(!on) exampleSound.timerSecond[t.id] = -1;
+    if(exampleSound.timerDone[t.id] !== tm.done){
+      if(audible && tm.done){
+        freeTimerRelaySound(true);
+        freeTone(880, 0.18, "sine", 0.17, 0.03);
+        freeTone(1318, 0.24, "sine", 0.15, 0.14);
+      } else if(audible) freeTimerRelaySound(false);
+      exampleSound.timerDone[t.id] = tm.done;
+    }
+    exampleSound.coils[t.id] = on;
+  });
+  if(audible && c.status(state).speed!=="off") freeMotorSoundStart();
+  else freeMotorSoundStop();
+}
+
 /* ---------- Render UI dari state ---------- */
 function render(){
   const c = cur();
@@ -2357,10 +2414,13 @@ function render(){
   // Diagram daya + mode sorot mengikuti state yang sama.
   renderPower();
   applyFocus();
+  updateSoundButtons();
+  syncExampleSound();
 }
 
 /* ---------- Tombol ---------- */
 function press(btn, on){
+  if(on) freeAudioUnlock();
   state.pressed[btn] = on;
   evaluate(); render();
 }
@@ -2370,6 +2430,7 @@ function pulse(btn){
   setTimeout(()=>{ if(cur().id===id && my===pulseToken) press(btn, false); }, 240);
 }
 function stopAll(){
+  freeAudioUnlock();
   // RESET harus benar-benar mematikan semua — tekan S0 (STOP, NC) sesaat
   // supaya seal-in lepas, baru bersihkan tombol dan reset timer.
   state.pressed = {S0:true};
@@ -2389,7 +2450,8 @@ function switchTo(i){
   document.querySelectorAll(".tab").forEach((t,ti)=>t.classList.toggle("active", ti===i));
   const isFree = c.id==="bebas";
   document.body.classList.toggle("free-mode", isFree);
-  if(!isFree) freeMotorSoundStop();
+  freeMotorSoundStop();
+  exampleSound.circuit = null;
   // Mode Bebas: tampilkan kanvas, sembunyikan kartu diagram contoh.
   document.getElementById("freePanel").style.display = isFree ? "block" : "none";
   document.getElementById("powerCard").style.display = isFree ? "none" : "block";
