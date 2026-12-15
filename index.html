@@ -1089,12 +1089,13 @@ const FREE_TYPES = {
   tornc:{w:120,h:44, terms:[{k:"95",dx:12,dy:0},{k:"96",dx:12,dy:44}]},
   coil:{w:68,h:42, terms:[{k:"A1",dx:34,dy:0},{k:"A2",dx:34,dy:42}]},
   timer:{w:84,h:78, terms:[{k:"2",dx:42,dy:0},{k:"7",dx:42,dy:78}]},
-  // Daya memakai bahasa visual contoh: masuk kiri, keluar kanan.
-  // Baris fasa berjarak 80 (35/115/195), sama dengan sumber R/S/T
-  // (235/315/395) bila komponen ditaruh di y=200.
-  mcb:{w:96,h:220, terms:[{k:"R1",dx:0,dy:35},{k:"S1",dx:0,dy:115},{k:"T1",dx:0,dy:195},{k:"R2",dx:96,dy:35},{k:"S2",dx:96,dy:115},{k:"T2",dx:96,dy:195}]},
-  main:{w:132,h:220, terms:[{k:"R1",dx:0,dy:35},{k:"S1",dx:0,dy:115},{k:"T1",dx:0,dy:195},{k:"R2",dx:132,dy:35},{k:"S2",dx:132,dy:115},{k:"T2",dx:132,dy:195}]},
-  tor:{w:96,h:220, terms:[{k:"R1",dx:0,dy:35},{k:"S1",dx:0,dy:115},{k:"T1",dx:0,dy:195},{k:"R2",dx:96,dy:35},{k:"S2",dx:96,dy:115},{k:"T2",dx:96,dy:195}]},
+  // Daya seperti contoh Star-Delta: kotak lebar mendatar, masuk dari
+  // atas keluar ke bawah. Kolom 65/195/325 sama persis dengan
+  // motor6 (U1/V1/W1), jadi MCB-K1-TOR-motor ditumpuk kabelnya
+  // lurus vertikal. ID terminal internal tetap R1/R2 dst.
+  mcb:{w:390,h:92, terms:[{k:"R1",dx:65,dy:18},{k:"S1",dx:195,dy:18},{k:"T1",dx:325,dy:18},{k:"R2",dx:65,dy:74},{k:"S2",dx:195,dy:74},{k:"T2",dx:325,dy:74}]},
+  main:{w:390,h:150, terms:[{k:"R1",dx:65,dy:24},{k:"S1",dx:195,dy:24},{k:"T1",dx:325,dy:24},{k:"R2",dx:65,dy:126},{k:"S2",dx:195,dy:126},{k:"T2",dx:325,dy:126}]},
+  tor:{w:390,h:92, terms:[{k:"R1",dx:65,dy:18},{k:"S1",dx:195,dy:18},{k:"T1",dx:325,dy:18},{k:"R2",dx:65,dy:74},{k:"S2",dx:195,dy:74},{k:"T2",dx:325,dy:74}]},
   motor:{w:154,h:220, terms:[{k:"U",dx:0,dy:35},{k:"V",dx:0,dy:115},{k:"W",dx:0,dy:195}]},
   // Sama motor contoh Star-Delta: kotak lebar 390, U1/V1/W1 di sisi
   // atas dan U2/V2/W2 di sisi bawah, tiap pasangan sejajar vertikal
@@ -1501,13 +1502,11 @@ function freePhaseOf(c, k){
   // bukan baris R/S/T. Yang tetap di sana nomor terminal 1-2/3-4/5-6.
   return (c.type==="mcb" || c.type==="tor") && /^[RST][12]$/.test(k) ? k[0] : null;
 }
-function freePhaseLabels(w){
-  // R/S/T di kedua sisi tiap baris daya, di atas kabelnya, supaya
-  // masuk dan keluar sama-sama terbaca tanpa menebak baris.
-  return [35,115,195].map((y,i)=>{
-    const ph = "RST"[i], col = FREE_PHASE_COLOR[ph];
-    return '<text class="fphase-lbl" data-phase="'+ph+'" x="2" y="'+(y-9)+'" fill="'+col+'">'+ph+'</text>'
-      + '<text class="fphase-lbl" data-phase="'+ph+'" x="'+(w-2)+'" y="'+(y-9)+'" text-anchor="end" fill="'+col+'">'+ph+'</text>';
+function freePhaseLabels(){
+  // R/S/T kecil di kanan terminal atas MCB/TOR saja.
+  return [65,195,325].map((x,i)=>{
+    const ph = "RST"[i];
+    return '<text class="fphase-lbl" data-phase="'+ph+'" x="'+(x+11)+'" y="13" fill="'+FREE_PHASE_COLOR[ph]+'">'+ph+'</text>';
   }).join("");
 }
 function freeTermDots(c, counts, hlRoot, uf){
@@ -1678,7 +1677,7 @@ function freeCompSVG(c){
     g += '<rect class="fbutton-box" x="0" y="4" width="36" height="36" rx="8" stroke="'+col+'"/>'
       + '<line x1="12" y1="0" x2="12" y2="6" stroke="#66736a" stroke-width="3.5"/>'
       + '<line x1="12" y1="38" x2="12" y2="44" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line class="blade fcontact-blade" x1="12" y1="38" x2="12" y2="6" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
+      + '<line class="blade fcontact-blade" x1="12" y1="38" x2="12" y2="6" style="stroke:'+col+';transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
       + '<text class="fcontact-label" x="36" y="20">'+(c.type==="start"?(c.ref||"S1")+" 3–4":"S0 1–2")+'</text>'
       + '<text class="fcontact-sub" x="36" y="35">'+(c.type==="start"?"START · NO":"STOP · NC")+'</text>'
      ;
@@ -1694,7 +1693,7 @@ function freeCompSVG(c){
     const lbl = (c.type==="tornc" ? "TOR" : isTimer ? "KT" : c.ref) + " " + nums;
     g += '<line x1="12" y1="0" x2="12" y2="6" stroke="#66736a" stroke-width="3.5"/>'
       + '<line x1="12" y1="38" x2="12" y2="44" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line class="blade fcontact-blade" data-blade-ref="'+fxRef+'" data-closed="'+(closed?1:0)+'" x1="12" y1="38" x2="12" y2="6" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
+      + '<line class="blade fcontact-blade" data-blade-ref="'+fxRef+'" data-closed="'+(closed?1:0)+'" x1="12" y1="38" x2="12" y2="6" style="stroke:'+col+';transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
       + (freeContactFlash(fxRef) ? freeSparkSVG(12,6,false) : '')
       + '<text class="fcontact-label" x="36" y="20">'+lbl+'</text>'
       + '<text class="fcontact-sub" x="36" y="35">'+(isNC?"NC":"NO")+'</text>'
@@ -1724,42 +1723,39 @@ function freeCompSVG(c){
       + (freeContactFlash(c.ref) ? '<rect class="fcoil-flash" x="-4" y="-4" width="76" height="50" rx="12"/>' : '')
      ;
   } else if(c.type==="mcb" || c.type==="tor"){
-    // Kotak seperti contoh Rangkaian Daya; kabel berhenti di tepi kotak,
-    // jadi tulisan di tengah tidak ketimpa garis fasa.
-    const rows=[35,115,195];
-    rows.forEach(y=>{
-      g += '<line x1="0" y1="'+y+'" x2="14" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>'
-        + '<line x1="82" y1="'+y+'" x2="96" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>';
+    // Kotak lebar seperti contoh: tiga jalur lurus atas-ke-bawah di
+    // kolom motor, nama di ruang antar kolom supaya tidak ketimpa.
+    const cols=[65,195,325];
+    g += '<rect class="pbox" x="0" y="18" width="390" height="56" rx="10"'
+      + (c.type==="mcb" ? ' style="fill:'+(c.on?"#eef7ef":"#e8e4da")+'"' : '')+'/>';
+    cols.forEach((x,i)=>{
+      const col=FREE_PHASE_COLOR["RST"[i]];
+      g += '<line x1="'+x+'" y1="18" x2="'+x+'" y2="74" stroke="'+col+'" stroke-width="3.5"'
+        + (c.type==="mcb" && !c.on ? ' stroke-dasharray="5 7" opacity=".45"' : '')+'/>';
     });
-    g += '<rect class="pbox" x="14" y="8" width="68" height="204" rx="9"'
-      + (c.type==="mcb" ? ' style="fill:'+(c.on?"#eef7ef":"#e8e4da")+'"' : '')+'/>'
-      + '<text class="pbox-t" x="48" y="'+(c.type==="mcb"?96:104)+'" style="font-size:17px">'+(c.type==="mcb"?"MCB":"TOR")+'</text>'
+    g += '<text class="pbox-t" x="130" y="53" style="font-size:19px">'+(c.type==="mcb"?"MCB":"TOR")+'</text>'
       + (c.type==="mcb"
-        ? '<text class="pbox-s" x="48" y="114">saklar</text><text class="pbox-s" x="48" y="129">pengaman</text>'
-          + '<text x="48" y="154" text-anchor="middle" style="font-size:14px;font-weight:900;fill:'+(c.on?"#16a34a":"#dc2626")+'">'+(c.on?"ON":"OFF")+'</text>'
-        : '<text class="pbox-s" x="48" y="122">pengaman</text><text class="pbox-s" x="48" y="137">beban lebih</text>')
-      + freePhaseLabels(96);
+        ? '<text x="260" y="53" text-anchor="middle" style="font-size:16px;font-weight:900;fill:'+(c.on?"#16a34a":"#dc2626")+'">'+(c.on?"ON":"OFF")+'</text>'
+        : '<text class="pbox-s" x="260" y="51">beban lebih</text>')
+      + freePhaseLabels();
   } else if(c.type==="main"){
     const col = FREE_COIL_COLOR[c.ref] || "#334155";
     const closed = !!free.coils[c.ref];
-    // Nama di jalur aman paling atas dan sudut pisau 22°: ujung pisau R
-    // yang terbuka berhenti di y≈17, di bawah teks (baseline 11), jadi
-    // nama tidak pernah terpotong pisau saat terbuka/animasi/tertutup.
-    // Satu sudut dihitung sekali: 3 pisau satu kontaktor tidak bisa
-    // terlihat beda keadaan. Status coil ditulis apa adanya.
-    const angle = freeContactAngle(c.ref, closed, 22);
-    g += '<rect class="pbox" x="16" y="12" width="100" height="206" rx="10" style="stroke:'+col+';stroke-width:3"/>';
-    [35,115,195].forEach((y,i)=>{
-      g += '<line x1="0" y1="'+y+'" x2="42" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>'
-        + '<line x1="90" y1="'+y+'" x2="132" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>'
-        + '<circle cx="42" cy="'+y+'" r="3.5" fill="#334155"/><circle cx="90" cy="'+y+'" r="3.5" fill="#334155"/>'
-        + '<line class="pblade fcontact-blade" data-blade-ref="'+c.ref+'" data-main-blade="1" data-closed="'+(closed?1:0)+'" x1="90" y1="'+y+'" x2="42" y2="'+y+'" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:90px '+y+'px"/>'
-        + (freeContactFlash(c.ref) ? freeSparkSVG(42,y,true) : '')
-        + '<text class="fpower-num" x="66" y="'+(y+20)+'">'+["1–2","3–4","5–6"][i]+'</text>'
-        + '<text class="fpower-term" x="5" y="'+(y-10)+'" style="font-size:14px">'+(i*2+1)+'</text>'
-        + '<text class="fpower-term" x="127" y="'+(y-10)+'" text-anchor="end" style="font-size:14px">'+(i*2+2)+'</text>';
+    // Kotak lebar seperti K1/K2/K3 contoh: 1 3 5 atas, 2 4 6 bawah,
+    // pisau berengsel di bawah dan miring ke kiri saat terbuka.
+    // Satu sudut untuk tiga kutub: tidak bisa beda keadaan. Judul
+    // K + ON/OFF di lapisan atas, panel PUTAR di luar bbox.
+    const angle = freeContactAngle(c.ref, closed, -28);
+    g += '<rect class="pbox" x="0" y="24" width="390" height="102" rx="11" style="stroke:'+col+';stroke-width:3"/>';
+    [65,195,325].forEach((x,i)=>{
+      g += '<line x1="'+x+'" y1="24" x2="'+x+'" y2="40" stroke="#334155" stroke-width="3.5"/>'
+        + '<line x1="'+x+'" y1="110" x2="'+x+'" y2="126" stroke="#334155" stroke-width="3.5"/>'
+        + '<circle cx="'+x+'" cy="40" r="3.5" fill="#334155"/><circle cx="'+x+'" cy="110" r="3.5" fill="#334155"/>'
+        + '<line class="pblade fcontact-blade" data-blade-ref="'+c.ref+'" data-main-blade="1" data-closed="'+(closed?1:0)+'" x1="'+x+'" y1="110" x2="'+x+'" y2="40" style="stroke:'+col+';transform:rotate('+angle+'deg);transform-origin:'+x+'px 110px"/>'
+        + (freeContactFlash(c.ref) ? freeSparkSVG(x,40,true) : '')
+        + '<text class="fpower-term" x="'+(x+11)+'" y="44" style="font-size:16px">'+(i*2+1)+'</text>'
+        + '<text class="fpower-term" x="'+(x+11)+'" y="116" style="font-size:16px">'+(i*2+2)+'</text>';
     });
-
   } else if(c.type==="motor"){
     const motorRunning = !!free.motorOn[c.id];
     const motorDir = (free.motorDir || {})[c.id];
@@ -2223,11 +2219,11 @@ function freeFitView(){
 function freeEnsureVisible(c){
   // Komponen baru di HP jangan lahir di luar tampilan zoom.
   const v = freeClampView(); if(!v || !c) return;
-  if(c.type==="junction"){
-    // Rel bisa memanjang/diputar sesudah lahir: geser tampilan
-    // seperlunya saja supaya SELURUH rel tetap terlihat (panelnya
-    // sendiri dijepit ke tampilan di freeHandleSVG). Rel yang lebih
-    // panjang dari tampilan zoom tidak dipaksa.
+  if(true){
+    // Komponen (termasuk rel dan kotak daya lebar) bisa memanjang/diputar sesudah lahir: geser tampilan
+    // seperlunya saja supaya SELURUH komponen tetap terlihat (panelnya
+    // sendiri dijepit ke tampilan di freeHandleSVG). Yang lebih
+    // besar dari tampilan zoom tidak dipaksa.
     const b = freeBBox(c), m = 8;
     if(b.w+2*m <= v.w) FREE_VIEW.x = Math.min(b.x-m, Math.max(v.x, b.x+b.w+m-v.w));
     if(b.h+2*m <= v.h) FREE_VIEW.y = Math.min(b.y-m, Math.max(v.y, b.y+b.h+m-v.h));
@@ -2726,12 +2722,12 @@ function freeSpawnPos(type, T, ref){
      titik R/S/T, jarak ke zona wajarnya, dan apakah lagi terlihat.
      Zona cuma titik awal yang masuk akal — susunan tetap punya
      pengguna, tidak ada kabel yang dibuatkan. */
-  const zones = {mcb:[130,200], tor:[480,200], motor:[650,200], motor6:[680,170],
+  const zones = {mcb:[150,90], tor:[150,420], motor:[700,360], motor6:[150,590],
     bus6:[540,470], starpoint:[900,970], junction:[1120,430], coil:[1320,950],
     timer:[1480,920], lampu:[1560,320], start:[1320,200], stop:[1320,120],
     tornc:[1320,60], tnc:[1450,560], tno:[1620,560]};
   let pref = zones[type] || [1320,320];
-  if(type==="main") pref = {K1:[300,200], K2:[700,900], K3:[330,900], K4:[300,500]}[ref||"K1"] || [300,200];
+  if(type==="main") pref = {K1:[150,220], K2:[150,850], K3:[650,590], K4:[650,850]}[ref||"K1"] || [150,220];
   const motor6 = free.comps.find(c=>c.type==="motor6"), bus = free.comps.find(c=>c.type==="bus6");
   if(type==="bus6" && motor6) pref = [motor6.x-130, motor6.y+290];
   if(type==="starpoint" && bus) pref = [bus.x+180, bus.y+330];
@@ -2919,20 +2915,21 @@ function freeLoadDOL(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.selectedWire=null; free.hoverWire=null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
   free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.motorMode = {}; free.motorNote = {}; free.starFlowRoots = new Set(); free.lampOn = {}; free.pressed = {};
-  // Daya kiri→kanan persis contoh: R/S/T (235/315/395) sejajar dengan
-  // baris terminal semua komponen daya di y=200. Kontrol vertikal di kanan.
-  const mcb = freePlace("mcb", 130, 200);
-  const main = freePlace("main", 270, 200, "K1");
-  const tor = freePlace("tor", 455, 200);
-  const motor = freePlace("motor", 600, 200);
-  const stop = freePlace("stop", 993, 95);
-  const start = freePlace("start", 993, 200, "S1");
-  const seal = freePlace("no", 1130, 200, "K1");
-  const coil = freePlace("coil", 971, 560, "K1");
+  // Daya ditumpuk seperti contoh: MCB-K1-TOR satu kolom x=170,
+  // kabel antar kotak lurus vertikal; motor 3 fasa di kanan TOR.
+  // Kontrol vertikal di kanan jauh, tidak ditimpa kotak lebar.
+  const mcb = freePlace("mcb", 170, 90);
+  const main = freePlace("main", 170, 230, "K1");
+  const tor = freePlace("tor", 170, 440);
+  const motor = freePlace("motor", 730, 380);
+  const stop = freePlace("stop", 1193, 95);
+  const start = freePlace("start", 1193, 200, "S1");
+  const seal = freePlace("no", 1330, 200, "K1");
+  const coil = freePlace("coil", 1171, 560, "K1");
   const W = (a,b)=> freeConnect(a,b);
-  W("srcL:L10", stop.id+":1"); W(stop.id+":2", start.id+":3");
+  W("srcL:L12", stop.id+":1"); W(stop.id+":2", start.id+":3");
   W(stop.id+":2", seal.id+":a"); W(seal.id+":b", start.id+":4");
-  W(start.id+":4", coil.id+":A1"); W(coil.id+":A2", "srcN:N10");
+  W(start.id+":4", coil.id+":A1"); W(coil.id+":A2", "srcN:N12");
   W("srcR:R", mcb.id+":R1"); W("srcS:S", mcb.id+":S1"); W("srcT:T", mcb.id+":T1");
   W(mcb.id+":R2", main.id+":R1"); W(mcb.id+":S2", main.id+":S1"); W(mcb.id+":T2", main.id+":T1");
   W(main.id+":R2", tor.id+":R1"); W(main.id+":S2", tor.id+":S1"); W(main.id+":T2", tor.id+":T1");
