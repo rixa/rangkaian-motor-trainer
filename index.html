@@ -391,6 +391,7 @@ h1{color:#f2ead9}
 .pbook-title{font-size:20px;font-weight:900;fill:#24322c}
 .pbook-sub{font-size:12.5px;font-weight:800;fill:#66736a}
 .pbook-pair{font-size:14px;font-weight:900;fill:#24322c;text-anchor:middle;paint-order:stroke;stroke:#fbf7ec;stroke-width:4px}
+.pbook-num{font-size:15px;font-weight:900;fill:#475569;paint-order:stroke;stroke:#fbf7ec;stroke-width:4px}
 @media(max-width:700px){
   /* Kanvas HP dibuat tinggi: yang diperas cuma viewBox-nya (zoom),
      bukan seluruh 1800x1240 ke lebar layar. */
@@ -3516,6 +3517,13 @@ function pStarDeltaBook(c, p){
     + '" style="stroke:'+color(coil)+';transform-origin:'+x+'px '+yBot+'px"/></g>';
   const box=(x,y,w,h,ref,stroke)=>'<rect class="pbox" data-ref="'+ref+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10"'
     + (stroke ? ' style="stroke:'+stroke+';stroke-width:3"' : '')+'/>';
+  // Nomor terminal kontak utama di kanan tiap titik pisau: pisau
+  // terbuka condong ke kiri dan tertutup lurus di kolomnya, jadi nomor
+  // tidak pernah ketutup pisau/kabel. Ganjil = masuk, genap = keluar,
+  // sama dengan Mode Bebas (R 1-2, S 3-4, T 5-6) dan gambar lama.
+  const nums=(x,yTop,yBot,odd,ref)=>
+    '<text class="pbook-num" data-term-num="'+ref+':'+odd+'" x="'+(x+11)+'" y="'+(yTop+5)+'">'+odd+'</text>'
+    + '<text class="pbook-num" data-term-num="'+ref+':'+(odd+1)+'" x="'+(x+11)+'" y="'+(yBot+5)+'">'+(odd+1)+'</text>';
   const side=(y,title,sub,ref,fill)=>'<g data-ref="'+ref+'"><text class="pbook-title" x="172" y="'+y+'" text-anchor="end"'
     + (fill ? ' fill="'+fill+'"' : '')+'>'+title+'</text>'
     + (sub ? '<text class="pbook-sub" x="172" y="'+(y+19)+'" text-anchor="end">'+sub+'</text>' : '')+'</g>';
@@ -3533,7 +3541,7 @@ function pStarDeltaBook(c, p){
       + wire(x+",108 "+x+",162", PHC[ph], main, 'id="dpw-0-1-'+ph+'"')
       + wire(x+",212 "+x+",312", PHC[ph], main, 'id="dpw-0-2-'+ph+'"')
       + wire(x+",312 "+x+",428", PHC[ph], main, 'id="dpw-0-3-'+ph+'"')
-      + blade("dpb-0-"+ph, main, x, 162, 212);
+      + blade("dpb-0-"+ph, main, x, 162, 212) + nums(x, 162, 212, ph*2+1, main);
   });
   // Kolom bawah motor: sampai titik Delta hidup saat Star/Delta jalan,
   // di bawahnya hanya jalur Star (redup kalau K2 OFF).
@@ -3542,18 +3550,21 @@ function pStarDeltaBook(c, p){
     s += wire(x+",558 "+x+","+botLane[i], PHC[i], "MOTOR", gate+' data-live-any="'+star+" "+delta+'"')
       + wire(x+","+botLane[i]+" "+x+",722", PHC[i]+" pdim", star, gate+' data-live-coil="'+star+'"');
   });
-  // K3 DELTA di kanan: kutub W1-V2, V1-U2, U1-W2. Lane atas dan bawah
+  // K3 DELTA di kanan: kutub W1-V2, V1-U2, U1-W2. Nomor ikut pasangan
+  // gambar lama/Mode Bebas (U1-W2 = 1-2, V1-U2 = 3-4, W1-V2 = 5-6),
+  // bukan urutan posisi, jadi kabel yang disontek tetap satu kutub.
+  // Lane atas dan bawah
   // bertangga supaya tidak ada kabel Delta yang menyilang kabel Delta.
   const poles=[
-    {pair:"W1–V2", ph:2, topX:500, topY:398, botX:370, botY:602, x:678},
-    {pair:"V1–U2", ph:1, topX:370, topY:370, botX:240, botY:630, x:762},
-    {pair:"U1–W2", ph:0, topX:240, topY:342, botX:500, botY:658, x:846},
+    {pair:"W1–V2", n:5, ph:2, topX:500, topY:398, botX:370, botY:602, x:678},
+    {pair:"V1–U2", n:3, ph:1, topX:370, topY:370, botX:240, botY:630, x:762},
+    {pair:"U1–W2", n:1, ph:0, topX:240, topY:342, botX:500, botY:658, x:846},
   ];
   poles.forEach((q,i)=>{
     const at=gate+' data-live-coil="'+delta+'"';
     s += wire(q.topX+","+q.topY+" "+q.x+","+q.topY+" "+q.x+",488", PHC[q.ph]+" pdim", delta, at, true)
       + wire(q.x+",532 "+q.x+","+q.botY+" "+q.botX+","+q.botY, PHC[q.ph]+" pdim", delta, at, true)
-      + blade("dpb-delta-"+i, delta, q.x, 488, 532, 'data-blade-coil="'+delta+'"')
+      + blade("dpb-delta-"+i, delta, q.x, 488, 532, 'data-blade-coil="'+delta+'"') + nums(q.x, 488, 532, q.n, delta)
       + '<text class="pbook-pair" x="'+q.x+'" y="554">'+q.pair+'</text>';
   });
   s += '<text data-ref="'+delta+'" x="762" y="470" text-anchor="middle" style="font-size:20px;font-weight:900;paint-order:stroke;stroke:#fbf7ec;stroke-width:5px" fill="'+color(delta)+'">'+delta+' · DELTA Δ</text>';
@@ -3561,7 +3572,7 @@ function pStarDeltaBook(c, p){
   cols.forEach((x,i)=>{
     const at=gate+' data-live-coil="'+star+'"';
     s += wire(x+",768 "+x+",812", PHC[i]+" pdim", star, at)
-      + blade("dpb-star-"+i, star, x, 722, 768, 'data-blade-coil="'+star+'"');
+      + blade("dpb-star-"+i, star, x, 722, 768, 'data-blade-coil="'+star+'"') + nums(x, 722, 768, i*2+1, star);
   });
   s += wire("240,812 500,812", "ph-star pdim", star, 'id="dpw-star" '+gate+' data-live-coil="'+star+'"');
   cols.forEach(x=>{ s += dot(x,812); });
