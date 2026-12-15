@@ -430,8 +430,6 @@ h1{color:#f2ead9}
 .free-viewbtn.undo{font-size:13px}
 .free-viewbtn:disabled{opacity:.38;cursor:default;transform:none}
 #freeZoomPct{font-weight:900;font-size:13px;min-width:56px;text-align:center;color:#f0deb8}
-.free-save{font-size:12px;font-weight:800;color:#9fc7ae;white-space:nowrap}
-.free-save:empty{display:none}
 #freeNetBar:empty{display:none}
 #freeNetBar{margin:2px 0 10px;padding:10px 13px;border-radius:12px;background:rgba(217,119,6,.13);
   border:1px solid rgba(217,119,6,.55);color:#fde3bd;font-size:14px;font-weight:700;line-height:1.55}
@@ -562,7 +560,6 @@ h1{color:#f2ead9}
           <div class="free-canvas-col">
             <div class="free-viewbar">
               <span class="free-note">Seret komponen &bull; tarik dari titik buat kabel &bull; klik kabel buat lihat sambungannya &bull; geser area kosong buat pan &bull; cubit buat zoom &bull; rel 2–12 titik: klik rel lalu +/&minus;</span>
-              <span class="free-save" id="freeSaveState" aria-live="polite"></span>
               <button class="free-viewbtn undo" id="freeUndoBtn" onclick="freeUndo()" disabled>&#8630; Undo</button>
               <button class="free-viewbtn" onclick="freeZoomBtn(-1)" aria-label="Perkecil tampilan">&minus;</button>
               <span id="freeZoomPct">100%</span>
@@ -1056,7 +1053,7 @@ const freeCircuit = {
   remember:"<b>Susun dulu, kabel rapi, baru tekan START. Satu kabel salah, motor tidak jalan.</b>",
   wiring:[
     "Klik tombol palette untuk menambah komponen — komponen muncul di kanvas.",
-    "Susun daya: R/S/T → MCB → Kontak Utama → TOR → Motor. Komponen terpilih bisa diputar 90° dengan tombol oranye PUTAR di atasnya atau tombol R; tulisannya tetap tegak.",
+    "Susun daya: R/S/T → MCB → Kontak Utama → TOR → Motor. MCB berlabel R S T (sumber), TOR berlabel U V W (jalur ke motor; untuk Star-Delta teruskan ke U1/V1/W1), kontak utama cukup nomor 1–6. Komponen terpilih bisa diputar 90° dengan tombol oranye PUTAR di atasnya atau tombol R; tulisannya tetap tegak.",
     "Tarik dari titik terminal ke titik tujuan — titik yang akan nempel menyala dan namanya muncul, jadi tidak nebak. Bisa juga klik-klik.",
     "Klik kabel buat menyorot seluruh sambungannya, lalu Hapus kabel kalau salah. Ada Undo. Komponen salah tinggal klik lalu × merah, tombol Hapus, atau Delete.",
     "Star-Delta tanpa bus: K1 1–2/3–4/5–6 lewat TOR ke U1/V1/W1; U2→1 K2, V2→3 K2, W2→5 K2, lalu 2/4/6 K2 ke Titik bintang Y; K3 1–2=U1–W2, 3–4=V1–U2, 5–6=W1–V2. Kontrol: L → TOR 95–96 → STOP → START/satu NO K1 13–14 → rel 14; rel 14 pakai SATU Rel sambung (klik relnya lalu +/−, atur 2–12 titik; rel 14 perlu 6 titik, semua jadi satu, PUTAR buat mendatar/vertikal) ke A1 K1, 2 timer, dan common C kedua kontak timer; C–NC → NC K3 → A1 K2; C–NO → NC K2 → A1 K3; A2 semua + 7 timer → N. Checklist memeriksa daftar kabel ini persis.",
@@ -1144,115 +1141,6 @@ let free = {
   reach:{L:new Set(), N:new Set(), R:new Set(), S:new Set(), T:new Set()},
   pressed:{}, selected:null, selectedWire:null, hoverWire:null, msg:"", pendingTerm:null, nextId:1, nextWire:1,
 };
-/* Autosave Mode Bebas: hanya rangkaian yang disimpan, bukan keadaan
-   simulasi. Refresh selalu mulai mati (running/timer/tombol kosong),
-   tetapi komponen dan kabel kembali persis. Serializer ini dipanggil
-   dari freeRender dan hanya menulis bila isi rangkaian benar-benar
-   berubah, jadi tambah/hapus/geser/putar/resize/ref/MCB/delay/rel/
-   kabel/Undo/preset tidak ada jalur yang kelewatan, sedangkan tick
-   simulasi dan pilihan komponen tidak menulis berulang-ulang. */
-const FREE_AUTOSAVE_KEY = "rangkaian-motor-trainer:mode-bebas";
-let freeAutosaveLast = null;
-function freeSaveIndicator(t){
-  const el = document.getElementById("freeSaveState");
-  if(el && el.textContent !== t) el.textContent = t;
-}
-function freeAutosaveData(){
-  return JSON.stringify({
-    version:1, delay:free.delay, nextId:free.nextId, nextWire:free.nextWire,
-    comps:free.comps.filter(c=>!c.fixed).map(c=>{
-      const d = {id:c.id, type:c.type, x:c.x, y:c.y, on:!!c.on,
-        scale:freeScale(c), rot:freeRot(c)};
-      if(c.ref) d.ref = c.ref;
-      if(c.type==="junction") d.points = c.terms.length;
-      return d;
-    }),
-    wires:free.wires.map(w=>({id:w.id, a:{c:w.a.c,t:w.a.t}, b:{c:w.b.c,t:w.b.t}})),
-  });
-}
-function freeAutosave(){
-  let data;
-  try{ data = freeAutosaveData(); }catch(_){ return; }
-  if(data === freeAutosaveLast) return;
-  freeAutosaveLast = data;
-  try{
-    localStorage.setItem(FREE_AUTOSAVE_KEY, data);
-    freeSaveIndicator("✓ tersimpan otomatis");
-  }catch(_){
-    freeSaveIndicator("autosave tidak tersedia");
-  }
-}
-function freeForgetAutosave(){
-  try{ localStorage.removeItem(FREE_AUTOSAVE_KEY); }catch(_){}
-  // Keadaan kosong sesudah Bersihkan jangan langsung ditulis lagi oleh
-  // render berikutnya; perubahan nyata pertama akan menyimpan lagi.
-  freeAutosaveLast = freeAutosaveData();
-  freeSaveIndicator("simpanan dihapus");
-}
-function freeRestoreAutosave(){
-  const empty = freeAutosaveData();
-  freeAutosaveLast = empty;
-  let raw = null;
-  try{ raw = localStorage.getItem(FREE_AUTOSAVE_KEY); }catch(_){ return; }
-  if(!raw) return;
-  let d;
-  try{ d = JSON.parse(raw); }catch(_){
-    try{ localStorage.removeItem(FREE_AUTOSAVE_KEY); }catch(__){}
-    return;
-  }
-  // Versi tak dikenal dibiarkan saja sampai pengguna mengubah kanvas;
-  // bentuk yang jelas rusak juga tidak boleh menghentikan halaman.
-  if(!d || d.version!==1 || !Array.isArray(d.comps) || !Array.isArray(d.wires)) return;
-  const finite = v=> typeof v==="number" && Number.isFinite(v);
-  const clamp = (v,lo,hi)=> Math.max(lo, Math.min(hi, v));
-  const ids = new Set(), comps = [];
-  let timerSeen = false;
-  d.comps.forEach(c=>{
-    if(!c || typeof c.id!=="string" || !/^f[1-9]\d*$/.test(c.id) || ids.has(c.id)) return;
-    if(!FREE_TYPES[c.type] || c.type==="src" || !finite(c.x) || !finite(c.y)) return;
-    if(c.type==="timer"){ if(timerSeen) return; timerSeen = true; }
-    ids.add(c.id);
-    const out = {id:c.id, type:c.type, x:c.x, y:c.y,
-      on:c.type==="mcb" ? c.on!==false : false,
-      scale:finite(c.scale) ? clamp(Math.round(c.scale*100)/100,0.6,1.8) : 1,
-      rot:[0,90,180,270].includes(c.rot) ? c.rot : 0};
-    if(c.type==="start") out.ref = c.ref==="S2" ? "S2" : "S1";
-    else if(["coil","main","no","nc"].includes(c.type))
-      out.ref = ["K1","K2","K3","K4"].includes(c.ref) ? c.ref : "K1";
-    if(c.type==="junction"){
-      const n = Number.isInteger(c.points) ? clamp(c.points,2,12) : 4;
-      out.terms = Array.from({length:n},(_,i)=>({k:"J"+(i+1), dx:35+i*90, dy:30}));
-    } else out.terms = FREE_TYPES[c.type].terms.map(t=>({...t}));
-    freeClamp(out);
-    comps.push(out);
-  });
-  free.comps = freeSources().concat(comps);
-  const termOk = e=>{
-    if(!e || typeof e.c!=="string" || typeof e.t!=="string") return false;
-    const c = freeComp(e.c);
-    return !!c && c.terms.some(t=>t.k===e.t);
-  };
-  const wireIds = new Set(), pairs = new Set(), wires = [];
-  d.wires.forEach(w=>{
-    if(!w || typeof w.id!=="string" || !/^w[1-9]\d*$/.test(w.id) || wireIds.has(w.id)) return;
-    if(!termOk(w.a) || !termOk(w.b)) return;
-    const a=w.a.c+":"+w.a.t, b=w.b.c+":"+w.b.t;
-    if(a===b) return;
-    const pair = [a,b].sort().join("|");
-    if(pairs.has(pair)) return;
-    wireIds.add(w.id); pairs.add(pair);
-    wires.push({id:w.id, a:{c:w.a.c,t:w.a.t}, b:{c:w.b.c,t:w.b.t}});
-  });
-  free.wires = wires;
-  free.delay = Number.isInteger(d.delay) ? clamp(d.delay,1,60) : 4;
-  const maxNum = (items,prefix)=> items.reduce((m,c)=>Math.max(m,+c.id.slice(prefix.length)||0),0);
-  free.nextId = Math.max(Number.isInteger(d.nextId)?d.nextId:1, maxNum(comps,"f")+1);
-  free.nextWire = Math.max(Number.isInteger(d.nextWire)?d.nextWire:1, maxNum(wires,"w")+1);
-  free.running = false; free.timer = {elapsed:0, done:false}; free.pressed = {};
-  free.selected = null; free.selectedWire = null; free.hoverWire = null; free.pendingTerm = null;
-  freeAutosaveLast = freeAutosaveData();
-  if(comps.length || wires.length) freeSaveIndicator("✓ tersimpan otomatis");
-}
 /* Suara Mode Bebas dibuat langsung dengan Web Audio: timer tik-tik,
    lampu bip-bip, motor dengung listrik. Audio baru dibuka setelah
    klik pengguna, sesuai aturan browser. */
@@ -1578,6 +1466,10 @@ function freeInternalGroups(c){
   return [];
 }
 const FREE_MAIN_NUM = {R1:"1",R2:"2",S1:"3",S2:"4",T1:"5",T2:"6"};
+// ID internal TOR tetap R1/R2 dst. untuk logika dan checklist, tetapi
+// yang dilihat pengguna adalah jalur motor U/V/W. Fasa yang lewat
+// jalur U/W memang bisa bertukar pada Forward-Reverse.
+const FREE_TOR_LANE = {R:"U", S:"V", T:"W"};
 function freeTermName(key){
   const i = key.indexOf(":"), c = freeComp(key.slice(0,i)), k = key.slice(i+1);
   if(!c) return key;
@@ -1586,7 +1478,8 @@ function freeTermName(key){
   if(c.type==="starpoint") return "Titik bintang Y";
   if(c.type==="junction") return "Rel sambung titik "+k.slice(1);
   if(c.type==="main") return c.ref+" kontak utama terminal "+FREE_MAIN_NUM[k];
-  if(c.type==="mcb" || c.type==="tor") return freeCompName(c)+" "+k[0]+" "+(k[1]==="1"?"masuk":"keluar");
+  if(c.type==="mcb") return "MCB "+k[0]+" "+(k[1]==="1"?"masuk":"keluar");
+  if(c.type==="tor") return "TOR "+FREE_TOR_LANE[k[0]]+" "+(k[1]==="1"?"masuk":"keluar");
   if(c.type==="no") return "NO "+c.ref+" terminal "+(k==="a"?"13":"14");
   if(c.type==="nc") return "NC "+c.ref+" terminal "+(k==="a"?"21":"22");
   if(c.type==="tno") return "Timer KT terminal "+(k==="a"?"C (common)":"NO");
@@ -1610,12 +1503,13 @@ function freeTransform(c){
 }
 const FREE_PHASE_COLOR = {R:"#c23327", S:"#9a7608", T:"#1f6f9f"};
 function freePhaseOf(c, k){
-  // Kontak utama sengaja TIDAK: K2/K3 Star-Delta dan K2 Forward-Reverse
-  // bukan baris R/S/T. Yang tetap di sana nomor terminal 1-2/3-4/5-6.
-  return (c.type==="mcb" || c.type==="tor") && /^[RST][12]$/.test(k) ? k[0] : null;
+  // Kontak utama dan TOR sengaja TIDAK: fungsi kontak berubah, dan
+  // fasa pada jalur U/W TOR bisa bertukar saat Forward-Reverse.
+  // Warna fasa hanya untuk MCB di sisi sumber.
+  return c.type==="mcb" && /^[RST][12]$/.test(k) ? k[0] : null;
 }
 function freePhaseLabels(){
-  // R/S/T kecil di kanan terminal atas MCB/TOR saja.
+  // R/S/T kecil di kanan terminal atas MCB saja.
   return [65,195,325].map((x,i)=>{
     const ph = "RST"[i];
     return '<text class="fphase-lbl" data-phase="'+ph+'" x="'+(x+11)+'" y="13" fill="'+FREE_PHASE_COLOR[ph]+'">'+ph+'</text>';
@@ -1754,6 +1648,11 @@ function freeTermLayerSVG(uf, hlRoot){
       s += freeUprightText(c, '<g transform="'+freeTransform(c)+'">'
         + cols.map((x,i)=>'<text class="psd-term" x="'+(x+11)+'" y="16" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U1","V1","W1"][i]+'</text>'
           + '<text class="psd-term" x="'+(x+11)+'" y="188" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U2","V2","W2"][i]+'</text>').join("") + '</g>');
+    } else if(c.type==="tor"){
+      const cols=[65,195,325];
+      s += freeUprightText(c, '<g transform="'+freeTransform(c)+'">'
+        + cols.map((x,i)=>'<text class="psd-term" data-tor-lane="'+["U","V","W"][i]+'" x="'+(x+15)+'" y="14" text-anchor="middle" style="font-size:19px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U","V","W"][i]+'</text>'
+          + '<text class="psd-term" data-tor-lane="'+["U","V","W"][i]+'" x="'+(x+15)+'" y="90" text-anchor="middle" style="font-size:19px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U","V","W"][i]+'</text>').join("") + '</g>');
     } else if(c.type==="junction"){
       s += freeUprightText(c, '<g transform="'+freeTransform(c)+'"><text x="'+(freeDims(c).w/2)+'" y="13" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:5px">rel sambung \u00b7 semua titik jadi satu</text></g>');
     } else if(c.type==="main"){
@@ -1849,7 +1748,7 @@ function freeCompSVG(c){
     g += '<rect class="pbox" x="0" y="18" width="390" height="56" rx="10"'
       + (c.type==="mcb" ? ' style="fill:'+(c.on?"#eef7ef":"#e8e4da")+'"' : '')+'/>';
     cols.forEach((x,i)=>{
-      const col=FREE_PHASE_COLOR["RST"[i]];
+      const col=c.type==="mcb" ? FREE_PHASE_COLOR["RST"[i]] : "#475569";
       g += '<line x1="'+x+'" y1="18" x2="'+x+'" y2="74" stroke="'+col+'" stroke-width="3.5"'
         + (c.type==="mcb" && !c.on ? ' stroke-dasharray="5 7" opacity=".45"' : '')+'/>';
     });
@@ -1857,7 +1756,7 @@ function freeCompSVG(c){
       + (c.type==="mcb"
         ? '<text x="260" y="53" text-anchor="middle" style="font-size:16px;font-weight:900;fill:'+(c.on?"#16a34a":"#dc2626")+'">'+(c.on?"ON":"OFF")+'</text>'
         : '<text class="pbox-s" x="260" y="51">beban lebih</text>')
-      + freePhaseLabels();
+      + (c.type==="mcb" ? freePhaseLabels() : '');
   } else if(c.type==="main"){
     const col = FREE_COIL_COLOR[c.ref] || "#334155";
     const closed = !!free.coils[c.ref];
@@ -2519,8 +2418,6 @@ function freeRender(){
   updateSoundButtons();
   const hasKT = free.comps.some(c=>c.type==="timer"||c.type==="tno"||c.type==="tnc");
   document.getElementById("freeTimerRow").style.display = hasKT ? "flex" : "none";
-  const delayInput = document.getElementById("freeDelay");
-  if(delayInput && document.activeElement!==delayInput) delayInput.value = free.delay;
   updateTimerBadge(hasKT ? {id:"KT", elapsed:free.timer.elapsed, delay:free.delay,
     running:!!free.coils["KT"] && !free.timer.done, done:free.timer.done && !!free.coils["KT"]} : null);
   // Bar komponen terpilih. Hanya ditulis kalau isinya berubah: menulis
@@ -2563,7 +2460,7 @@ function freeRender(){
   if(netHTML !== freeNetHTML){ freeNetHTML = netHTML; document.getElementById("freeNetBar").innerHTML = netHTML; }
   const checkHTML = freeChecklistHTML();
   if(checkHTML !== freeCheckHTML){ freeCheckHTML = checkHTML; document.getElementById("freeCheck").innerHTML = checkHTML; }
-  freeUpdateZoomPct(); freeUpdateUndoBtn(); freeAutosave();
+  freeUpdateZoomPct(); freeUpdateUndoBtn();
 }
 function freeRunningMotors(){
   return Object.keys(free.motorOn).filter(id=>free.motorOn[id]);
@@ -3025,7 +2922,6 @@ function freeClear(){
   free.comps = freeSources(); free.wires = []; free.selected = null; free.selectedWire=null; free.hoverWire=null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
   free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.motorMode = {}; free.motorNote = {}; free.starFlowRoots = new Set(); free.lampOn = {}; free.pressed = {};
-  freeForgetAutosave();
   freeSyncSound(); freeRender();
 }
 function freePlace(type, x, y, ref){
@@ -4232,7 +4128,6 @@ document.getElementById("focusBtn").addEventListener("click", ()=>{
   b.classList.toggle("off", !focusOn);
   render();
 });
-freeRestoreAutosave();
 freeInitCanvas();
 switchTo(0);
 setInterval(()=>{ if(cur().id==="bebas"){ freeTick(0.1); } else { evaluate(); updateTimers(0.1); evaluate(); render(); } }, 100);
