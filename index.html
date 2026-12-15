@@ -1566,11 +1566,19 @@ function freeHandleSVG(c){
   const above = P.y < b.y;
   const stemX = Math.max(P.x+16, Math.min(P.x+pw-16, b.x+b.w/2));
   // x dan resize di dua sudut berbeda yang paling sepi terminal.
+  // Khusus rel, kedua lingkaran ikut dijepit ke tampilan terlihat
+  // (bukan kanvas penuh) dan dijauhkan dari panel, jadi x utuh juga
+  // saat rel lahir/bertambah titik di dekat tepi kanan.
   const corners = [
     {x:b.x+b.w+22, y:b.y-22}, {x:b.x-22, y:b.y-22},
     {x:b.x+b.w+22, y:b.y+b.h+22}, {x:b.x-22, y:b.y+b.h+22},
-  ].map(q=>({x:Math.max(16,Math.min(FREE_W-16,q.x)), y:Math.max(16,Math.min(FREE_H-16,q.y))}));
-  const ranked = corners.map((q,i)=>({q,i,n:bad(q.x-14,q.y-14,28,28)})).sort((m,n)=>m.n-n.n || m.i-n.i);
+  ].map(q=>isRel
+    ? {x:clampAxis(q.x, lim.x+17, lim.r-17), y:clampAxis(q.y, lim.y+17, lim.b-17)}
+    : {x:Math.max(16,Math.min(FREE_W-16,q.x)), y:Math.max(16,Math.min(FREE_H-16,q.y))});
+  const handleBad = q=> bad(q.x-14,q.y-14,28,28)
+    + (isRel && q.x+14>P.x && q.x-14<P.x+pw && q.y+14>P.y && q.y-14<P.y+ph ? 100 : 0)
+    + (isRel && q.x>b.x-14 && q.x<b.x+b.w+14 && q.y>b.y-14 && q.y<b.y+b.h+14 ? 10 : 0);
+  const ranked = corners.map((q,i)=>({q,i,n:handleBad(q)})).sort((m,n)=>m.n-n.n || m.i-n.i);
   const del = ranked[0].q, res = (ranked.find(r=>Math.hypot(r.q.x-del.x,r.q.y-del.y)>40) || ranked[1]).q;
   const n = c.terms.length;
   const controls = isRel
