@@ -230,6 +230,13 @@ body.free-mode .steps-panel{display:none}
 .frotate:hover rect{fill:#d97706}
 .frotate text{fill:#1a1200;font-size:20px;font-weight:900;letter-spacing:.5px;text-anchor:middle;pointer-events:none}
 .frotate-stem{stroke:#f59e0b;stroke-width:3;stroke-dasharray:4 4;pointer-events:none}
+.frelbtn{cursor:pointer}
+.frelbtn rect{fill:#22302a;stroke:#fff;stroke-width:3;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.frelbtn:hover rect{fill:#33463c}
+.frelbtn text{fill:#f2ead9;font-size:18px;font-weight:900;text-anchor:middle;pointer-events:none}
+.frelbtn.off{opacity:.38}
+.frelcount rect{fill:#fbf7ec;stroke:#22302a;stroke-width:3}
+.frelcount text{fill:#22302a;font-size:17px;font-weight:900;text-anchor:middle;pointer-events:none}
 .fresize{cursor:nwse-resize}
 .fresize circle{fill:#22302a;stroke:#c7a15a;stroke-width:2.5;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
 .fresize:hover circle{fill:#c7a15a}
@@ -542,7 +549,7 @@ h1{color:#f2ead9}
             <button class="free-pal" onclick="freeAdd('starpoint')">Titik bintang Y</button>
           </div>
           <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('junction')">Rel sambung</button>
+            <button class="free-pal" onclick="freeAdd('junction')">Rel sambung 2–12</button>
           </div>
         </div>
         <div class="free-timer-row" id="freeTimerRow" style="display:none">
@@ -552,7 +559,7 @@ h1{color:#f2ead9}
         <div class="free-workspace">
           <div class="free-canvas-col">
             <div class="free-viewbar">
-              <span class="free-note">Seret komponen &bull; tarik dari titik buat kabel &bull; klik kabel buat lihat sambungannya &bull; geser area kosong buat pan &bull; cubit buat zoom</span>
+              <span class="free-note">Seret komponen &bull; tarik dari titik buat kabel &bull; klik kabel buat lihat sambungannya &bull; geser area kosong buat pan &bull; cubit buat zoom &bull; rel 2–12 titik: klik rel lalu +/&minus;</span>
               <button class="free-viewbtn undo" id="freeUndoBtn" onclick="freeUndo()" disabled>&#8630; Undo</button>
               <button class="free-viewbtn" onclick="freeZoomBtn(-1)" aria-label="Perkecil tampilan">&minus;</button>
               <span id="freeZoomPct">100%</span>
@@ -1049,7 +1056,7 @@ const freeCircuit = {
     "Susun daya: R/S/T → MCB → Kontak Utama → TOR → Motor. Komponen terpilih bisa diputar 90° dengan tombol oranye PUTAR di atasnya atau tombol R; tulisannya tetap tegak.",
     "Tarik dari titik terminal ke titik tujuan — titik yang akan nempel menyala dan namanya muncul, jadi tidak nebak. Bisa juga klik-klik.",
     "Klik kabel buat menyorot seluruh sambungannya, lalu Hapus kabel kalau salah. Ada Undo. Komponen salah tinggal klik lalu × merah, tombol Hapus, atau Delete.",
-    "Star-Delta tanpa bus: K1 1–2/3–4/5–6 lewat TOR ke U1/V1/W1; U2→1 K2, V2→3 K2, W2→5 K2, lalu 2/4/6 K2 ke Titik bintang Y; K3 1–2=U1–W2, 3–4=V1–U2, 5–6=W1–V2. Kontrol: L → TOR 95–96 → STOP → START/satu NO K1 13–14 → rel 14; rel 14 pakai SATU Rel sambung (garis lurus 8 titik, semua jadi satu) ke A1 K1, 2 timer, dan common C kedua kontak timer; C–NC → NC K3 → A1 K2; C–NO → NC K2 → A1 K3; A2 semua + 7 timer → N. Checklist memeriksa daftar kabel ini persis.",
+    "Star-Delta tanpa bus: K1 1–2/3–4/5–6 lewat TOR ke U1/V1/W1; U2→1 K2, V2→3 K2, W2→5 K2, lalu 2/4/6 K2 ke Titik bintang Y; K3 1–2=U1–W2, 3–4=V1–U2, 5–6=W1–V2. Kontrol: L → TOR 95–96 → STOP → START/satu NO K1 13–14 → rel 14; rel 14 pakai SATU Rel sambung (klik relnya lalu +/−, atur 2–12 titik; rel 14 perlu 6 titik, semua jadi satu, PUTAR buat mendatar/vertikal) ke A1 K1, 2 timer, dan common C kedua kontak timer; C–NC → NC K3 → A1 K2; C–NO → NC K2 → A1 K3; A2 semua + 7 timer → N. Checklist memeriksa daftar kabel ini persis.",
     "Tekan tombol START langsung di kanvas untuk mencoba rangkaiannya; simulasi nyala sendiri.",
   ],
   phase:()=>0,
@@ -1103,9 +1110,10 @@ const FREE_TYPES = {
   starpoint:{w:280,h:80, terms:[{k:"Y1",dx:40,dy:46},{k:"Y2",dx:90,dy:46},{k:"Y3",dx:140,dy:46},{k:"Y4",dx:190,dy:46},{k:"Y5",dx:240,dy:46}]},
   // Rel sambung seperti rel 14 K1 di contoh kontrol: satu garis kabel
   // lurus mendatar dengan titik cabang hitam di sepanjang garis, kabel
-  // turun/naik vertikal dari titik itu. 8 titik satu net, jadi rel 14
-  // yang butuh 6 cabang cukup SATU rel, bukan rantai silang 4 arah.
-  junction:{w:700,h:44, terms:[35,125,215,305,395,485,575,665].map((x,i)=>({k:"J"+(i+1),dx:x,dy:30}))},
+  // turun/naik vertikal dari titik itu. Jumlah titik punya pengguna:
+  // mulai 4, bisa diubah sendiri 2-12 lewat +/− saat rel terpilih,
+  // dan PUTAR memilih mendatar/vertikal. Semua titik tetap satu net.
+  junction:{w:340,h:44, terms:[35,125,215,305].map((x,i)=>({k:"J"+(i+1),dx:x,dy:30}))},
   src:{w:0,h:0, terms:[{k:"*",dx:0,dy:0}]},
 };
 const FREE_BUS_NAMES = ["U1","V1","W1","U2","V2","W2"];
@@ -1388,22 +1396,28 @@ async function freeTestSound(){
 }
 function freeScale(c){ return c.scale || 1; }
 function freeRot(c){ return ((c.rot||0)%360+360)%360; }
-function freeCenter(c){
+function freeDims(c){
   const T = FREE_TYPES[c.type] || {w:0,h:0};
+  // Lebar rel mengikuti jumlah titik rel itu sendiri (jarak 90,
+  // margin 35 tiap ujung); komponen lain tetap ukuran tipenya.
+  return c.type==="junction" ? {w:70+Math.max(0,c.terms.length-1)*90, h:T.h} : T;
+}
+function freeCenter(c){
+  const T = freeDims(c);
   const k=freeScale(c); return {x:c.x+T.w*k/2, y:c.y+T.h*k/2};
 }
 function freeLocalToCanvas(c, dx, dy){
   // Satu-satunya rumus posisi komponen: putar titik lokal mengelilingi
   // tengah komponen, lalu skala + geser. SVG memakai transform yang
   // sama persis, jadi titik gambar, kabel, dan snap tidak pernah beda.
-  const T = FREE_TYPES[c.type] || {w:0,h:0}, k = freeScale(c);
+  const T = freeDims(c) || {w:0,h:0}, k = freeScale(c);
   const cx=T.w/2, cy=T.h/2, a=freeRot(c)*Math.PI/180;
   const x=dx-cx, y=dy-cy;
   return {x:c.x+(cx+x*Math.cos(a)-y*Math.sin(a))*k,
           y:c.y+(cy+x*Math.sin(a)+y*Math.cos(a))*k};
 }
 function freeBBox(c){
-  const T = FREE_TYPES[c.type] || {w:0,h:0}, k=freeScale(c), ctr=freeCenter(c);
+  const T = freeDims(c) || {w:0,h:0}, k=freeScale(c), ctr=freeCenter(c);
   const swap = freeRot(c)===90 || freeRot(c)===270;
   const w=(swap?T.h:T.w)*k, h=(swap?T.w:T.h)*k;
   return {x:ctr.x-w/2, y:ctr.y-h/2, w, h};
@@ -1475,7 +1489,7 @@ function freeTermShort(key){
   return freeTermName(key).replace(" terminal ","·").replace(" kontak utama","");
 }
 function freeTransform(c){
-  const T = FREE_TYPES[c.type];
+  const T = freeDims(c);
   return "translate("+c.x+","+c.y+") scale("+freeScale(c)+") rotate("+freeRot(c)+" "+(T.w/2)+" "+(T.h/2)+")";
 }
 const FREE_PHASE_COLOR = {R:"#c23327", S:"#9a7608", T:"#1f6f9f"};
@@ -1523,7 +1537,7 @@ function freeHandleSVG(c){
      komponen sendiri maupun tetangga: tiap kandidat dinilai dari
      terminal yang jatuh di kotaknya. Semua di koordinat kanvas, jadi
      tulisan selalu tegak walau komponen diputar. */
-  const b = freeBBox(c), pw = 124, ph = 44;
+  const b = freeBBox(c), isRel = c.type==="junction", pw = isRel ? 466 : 124, ph = isRel ? 48 : 44;
   const terms = [];
   free.comps.forEach(q=>q.terms.forEach(t=>terms.push(freeLocalToCanvas(q,t.dx,t.dy))));
   const bad = (x,y,w,h)=> terms.filter(q=>q.x>x-8 && q.x<x+w+8 && q.y>y-8 && q.y<y+h+8).length;
@@ -1543,10 +1557,18 @@ function freeHandleSVG(c){
   ].map(q=>({x:Math.max(16,Math.min(FREE_W-16,q.x)), y:Math.max(16,Math.min(FREE_H-16,q.y))}));
   const ranked = corners.map((q,i)=>({q,i,n:bad(q.x-14,q.y-14,28,28)})).sort((m,n)=>m.n-n.n || m.i-n.i);
   const del = ranked[0].q, res = (ranked.find(r=>Math.hypot(r.q.x-del.x,r.q.y-del.y)>40) || ranked[1]).q;
+  const n = c.terms.length;
+  const controls = isRel
+    ? '<g transform="translate('+P.x+','+P.y+')">'
+      + '<g class="frotate" data-rotate="'+c.id+'"><rect width="124" height="48" rx="24"/><text x="62" y="31">\u21bb PUTAR</text></g>'
+      + '<g class="frelbtn'+(n<=2?' off':'')+'" data-rel-delta="-1" data-rel-id="'+c.id+'" transform="translate(134,0)"><rect width="118" height="48" rx="24"/><text x="59" y="31">\u2212 TITIK</text></g>'
+      + '<g class="frelcount" transform="translate(262,0)"><rect width="76" height="48" rx="14"/><text x="38" y="30">'+n+' titik</text></g>'
+      + '<g class="frelbtn'+(n>=12?' off':'')+'" data-rel-delta="1" data-rel-id="'+c.id+'" transform="translate(348,0)"><rect width="118" height="48" rx="24"/><text x="59" y="31">+ TITIK</text></g></g>'
+    : '<g class="frotate" data-rotate="'+c.id+'" transform="translate('+P.x+','+P.y+')">'
+      + '<rect width="'+pw+'" height="'+ph+'" rx="22"/>'
+      + '<text x="'+(pw/2)+'" y="'+(ph/2+7)+'">\u21bb PUTAR</text></g>';
   return '<line class="frotate-stem" x1="'+stemX+'" y1="'+(above?P.y+ph:b.y+b.h)+'" x2="'+stemX+'" y2="'+(above?b.y:P.y)+'"/>'
-    + '<g class="frotate" data-rotate="'+c.id+'" transform="translate('+P.x+','+P.y+')">'
-    + '<rect width="'+pw+'" height="'+ph+'" rx="22"/>'
-    + '<text x="'+(pw/2)+'" y="'+(ph/2+7)+'">\u21bb PUTAR</text></g>'
+    + controls
     + '<g class="fdelete" data-delete="'+c.id+'" transform="translate('+del.x+','+del.y+')">'
     + '<circle r="13" fill="transparent"/><circle r="12"/><text y="6" style="font-size:18px">\u00d7</text></g>'
     + '<g class="fresize" data-resize="'+c.id+'" transform="translate('+res.x+','+res.y+')">'
@@ -1597,7 +1619,7 @@ function freeTermLayerSVG(uf, hlRoot){
       s += freeUprightText(c, '<g transform="'+freeTransform(c)+'">'
         + cols.map((x,i)=>'<text class="psd-term" x="'+(x-8)+'" y="194" text-anchor="end" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+names[i]+'</text>').join("") + '</g>');
     } else if(c.type==="junction"){
-      s += freeUprightText(c, '<g transform="'+freeTransform(c)+'"><text x="350" y="13" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:5px">rel sambung \u00b7 semua titik jadi satu</text></g>');
+      s += freeUprightText(c, '<g transform="'+freeTransform(c)+'"><text x="'+(freeDims(c).w/2)+'" y="13" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:5px">rel sambung \u00b7 semua titik jadi satu</text></g>');
     } else if(c.type==="main"){
       const b=freeBBox(c);
       s += '<text class="fpower-lbl" x="'+(b.x+b.w/2)+'" y="'+(b.y-8)+'" style="paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+c.ref+' · kontak utama · '+(free.coils[c.ref]?"ON":"OFF")+'</text>';
@@ -1618,7 +1640,7 @@ function freeUprightText(c, svg){
   });
 }
 function freeCompSVG(c){
-  const T = FREE_TYPES[c.type];
+  const T = freeDims(c);
   if(c.type==="src"){
     if(c.label==="L" || c.label==="N"){
       const isL = c.label==="L", end = FREE_W-55;
@@ -1771,7 +1793,7 @@ function freeCompSVG(c){
   } else if(c.type==="junction"){
     // Persis rasa contoh: satu garis kabel lurus, titik hitamnya
     // digambar lapisan terminal. Tanpa kotak, tanpa silang.
-    g += '<line x1="8" y1="30" x2="692" y2="30" stroke="#46564d" stroke-width="4" stroke-linecap="round"/>';
+    g += '<line x1="8" y1="30" x2="'+(T.w-8)+'" y2="30" stroke="#46564d" stroke-width="4" stroke-linecap="round"/>';
   } else if(c.type==="lampu"){
     const on = !!free.lampOn[c.id];
     const flash = on && Date.now()%650 < 180;
@@ -1810,7 +1832,7 @@ function freeWireRoute(w,a,b){
   // lebih panjang mengambil jalur lebih luar, jadi tiga jumper Delta
   // tidak menumpuk jadi satu garis yang terlihat korslet.
   if(w.a.c!==w.b.c) return freeWirePts(a,b);
-  const c = freeComp(w.a.c), T = c && FREE_TYPES[c.type];
+  const c = freeComp(w.a.c), T = c && freeDims(c);
   const ta = c && c.terms.find(t=>t.k===w.a.t), tb = c && c.terms.find(t=>t.k===w.b.t);
   if(!c || !T || !ta || !tb) return freeWirePts(a,b);
   const W=T.w, H=T.h, A={x:ta.dx,y:ta.dy}, B={x:tb.dx,y:tb.dy};
@@ -1861,7 +1883,7 @@ let freeRouteCache = {sig:"", routes:{}};
 function freeTermDir(c, t){
   if(c.type==="src") return c.label==="L" ? {x:0,y:1} : c.label==="N" ? {x:0,y:-1} : {x:1,y:0};
   if(["bus6","starpoint","junction"].includes(c.type)) return {x:0,y:0};
-  const T = FREE_TYPES[c.type];
+  const T = freeDims(c);
   let d = t.dx<=0 ? {x:-1,y:0} : t.dx>=T.w ? {x:1,y:0} : t.dy<=0 ? {x:0,y:-1} : t.dy>=T.h ? {x:0,y:1}
     : [[{x:-1,y:0},t.dx],[{x:1,y:0},T.w-t.dx],[{x:0,y:-1},t.dy],[{x:0,y:1},T.h-t.dy]].sort((a,b)=>a[1]-b[1])[0][0];
   const a = freeRot(c)*Math.PI/180;
@@ -1885,7 +1907,7 @@ function freeTermDirs(c, t){
   return [freeTermDir(c,t)];
 }
 function freeRoutes(){
-  const sig = free.comps.map(c=>[c.id,c.type,c.x,c.y,c.rot||0,c.scale||1].join(",")).join(";")
+  const sig = free.comps.map(c=>[c.id,c.type,c.x,c.y,c.rot||0,c.scale||1,c.terms.length].join(",")).join(";")
     + "|" + free.wires.map(w=>w.id+":"+w.a.c+"."+w.a.t+"-"+w.b.c+"."+w.b.t).join(";")
     + (freeInteracting ? "|drag" : "");   // drag: router ringan, persisnya saat dilepas
   if(freeRouteCache.sig===sig) return freeRouteCache.routes;
@@ -2723,7 +2745,7 @@ function freeAdd(type, ref){
   const pos = freeSpawnPos(type, T, ref);
   const c = {id:"f"+(free.nextId++), type, x:pos.x, y:pos.y,
     ref: ref || (type==="start" ? "S1" : (type==="coil"||type==="main"||type==="no"||type==="nc") ? "K1" : undefined),
-    on: type==="mcb", terms: T.terms};
+    on: type==="mcb", terms: T.terms.map(t=>({...t}))};
   free.comps.push(c);
   free.selected = c.id; free.selectedWire = null;
   freeEnsureVisible(c);
@@ -2756,7 +2778,7 @@ function freeSetRef(v){
 }
 function freeSetScale(c, next, keepCenter){
   if(!c || c.fixed) return;
-  const T = FREE_TYPES[c.type], old = freeScale(c);
+  const T = freeDims(c), old = freeScale(c);
   next = Math.max(0.6, Math.min(1.8, Math.round(next*100)/100));
   if(keepCenter){
     c.x -= T.w*(next-old)/2;
@@ -2778,6 +2800,34 @@ function freeRotateSel(){
   freePushUndo();
   c.rot = (freeRot(c)+90)%360;
   freeClamp(c);
+  freeEval(); freeRender();
+}
+function freeChangeRelPoints(id, delta){
+  const c = freeComp(id);
+  if(!c || c.type!=="junction") return;
+  free.selected = c.id; free.selectedWire = null;
+  const n = c.terms.length, next = n + delta;
+  if(next < 2){ freeSetMsg("Rel sambung minimal 2 titik."); freeRender(); return; }
+  if(next > 12){ freeSetMsg("Rel sambung maksimal 12 titik."); freeRender(); return; }
+  if(delta < 0){
+    const last = c.terms[n-1].k;
+    if(free.wires.some(w=>(w.a.c===c.id&&w.a.t===last)||(w.b.c===c.id&&w.b.t===last))
+       || free.pendingTerm===c.id+":"+last){
+      freeSetMsg("Titik terakhir masih ada kabelnya — lepas kabelnya dulu.");
+      freeRender(); return;
+    }
+  }
+  freePushUndo();
+  // Titik pertama jadi jangkar: garis memanjang/memendek dari ujung
+  // satunya, jadi posisi dan kabel titik lama tidak lompat — termasuk
+  // saat rel lagi vertikal.
+  const before = freeLocalToCanvas(c, c.terms[0].dx, c.terms[0].dy);
+  c.terms = Array.from({length:next},(_,i)=>({k:"J"+(i+1), dx:35+i*90, dy:30}));
+  const after = freeLocalToCanvas(c, c.terms[0].dx, c.terms[0].dy);
+  c.x = Math.round(c.x + before.x - after.x);
+  c.y = Math.round(c.y + before.y - after.y);
+  freeClamp(c);
+  freeSetMsg("Rel sambung sekarang "+next+" titik.");
   freeEval(); freeRender();
 }
 function freeDelSel(){
@@ -2825,7 +2875,7 @@ function freeClear(){
   freeSyncSound(); freeRender();
 }
 function freePlace(type, x, y, ref){
-  const c = {id:"f"+(free.nextId++), type, x, y, ref:ref, on: type==="mcb", terms: FREE_TYPES[type].terms};
+  const c = {id:"f"+(free.nextId++), type, x, y, ref:ref, on: type==="mcb", terms: FREE_TYPES[type].terms.map(t=>({...t}))};
   free.comps.push(c);
   return c;
 }
@@ -2968,7 +3018,7 @@ function freeInitCanvas(){
     if(drag.kind==="resize"){
       freeInteracting = true;
       const c = freeComp(drag.id); if(!c) return;
-      const T = FREE_TYPES[c.type], ctr = freeCenter(c);
+      const T = freeDims(c), ctr = freeCenter(c);
       const base = Math.hypot(T.w/2+20, T.h/2+20);
       freeSetScale(c, Math.hypot(p.x-ctr.x, p.y-ctr.y)/base, true);
       freeRender();
@@ -3024,6 +3074,8 @@ function freeInitCanvas(){
     const base = {pid:e.pointerId, type:e.pointerType, cx0:e.clientX, cy0:e.clientY,
       sx:p.x, sy:p.y, moved:false, thr: e.pointerType==="mouse" ? 5 : 10,
       vx: v ? v.x : 0, vy: v ? v.y : 0, u: v ? v.u : 1};
+    const relEl = e.target.closest ? e.target.closest("[data-rel-delta]") : null;
+    if(relEl){ freeChangeRelPoints(relEl.getAttribute("data-rel-id"), +relEl.getAttribute("data-rel-delta")); return; }
     const rotEl = e.target.closest ? e.target.closest("[data-rotate]") : null;
     if(rotEl){ free.selected = rotEl.getAttribute("data-rotate"); free.selectedWire = null; freeRotateSel(); return; }
     const delEl = e.target.closest ? e.target.closest("[data-delete]") : null;
