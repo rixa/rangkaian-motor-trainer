@@ -356,7 +356,7 @@ h1{color:#f2ead9}
 @media(max-width:700px){.status{flex-wrap:wrap}.timer-badge{min-width:170px}}
 
 /* ===== Mode Bebas HP: zoom + pan, label fasa ===== */
-#freeCanvas{aspect-ratio:1200/720}
+#freeCanvas{aspect-ratio:1800/1240}
 #freeCanvas svg{width:100%;height:100%}
 .free-viewbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .free-viewbar .free-note{flex:1 1 190px}
@@ -382,13 +382,51 @@ h1{color:#f2ead9}
 .psd-lead{stroke:#8a958d;stroke-width:2.5;fill:none}
 @media(max-width:700px){
   /* Kanvas HP dibuat tinggi: yang diperas cuma viewBox-nya (zoom),
-     bukan seluruh 1200x720 ke lebar layar. */
+     bukan seluruh 1800x1240 ke lebar layar. */
   #freeCanvas{aspect-ratio:auto;height:min(66vh,560px)}
   .free-viewbar{justify-content:flex-end}
   .free-viewbar .free-note{flex:1 1 100%}
   .free-selbar .free-pal{min-height:44px;padding:8px 14px;font-size:13px}
   .free-pal{min-height:38px}
 }
+
+/* ===== Mode Bebas terbaca: lane kabel, bus, checklist ===== */
+.free-palette{position:sticky;top:8px;z-index:30;padding:10px;border:1px solid #2e3d36;border-radius:14px;
+  background:linear-gradient(180deg,rgba(26,36,31,.97),rgba(21,30,26,.97));box-shadow:0 14px 30px rgba(0,0,0,.28)}
+.fwire-halo{stroke:#f4eee1;stroke-width:10.5;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.fwire.dim{opacity:.22}.fflow.dim{opacity:.12}
+.fwire.nethl{stroke:#b45309;stroke-width:6.5;opacity:1}
+.fwire.selwire{stroke:#dc2626;stroke-width:7;opacity:1}
+.fjdot{fill:#24322c;stroke:#f4eee1;stroke-width:1.5;pointer-events:none}
+.fnet-ring{fill:none;stroke:#d97706;stroke-width:4;pointer-events:none}
+.fnet-tag{font-size:14px;font-weight:900;fill:#7c2d12;paint-order:stroke;stroke:#f4eee1;stroke-width:5px;pointer-events:none}
+.ftarget-ring{fill:rgba(245,158,11,.20);stroke:#d97706;stroke-width:4.5;pointer-events:none}
+.ftarget-tag{font-size:16px;font-weight:900;fill:#7c2d12;paint-order:stroke;stroke:#fff7e0;stroke-width:6px;pointer-events:none}
+.fbus-frame{fill:rgba(251,247,236,.55);stroke:#8a7a55;stroke-width:2.5;stroke-dasharray:8 5}
+.fbus-rail{stroke:#5c6a61;stroke-width:6;stroke-linecap:round}
+.fbus-lbl{font-size:18px;font-weight:900;fill:#24322c;text-anchor:middle}
+.fbus-title{font-size:13px;font-weight:900;letter-spacing:.12em;fill:#6b5d3a;text-anchor:middle}
+.fstar-bar{stroke:#c46a12;stroke-width:8;stroke-linecap:round}
+.fstar-lbl{font-size:15px;font-weight:900;fill:#9a5208;text-anchor:middle}
+.free-viewbtn.undo{font-size:13px}
+.free-viewbtn:disabled{opacity:.38;cursor:default;transform:none}
+#freeZoomPct{font-weight:900;font-size:13px;min-width:56px;text-align:center;color:#f0deb8}
+#freeNetBar:empty{display:none}
+#freeNetBar{margin:2px 0 10px;padding:10px 13px;border-radius:12px;background:rgba(217,119,6,.13);
+  border:1px solid rgba(217,119,6,.55);color:#fde3bd;font-size:14px;font-weight:700;line-height:1.55}
+#freeNetBar b{color:#fff}
+#freeCheck:empty{display:none}
+#freeCheck{margin:2px 0 12px;padding:13px 14px;border-radius:14px;background:#141d19;border:1px solid #2e3d36}
+#freeCheck h3{margin:0 0 3px;font-size:16px;color:#f2ead9}
+#freeCheck .fcheck-sub{font-size:12.5px;color:#a8b8ae;margin-bottom:10px;line-height:1.5}
+.fcheck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:7px}
+.fcheck-item{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border-radius:10px;
+  background:#1a241f;border:1px solid #2e3d36;font-size:13px;line-height:1.45;color:#ccd6ce;font-weight:700}
+.fcheck-item .ic{flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;background:#27342e;color:#a8b8ae}
+.fcheck-item.ok{border-color:rgba(95,174,135,.55)} .fcheck-item.ok .ic{background:#2e7a5a;color:#fff}
+.fcheck-item.warn{border-color:rgba(217,119,6,.7);color:#fde3bd} .fcheck-item.warn .ic{background:#d97706;color:#fff}
+@media(max-width:700px){.free-palette{top:0;max-height:36vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -487,6 +525,13 @@ h1{color:#f2ead9}
             <button class="free-pal" onclick="freeAdd('motor')">Motor 3 fasa</button>
             <button class="free-pal" onclick="freeAdd('motor6')">Motor 6 terminal</button>
           </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('bus6')">Bus motor 6</button>
+            <button class="free-pal" onclick="freeAdd('starpoint')">Titik bintang Y</button>
+          </div>
+          <div class="free-pal-col">
+            <button class="free-pal" onclick="freeAdd('junction')">Titik sambung</button>
+          </div>
         </div>
         <div class="free-timer-row" id="freeTimerRow" style="display:none">
           <label>Delay timer KT (detik) <input id="freeDelay" type="number" min="1" max="60" value="4" oninput="freeSetDelay(this.value)" onchange="freeSetDelay(this.value)"></label>
@@ -495,13 +540,17 @@ h1{color:#f2ead9}
         <div class="free-workspace">
           <div class="free-canvas-col">
             <div class="free-viewbar">
-              <span class="free-note">HP: seret komponen &bull; geser area kosong buat pan &bull; cubit buat zoom</span>
+              <span class="free-note">Seret komponen &bull; tarik dari titik buat kabel &bull; klik kabel buat lihat sambungannya &bull; geser area kosong buat pan &bull; cubit buat zoom</span>
+              <button class="free-viewbtn undo" id="freeUndoBtn" onclick="freeUndo()" disabled>&#8630; Undo</button>
               <button class="free-viewbtn" onclick="freeZoomBtn(-1)" aria-label="Perkecil tampilan">&minus;</button>
+              <span id="freeZoomPct">100%</span>
               <button class="free-viewbtn fit" onclick="freeFitView()">Pas layar</button>
               <button class="free-viewbtn" onclick="freeZoomBtn(1)" aria-label="Perbesar tampilan">+</button>
             </div>
             <div id="freeCanvas"></div>
             <div class="free-selbar" id="freeSelBar"></div>
+            <div id="freeNetBar"></div>
+            <div id="freeCheck"></div>
           </div>
           <div class="free-controls">
             <div class="free-controls-title">Kontrol</div>
@@ -975,7 +1024,7 @@ const freeCircuit = {
     "Klik tombol di palette untuk menambah komponen ke kanvas.",
     "Drag komponen untuk memindahkannya; pilih komponen lalu “↻ Putar 90°” (atau tekan R) kalau arahnya perlu diputar. Kabel ikut bergerak.",
     "Tarik kabel dari satu titik terminal ke titik lain, atau klik titik pertama lalu titik tujuan.",
-    "Klik kabel untuk menghapusnya. Komponen salah? Klik komponennya, lalu tekan tombol × merah / Hapus / Delete.",
+    "Klik kabel untuk melihat satu sambungan penuh; hapus kabel lewat tombol Hapus kabel. Salah langkah? Tekan Undo. Komponen salah? Klik komponennya, lalu × merah / Hapus / Delete.",
     "Tekan tombol START langsung di kanvas — simulasi nyala sendiri, lalu lihat coil dan motor bekerja.",
   ],
   how:"Kanvas bebas meniru meja kerja nyata: taruh MCB, kontaktor, tombol, timer, TOR dan motor, lalu sambung kabel antar terminal. Simulasinya memakai netlist — coil menyala kalau ada jalur dari L ke A1 dan dari A2 ke N; motor hanya jalan kalau tiap fasa R/S/T sampai ke U/V/W lewat kontak utama kontaktor yang coil-nya ON — sambungan langsung atau bypass tidak dihitung.",
@@ -983,9 +1032,9 @@ const freeCircuit = {
   wiring:[
     "Klik tombol palette untuk menambah komponen — komponen muncul di kanvas.",
     "Susun daya kiri→kanan seperti contoh: R/S/T → MCB → Kontak Utama → TOR → Motor. Komponen terpilih bisa diputar 90° dengan tombol di bar bawah atau tombol R.",
-    "Tarik dari titik terminal ke titik tujuan — dekat titik tujuan saja kabelnya nempel sendiri. Bisa juga klik-klik.",
-    "Klik kabel untuk menghapusnya; komponen salah tinggal klik lalu tekan × merah, tombol Hapus, atau Delete.",
-    "Motor 6 terminal: suplai lewat kontaktor ke U1/V1/W1. Star = U2–V2–W2 jadi satu; Delta = U1–W2, V1–U2, W1–V2. Jangan Star dan Delta bersamaan.",
+    "Tarik dari titik terminal ke titik tujuan — titik yang akan nempel menyala dan namanya muncul, jadi tidak nebak. Bisa juga klik-klik.",
+    "Klik kabel buat menyorot seluruh sambungannya, lalu Hapus kabel kalau salah. Ada Undo. Komponen salah tinggal klik lalu × merah, tombol Hapus, atau Delete.",
+    "Motor 6 terminal: pakai Bus motor 6 di bawah motor (satu rel per terminal, banyak titik cabang) dan Titik bintang Y. Checklist di bawah kanvas menandai tiap sambungan selagi mengkabeli. Star = U2–V2–W2 jadi satu; Delta = U1–W2, V1–U2, W1–V2. Jangan Star dan Delta bersamaan.",
     "Tekan tombol START langsung di kanvas untuk mencoba rangkaiannya; simulasi nyala sendiri.",
   ],
   phase:()=>0,
@@ -1000,8 +1049,13 @@ CIRCUITS.push(freeCircuit);
    terminal yang tersambung kabel, lalu BFS lewat sisi tertutup.
    State kanvas disimpan terpisah dari state simulasi contoh, jadi
    pindah tab lalu kembali tidak menghapus susunan. */
-const FREE_W = 1200, FREE_H = 720;
-let freePointer = null, freeInteracting = false, freeSelHTML = "";
+/* 1800x1240: daya Star-Delta butuh MCB 96 + K1 132 + TOR 96 + motor 238
+   sebaris, bus 512 di bawahnya, K2/K3 132x220 di bawah bus, dan kontrol
+   4 cabang di kanan, dan bertingkat motor 200-420 / bus / K2-K3 220
+   di atas rel N — di 1200x720 semua itu numpuk. Komponen TIDAK
+   diperkecil; yang dilegakan kanvasnya, zoom/pan yang mengatur layar. */
+const FREE_W = 1800, FREE_H = 1240;
+let freePointer = null, freePointerType = "mouse", freeInteracting = false, freeSelHTML = "", freeCheckHTML = "", freeNetHTML = "", freeMsgTimer = 0;
 const FREE_COIL_COLOR = {K1:"#2563eb", K2:"#d97706", K3:"#059669", K4:"#0d9488", KT:"#7c3aed"};
 const FREE_TYPES = {
   start:{w:102,h:44, terms:[{k:"3",dx:12,dy:0},{k:"4",dx:12,dy:44}]},
@@ -1023,15 +1077,26 @@ const FREE_TYPES = {
   // supaya kontak Star/Delta gampang dikabeli tanpa menumpuk suplai.
   motor6:{w:238,h:220, terms:[{k:"U1",dx:0,dy:35},{k:"V1",dx:0,dy:115},{k:"W1",dx:0,dy:195},{k:"U2",dx:238,dy:35},{k:"V2",dx:238,dy:115},{k:"W2",dx:238,dy:195}]},
   lampu:{w:40,h:56, terms:[{k:"a",dx:0,dy:20},{k:"b",dx:40,dy:20}]},
+  // Bus motor 6 seperti contoh Star-Delta: 6 rel vertikal berlabel,
+  // 4 titik cabang per rel (titik satu rel = satu sambungan nyata).
+  // Pengguna tetap menarik semua kabelnya sendiri; bus cuma memberi
+  // tempat cabang yang terlihat, bukan mengkabeli otomatis.
+  bus6:{w:512,h:268, terms:[]},
+  starpoint:{w:280,h:80, terms:[{k:"Y1",dx:40,dy:46},{k:"Y2",dx:90,dy:46},{k:"Y3",dx:140,dy:46},{k:"Y4",dx:190,dy:46},{k:"Y5",dx:240,dy:46}]},
+  junction:{w:88,h:88, terms:[{k:"atas",dx:44,dy:10},{k:"kanan",dx:78,dy:44},{k:"bawah",dx:44,dy:78},{k:"kiri",dx:10,dy:44}]},
   src:{w:0,h:0, terms:[{k:"*",dx:0,dy:0}]},
 };
+const FREE_BUS_NAMES = ["U1","V1","W1","U2","V2","W2"];
+const FREE_BUS_X = [56,128,200,312,384,456];
+FREE_BUS_NAMES.forEach((n,i)=> [62,116,170,224].forEach((y,j)=>
+  FREE_TYPES.bus6.terms.push({k:n+"."+(j+1), dx:FREE_BUS_X[i], dy:y})));
 function freeRailTerms(label){
-  return Array.from({length:12},(_,i)=>({k:i ? label+i : label, dx:i*100, dy:0}));
+  return Array.from({length:18},(_,i)=>({k:i ? label+i : label, dx:i*95, dy:0}));
 }
 function freeSources(){
   const defs = [
     ["srcL","L","#d18a1f",55,55],["srcR","R","#b64a42",55,235],["srcS","S","#c29a2c",55,315],
-    ["srcT","T","#386a86",55,395],["srcN","N","#386a86",55,665],
+    ["srcT","T","#386a86",55,395],["srcN","N","#386a86",55,1185],
   ];
   return defs.map(d=>({id:d[0], type:"src", label:d[1], color:d[2], x:d[3], y:d[4], fixed:true,
     terms:(d[1]==="L"||d[1]==="N") ? freeRailTerms(d[1]) : [{k:d[1],dx:0,dy:0}]}));
@@ -1040,7 +1105,7 @@ let free = {
   comps: freeSources(), wires: [], running:false, delay:4,
   timer:{elapsed:0, done:false}, coils:{}, compOn:{}, motorOn:{}, motorDir:{}, motorMode:{}, motorNote:{}, starFlowRoots:new Set(), lampOn:{},
   reach:{L:new Set(), N:new Set(), R:new Set(), S:new Set(), T:new Set()},
-  pressed:{}, selected:null, pendingTerm:null, nextId:1, nextWire:1,
+  pressed:{}, selected:null, selectedWire:null, hoverWire:null, msg:"", pendingTerm:null, nextId:1, nextWire:1,
 };
 /* Suara Mode Bebas dibuat langsung dengan Web Audio: timer tik-tik,
    lampu bip-bip, motor dengung listrik. Audio baru dibuka setelah
@@ -1345,11 +1410,56 @@ function freeCompName(c){
   if(c.type==="motor") return "Motor 3 fasa";
   if(c.type==="motor6") return "Motor 6 terminal";
   if(c.type==="lampu") return "Lampu";
+  if(c.type==="bus6") return "Bus motor 6";
+  if(c.type==="starpoint") return "Titik bintang Y";
+  if(c.type==="junction") return "Titik sambung";
   return c.label || c.type;
+}
+/* Titik yang di dalam komponen memang satu logam: rel L/N, tiap rel
+   bus, batang titik bintang, titik sambung. Satu-satunya daftar ini
+   dipakai netlist, arus, dan checklist, jadi tidak bisa beda. */
+function freeInternalGroups(c){
+  if(c.id==="srcL" || c.id==="srcN" || c.type==="starpoint" || c.type==="junction")
+    return [c.terms.map(t=>t.k)];
+  if(c.type==="bus6") return FREE_BUS_NAMES.map(n=>c.terms.filter(t=>t.k.startsWith(n+".")).map(t=>t.k));
+  return [];
+}
+const FREE_MAIN_NUM = {R1:"1",R2:"2",S1:"3",S2:"4",T1:"5",T2:"6"};
+function freeTermName(key){
+  const i = key.indexOf(":"), c = freeComp(key.slice(0,i)), k = key.slice(i+1);
+  if(!c) return key;
+  if(c.type==="src") return (c.label==="L"||c.label==="N") ? "Rel "+c.label : "Sumber "+c.label;
+  if(c.type==="bus6") return "Bus "+k.split(".")[0]+" titik "+k.split(".")[1];
+  if(c.type==="starpoint") return "Titik bintang Y";
+  if(c.type==="junction") return "Titik sambung ("+k+")";
+  if(c.type==="main") return c.ref+" kontak utama terminal "+FREE_MAIN_NUM[k];
+  if(c.type==="mcb" || c.type==="tor") return freeCompName(c)+" "+k[0]+" "+(k[1]==="1"?"masuk":"keluar");
+  if(c.type==="no") return "NO "+c.ref+" terminal "+(k==="a"?"13":"14");
+  if(c.type==="nc") return "NC "+c.ref+" terminal "+(k==="a"?"21":"22");
+  if(c.type==="tno") return "Timer NO terminal "+(k==="a"?"1":"4");
+  if(c.type==="tnc") return "Timer NC terminal "+(k==="a"?"1":"3");
+  if(c.type==="motor" || c.type==="motor6") return "Motor "+k;
+  if(c.type==="lampu") return "Lampu "+(k==="a"?"kiri":"kanan");
+  return freeCompName(c)+" terminal "+k;
+}
+function freeTermShort(key){
+  const i = key.indexOf(":"), c = freeComp(key.slice(0,i)), k = key.slice(i+1);
+  if(!c) return key;
+  if(c.type==="bus6") return "Bus "+k.split(".")[0];
+  if(c.type==="starpoint") return "Y";
+  if(c.type==="main") return c.ref+"·"+FREE_MAIN_NUM[k];
+  if(c.type==="motor" || c.type==="motor6") return k;
+  return freeTermName(key).replace(" terminal ","·").replace(" kontak utama","");
+}
+function freeTransform(c){
+  const T = FREE_TYPES[c.type];
+  return "translate("+c.x+","+c.y+") scale("+freeScale(c)+") rotate("+freeRot(c)+" "+(T.w/2)+" "+(T.h/2)+")";
 }
 const FREE_PHASE_COLOR = {R:"#c23327", S:"#9a7608", T:"#1f6f9f"};
 function freePhaseOf(c, k){
-  return (c.type==="mcb" || c.type==="tor" || c.type==="main") && /^[RST][12]$/.test(k) ? k[0] : null;
+  // Kontak utama sengaja TIDAK: K2/K3 Star-Delta dan K2 Forward-Reverse
+  // bukan baris R/S/T. Yang tetap di sana nomor terminal 1-2/3-4/5-6.
+  return (c.type==="mcb" || c.type==="tor") && /^[RST][12]$/.test(k) ? k[0] : null;
 }
 function freePhaseLabels(w){
   // R/S/T di kedua sisi tiap baris daya, di atas kabelnya, supaya
@@ -1360,41 +1470,86 @@ function freePhaseLabels(w){
       + '<text class="fphase-lbl" data-phase="'+ph+'" x="'+(w-2)+'" y="'+(y-9)+'" text-anchor="end" fill="'+col+'">'+ph+'</text>';
   }).join("");
 }
-function freeTermDots(c){
+function freeTermDots(c, counts, hlRoot, uf){
   return c.terms.map(t=>{
-    const pend = free.pendingTerm === c.id+":"+t.k;
-    const ph = freePhaseOf(c, t.k);
-    // Ring warna fasa di terminal daya; saat pending, oranye kabel menang.
+    const key = c.id+":"+t.k, pend = free.pendingTerm === key;
+    const ph = freePhaseOf(c, t.k), n = counts[key] || 0;
     const ring = ph && !pend ? ' style="stroke:'+FREE_PHASE_COLOR[ph]+';stroke-width:3.5"' : '';
-    return '<g class="fterm-hit" data-term="'+c.id+':'+t.k+'">'
+    const hl = hlRoot && n && uf.root(c.id,t.k)===hlRoot;
+    // Titik hitam HANYA sambungan nyata bercabang (2+ kabel, atau kabel
+    // yang nempel rel/batang). Persilangan kabel tidak pernah dapat titik.
+    const branch = n>=2 || (n>=1 && ["bus6","starpoint","junction"].includes(c.type));
+    return '<g class="fterm-hit" data-term="'+key+'">'
       + '<circle class="fterm-zone" cx="'+t.dx+'" cy="'+t.dy+'" r="19"/>'
-      + '<circle class="fterm'+(pend?" pend":"")+'" cx="'+t.dx+'" cy="'+t.dy+'" r="6"'+ring+'/></g>';
+      + (hl ? '<circle class="fnet-ring" cx="'+t.dx+'" cy="'+t.dy+'" r="13"/>' : '')
+      + '<circle class="fterm'+(pend?" pend":"")+'" cx="'+t.dx+'" cy="'+t.dy+'" r="6.5"'+ring+'/>'
+      + (branch ? '<circle class="fjdot" cx="'+t.dx+'" cy="'+t.dy+'" r="4.5"/>' : '')
+      + '</g>';
   }).join("");
+}
+function freeHandleSVG(c){
+  // Handle kecil dan digeser keluar sudut: hit 16 unit, bukan 32 yang
+  // dulu menelan terminal terdekat. Hapus/perbesar juga ada di bar bawah.
+  const T = FREE_TYPES[c.type];
+  return '<g transform="'+freeTransform(c)+'">'
+    + '<g class="fdelete" data-delete="'+c.id+'" transform="translate('+(T.w+20)+',-20) rotate('+(-freeRot(c))+')">'
+    + '<circle r="16" fill="transparent"/><circle r="12"/><text y="6" style="font-size:18px">×</text></g>'
+    + '<g class="fresize" data-resize="'+c.id+'" transform="translate('+(T.w+20)+','+(T.h+20)+') rotate('+(-freeRot(c))+')">'
+    + '<circle r="16" fill="transparent"/><circle r="11"/><text y="4" style="font-size:13px">↔</text></g></g>';
+}
+function freeTermLayerSVG(uf, hlRoot){
+  /* Lapisan teratas: terminal tidak pernah ketutup kabel/bodi, dan
+     sentuhan ke titik selalu menang dari seret komponen/kabel. */
+  const counts = {};
+  free.wires.forEach(w=>{ [w.a,w.b].forEach(e=>{ const k=e.c+":"+e.t; counts[k]=(counts[k]||0)+1; }); });
+  let s = "";
+  free.comps.forEach(c=>{
+    if(c.type==="src"){
+      c.terms.forEach(t=>{
+        const key=c.id+":"+t.k, pend=free.pendingTerm===key, n=counts[key]||0;
+        const rail = c.label==="L" || c.label==="N";
+        const hl = hlRoot && n && uf.root(c.id,t.k)===hlRoot;
+        s += '<g class="fterm-hit" data-term="'+key+'">'
+          + '<circle class="fterm-zone" cx="'+(c.x+t.dx)+'" cy="'+c.y+'" r="'+(rail?20:24)+'"/>'
+          + (hl ? '<circle class="fnet-ring" cx="'+(c.x+t.dx)+'" cy="'+c.y+'" r="14"/>' : '')
+          + '<circle class="fterm'+(pend?" pend":"")+'" cx="'+(c.x+t.dx)+'" cy="'+c.y+'" r="'+(rail?6.5:8)
+          + '" style="fill:'+(rail?"#fbf7ec":c.color)+';stroke:'+c.color+';stroke-width:3"/>'
+          + (n ? '<circle class="fjdot" cx="'+(c.x+t.dx)+'" cy="'+c.y+'" r="4.5"/>' : '') + '</g>';
+      });
+    } else s += '<g transform="'+freeTransform(c)+'">'+freeTermDots(c, counts, hlRoot, uf)+'</g>';
+  });
+  // Nama rel bus / titik bintang paling atas dengan halo krem:
+  // kabel yang lewat tidak menghapus tulisannya.
+  free.comps.forEach(c=>{
+    if(c.type==="bus6"){
+      let t = "";
+      FREE_BUS_NAMES.forEach((n,i)=>{ const x=FREE_BUS_X[i];
+        t += '<text class="fbus-lbl" x="'+(x-9)+'" y="34" text-anchor="end" style="paint-order:stroke;stroke:#f4eee1;stroke-width:5px">'+n+'</text>'
+          + '<text class="fbus-lbl" x="'+(x-9)+'" y="258" text-anchor="end" style="font-size:14px;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:5px">'+n+'</text>'; });
+      s += '<g transform="'+freeTransform(c)+'">'+t+'</g>';
+    } else if(c.type==="starpoint"){
+      s += '<g transform="'+freeTransform(c)+'">'
+        + '<text class="fstar-lbl" x="140" y="18" style="paint-order:stroke;stroke:#f4eee1;stroke-width:5px">TITIK BINTANG Y</text>'
+        + '<text class="fsub" x="140" y="76" style="paint-order:stroke;stroke:#f4eee1;stroke-width:5px">semua titik ini jadi satu</text></g>';
+    }
+  });
+  const sel = free.selected ? freeComp(free.selected) : null;
+  if(sel && !sel.fixed) s += freeHandleSVG(sel);
+  return s;
 }
 function freeCompSVG(c){
   const T = FREE_TYPES[c.type];
   if(c.type==="src"){
     if(c.label==="L" || c.label==="N"){
-      const isL = c.label==="L";
-      let rail = '<g class="free-rail"><line class="frail '+(isL?"frail-l":"frail-n")+'" x1="'+c.x+'" y1="'+c.y+'" x2="'+(c.x+1100)+'" y2="'+c.y+'"/>'
+      const isL = c.label==="L", end = FREE_W-55;
+      return '<g class="free-rail"><line class="frail '+(isL?"frail-l":"frail-n")+'" x1="'+c.x+'" y1="'+c.y+'" x2="'+end+'" y2="'+c.y+'"/>'
         + '<text class="fsrc-lbl" x="'+(c.x-14)+'" y="'+(c.y+5)+'" text-anchor="end">'+c.label+'</text>'
-        + '<text class="frail-label '+(isL?"frail-label-l":"frail-label-n")+'" x="'+(c.x+1100)+'" y="'+(c.y+(isL?-13:25))+'" text-anchor="end">'+(isL?"JALUR ARUS":"JALUR NETRAL")+'</text>';
-      c.terms.forEach(t=>{
-        const pend = free.pendingTerm === c.id+":"+t.k;
-        rail += '<g class="fterm-hit" data-term="'+c.id+':'+t.k+'">'
-          + '<circle class="fterm-zone" cx="'+(c.x+t.dx)+'" cy="'+c.y+'" r="22"/>'
-          + '<circle class="fterm'+(pend?" pend":"")+'" cx="'+(c.x+t.dx)+'" cy="'+c.y+'" r="6.5" style="fill:#fbf7ec;stroke:'+c.color+';stroke-width:3"/></g>';
-      });
-      return rail + '</g>';
+        + '<text class="frail-label '+(isL?"frail-label-l":"frail-label-n")+'" x="'+end+'" y="'+(c.y+(isL?-13:25))+'" text-anchor="end">'+(isL?"JALUR ARUS":"JALUR NETRAL")+'</text></g>';
     }
-    const pend = free.pendingTerm === c.id+":"+c.label;
-    return '<g><g class="fterm-hit" data-term="'+c.id+':'+c.label+'">'
-      + '<circle class="fterm-zone" cx="'+c.x+'" cy="'+c.y+'" r="24"/>'
-      + '<circle class="fterm'+(pend?" pend":"")+'" cx="'+c.x+'" cy="'+c.y+'" r="8" style="fill:'+c.color+';stroke:'+c.color+'"/></g>'
-      + '<text class="fsrc-lbl" x="'+(c.x-14)+'" y="'+(c.y+5)+'" text-anchor="end">'+c.label+'</text></g>';
+    return '<text class="fsrc-lbl" x="'+(c.x-14)+'" y="'+(c.y+5)+'" text-anchor="end">'+c.label+'</text>';
   }
   const sel = free.selected===c.id;
-  let g = '<g class="fcomp'+((c.type==="start"||c.type==="stop")?" fpush":"")+'" data-comp="'+c.id+'" transform="translate('+c.x+','+c.y+') scale('+freeScale(c)+') rotate('+freeRot(c)+' '+(T.w/2)+' '+(T.h/2)+')">';
+  let g = '<g class="fcomp'+((c.type==="start"||c.type==="stop")?" fpush":"")+'" data-comp="'+c.id+'" transform="'+freeTransform(c)+'">';
   g += '<rect class="fcomp-hit" x="-10" y="-14" width="'+(T.w+20)+'" height="'+(T.h+24)+'" rx="10"/>';
   if(sel) g += '<rect class="fsel" x="-8" y="-8" width="'+(T.w+16)+'" height="'+(T.h+16)+'" rx="10"/>';
   if(c.type==="start" || c.type==="stop"){
@@ -1407,7 +1562,7 @@ function freeCompSVG(c){
       + '<line class="blade fcontact-blade" x1="12" y1="38" x2="12" y2="6" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
       + '<text class="fcontact-label" x="36" y="20">'+(c.type==="start"?(c.ref||"S1")+" 3–4":"S0 1–2")+'</text>'
       + '<text class="fcontact-sub" x="36" y="35">'+(c.type==="start"?"START · NO":"STOP · NC")+'</text>'
-      + freeTermDots(c);
+     ;
   } else if(c.type==="no" || c.type==="nc" || c.type==="tno" || c.type==="tnc"){
     const isNC = c.type==="nc" || c.type==="tnc";
     const isTimer = c.type==="tno" || c.type==="tnc";
@@ -1420,11 +1575,11 @@ function freeCompSVG(c){
     const lbl = (isTimer ? "KT" : c.ref) + " " + nums;
     g += '<line x1="12" y1="0" x2="12" y2="6" stroke="#66736a" stroke-width="3.5"/>'
       + '<line x1="12" y1="38" x2="12" y2="44" stroke="#66736a" stroke-width="3.5"/>'
-      + '<line class="blade fcontact-blade" x1="12" y1="38" x2="12" y2="6" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
+      + '<line class="blade fcontact-blade" data-blade-ref="'+fxRef+'" data-closed="'+(closed?1:0)+'" x1="12" y1="38" x2="12" y2="6" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
       + (freeContactFlash(fxRef) ? freeSparkSVG(12,6,false) : '')
       + '<text class="fcontact-label" x="36" y="20">'+lbl+'</text>'
       + '<text class="fcontact-sub" x="36" y="35">'+(isNC?"NC":"NO")+'</text>'
-      + freeTermDots(c);
+     ;
   } else if(c.type==="timer"){
     const on = !!free.coils["KT"], done = free.timer.done;
     const pct = Math.max(0, Math.min(1, free.delay ? free.timer.elapsed/free.delay : 0));
@@ -1440,7 +1595,7 @@ function freeCompSVG(c){
       + '<rect class="ftimer-fill'+(done?" done":"")+'" x="8" y="54" width="'+(68*pct).toFixed(1)+'" height="7" rx="3.5"/>'
       + '<text class="fsub" x="42" y="73">target '+free.delay+' dtk</text>'
       + (freeContactFlash("KT") ? '<rect class="fcoil-flash" x="-4" y="-4" width="92" height="86" rx="13"/>' : '')
-      + freeTermDots(c);
+     ;
   } else if(c.type==="coil"){
     const col = FREE_COIL_COLOR[c.ref] || "#2563eb";
     const on = !!free.compOn[c.id];
@@ -1448,7 +1603,7 @@ function freeCompSVG(c){
       + '<text class="coil-txt" x="34" y="19">'+c.ref+'</text>'
       + '<text class="coil-sub" x="34" y="34">A1–A2</text>'
       + (freeContactFlash(c.ref) ? '<rect class="fcoil-flash" x="-4" y="-4" width="76" height="50" rx="12"/>' : '')
-      + freeTermDots(c);
+     ;
   } else if(c.type==="mcb" || c.type==="tor"){
     // Kotak seperti contoh Rangkaian Daya; kabel berhenti di tepi kotak,
     // jadi tulisan di tengah tidak ketimpa garis fasa.
@@ -1464,24 +1619,28 @@ function freeCompSVG(c){
         ? '<text class="pbox-s" x="48" y="114">saklar</text><text class="pbox-s" x="48" y="129">pengaman</text>'
           + '<text x="48" y="154" text-anchor="middle" style="font-size:14px;font-weight:900;fill:'+(c.on?"#16a34a":"#dc2626")+'">'+(c.on?"ON":"OFF")+'</text>'
         : '<text class="pbox-s" x="48" y="122">pengaman</text><text class="pbox-s" x="48" y="137">beban lebih</text>')
-      + freePhaseLabels(96) + freeTermDots(c);
+      + freePhaseLabels(96);
   } else if(c.type==="main"){
     const col = FREE_COIL_COLOR[c.ref] || "#334155";
     const closed = !!free.coils[c.ref];
     // Nama di jalur aman paling atas dan sudut pisau 22°: ujung pisau R
     // yang terbuka berhenti di y≈17, di bawah teks (baseline 11), jadi
     // nama tidak pernah terpotong pisau saat terbuka/animasi/tertutup.
-    g += '<text class="fpower-lbl" x="66" y="11">'+c.ref+' · kontak utama</text>';
+    // Satu sudut dihitung sekali: 3 pisau satu kontaktor tidak bisa
+    // terlihat beda keadaan. Status coil ditulis apa adanya.
+    const angle = freeContactAngle(c.ref, closed, 22);
+    g += '<text class="fpower-lbl" x="66" y="11">'+c.ref+' · kontak utama · '+(closed?"ON":"OFF")+'</text>';
     [35,115,195].forEach((y,i)=>{
-      const angle = freeContactAngle(c.ref, closed, 22);
       g += '<line x1="0" y1="'+y+'" x2="42" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>'
         + '<line x1="90" y1="'+y+'" x2="132" y2="'+y+'" stroke="#334155" stroke-width="3.5"/>'
         + '<circle cx="42" cy="'+y+'" r="3.5" fill="#334155"/><circle cx="90" cy="'+y+'" r="3.5" fill="#334155"/>'
-        + '<line class="pblade fcontact-blade" x1="90" y1="'+y+'" x2="42" y2="'+y+'" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:90px '+y+'px"/>'
+        + '<line class="pblade fcontact-blade" data-blade-ref="'+c.ref+'" data-main-blade="1" data-closed="'+(closed?1:0)+'" x1="90" y1="'+y+'" x2="42" y2="'+y+'" stroke="'+col+'" style="transform:rotate('+angle+'deg);transform-origin:90px '+y+'px"/>'
         + (freeContactFlash(c.ref) ? freeSparkSVG(42,y,true) : '')
-        + '<text class="fpower-num" x="66" y="'+(y+20)+'">'+["1–2","3–4","5–6"][i]+'</text>';
+        + '<text class="fpower-num" x="66" y="'+(y+20)+'">'+["1–2","3–4","5–6"][i]+'</text>'
+        + '<text class="fpower-term" x="5" y="'+(y-10)+'" style="font-size:14px">'+(i*2+1)+'</text>'
+        + '<text class="fpower-term" x="127" y="'+(y-10)+'" text-anchor="end" style="font-size:14px">'+(i*2+2)+'</text>';
     });
-    g += freePhaseLabels(132) + freeTermDots(c);
+
   } else if(c.type==="motor"){
     const motorRunning = !!free.motorOn[c.id];
     const motorDir = (free.motorDir || {})[c.id];
@@ -1498,7 +1657,7 @@ function freeCompSVG(c){
       + '<text class="fpower-term" x="10" y="108">V</text>'
       + '<text class="fpower-term" x="10" y="188">W</text>'
       + '<text class="fpower-lbl" x="98" y="204">'+(motorRunning&&motorDir ? "MOTOR "+motorDir : "MOTOR 3 FASA")+'</text>'
-      + freeTermDots(c);
+     ;
   } else if(c.type==="motor6"){
     const motorRunning = !!free.motorOn[c.id];
     const motorDir = (free.motorDir || {})[c.id];
@@ -1529,7 +1688,21 @@ function freeCompSVG(c){
       + '<text class="fpower-term" x="229" y="28" text-anchor="end">U2</text>'
       + '<text class="fpower-term" x="229" y="108" text-anchor="end">V2</text>'
       + '<text class="fpower-term" x="229" y="188" text-anchor="end">W2</text>'
-      + freeTermDots(c);
+     ;
+  } else if(c.type==="bus6"){
+    g += '<rect class="fbus-frame" x="4" y="4" width="504" height="260" rx="14"/>';
+    FREE_BUS_NAMES.forEach((n,i)=>{
+      const x = FREE_BUS_X[i];
+      g += '<line class="fbus-rail" data-bus-rail="'+n+'" x1="'+x+'" y1="44" x2="'+x+'" y2="232"/>';
+    });
+    g += '<text class="fbus-title" x="256" y="140" transform="rotate(-90 256 140)">BUS MOTOR 6</text>';
+  } else if(c.type==="starpoint"){
+    g += '<line class="fstar-bar" x1="24" y1="46" x2="256" y2="46"/>';
+  } else if(c.type==="junction"){
+    g += '<g stroke="#5c6a61" stroke-width="5" stroke-linecap="round">'
+      + '<line x1="44" y1="10" x2="44" y2="78"/><line x1="10" y1="44" x2="78" y2="44"/></g>'
+      + '<circle class="fjdot" cx="44" cy="44" r="6"/>'
+      + '<text class="fsub" x="44" y="100">sambung</text>';
   } else if(c.type==="lampu"){
     const on = !!free.lampOn[c.id];
     const flash = on && Date.now()%650 < 180;
@@ -1542,12 +1715,8 @@ function freeCompSVG(c){
       + '<line x1="14" y1="14" x2="26" y2="26" stroke="#94a3b8" stroke-width="2"/>'
       + '<line x1="26" y1="14" x2="14" y2="26" stroke="#94a3b8" stroke-width="2"/>'
       + '<text class="fsub" x="20" y="50">Lampu</text>'
-      + freeTermDots(c);
+     ;
   }
-  if(sel) g += '<g class="fdelete" data-delete="'+c.id+'" transform="translate('+(T.w+13)+',-13) rotate('+(-freeRot(c))+')">'
-    + '<circle r="32" fill="transparent"/><circle r="14"/><text y="7">×</text></g>'
-    + '<g class="fresize" data-resize="'+c.id+'" transform="translate('+(T.w+13)+','+(T.h+13)+') rotate('+(-freeRot(c))+')">'
-    + '<circle r="32" fill="transparent"/><circle r="13"/><text y="5">↔</text></g>';
   return g + '</g>';
 }
 function freeTermPos(ref){
@@ -1606,6 +1775,194 @@ function freeWireRoute(w,a,b){
   }
   return pts.map(p=>{ const q=freeLocalToCanvas(c,p.x,p.y);
     return Math.round(q.x*10)/10+","+Math.round(q.y*10)/10; }).join(" ");
+}
+/* ---------- Router kabel Mode Bebas ----------
+   Kabel lama: satu siku di tengah, buta rintangan — kabel paralel
+   berbagi koridor yang sama, lewat terminal orang, hilang di bawah
+   motor. Router ini mencoba banyak koridor siku (kanal vertikal dan
+   horizontal, termasuk tepi komponen), lalu memilih yang paling
+   murah: pendek, tidak menembus bodi komponen, tidak menyentuh
+   terminal lain, tidak menumpuk kabel yang sudah dirutekan (tumpang
+   tindih searah dihukum berat, jadi kabel paralel dapat lane
+   sendiri), dan sesedikit mungkin menyilang. Kabel lurus yang bersih
+   tetap lurus. Hasil di-cache per geometri: render berkala 100 ms
+   tidak merutekan ulang, hanya perubahan posisi/kabel yang iya.
+   Jumper satu komponen tetap memakai rute keliling luar di atas. */
+let freeRouteCache = {sig:"", routes:{}};
+function freeTermDir(c, t){
+  if(c.type==="src") return c.label==="L" ? {x:0,y:1} : c.label==="N" ? {x:0,y:-1} : {x:1,y:0};
+  if(["bus6","starpoint","junction"].includes(c.type)) return {x:0,y:0};
+  const T = FREE_TYPES[c.type];
+  let d = t.dx<=0 ? {x:-1,y:0} : t.dx>=T.w ? {x:1,y:0} : t.dy<=0 ? {x:0,y:-1} : t.dy>=T.h ? {x:0,y:1}
+    : [[{x:-1,y:0},t.dx],[{x:1,y:0},T.w-t.dx],[{x:0,y:-1},t.dy],[{x:0,y:1},T.h-t.dy]].sort((a,b)=>a[1]-b[1])[0][0];
+  const a = freeRot(c)*Math.PI/180;
+  return {x:Math.round(d.x*Math.cos(a)-d.y*Math.sin(a)), y:Math.round(d.x*Math.sin(a)+d.y*Math.cos(a))};
+}
+function freeTermDirs(c, t){
+  /* Tap bus keluar menyamping seperti skematik sungguhan (titik atas
+     boleh ke atas, titik bawah ke bawah); router yang memilih sisi
+     termurah. Tanpa ini kabel bus dipaksa menyusuri rel dan lewat
+     titik orang. */
+  const rot = d=>{ const a=freeRot(c)*Math.PI/180;
+    return {x:Math.round(d.x*Math.cos(a)-d.y*Math.sin(a)), y:Math.round(d.x*Math.sin(a)+d.y*Math.cos(a))}; };
+  if(c.type==="bus6"){
+    const row = +t.k.split(".")[1], o=[{x:-1,y:0},{x:1,y:0}];
+    if(row===1) o.push({x:0,y:-1});
+    if(row>=3) o.push({x:0,y:1});
+    return o.map(rot);
+  }
+  if(c.type==="starpoint") return [{x:0,y:-1},{x:0,y:1},{x:-1,y:0}].map(rot);
+  if(c.type==="junction") return [rot({atas:{x:0,y:-1},kanan:{x:1,y:0},bawah:{x:0,y:1},kiri:{x:-1,y:0}}[t.k] || {x:0,y:-1})];
+  return [freeTermDir(c,t)];
+}
+function freeRoutes(){
+  const sig = free.comps.map(c=>[c.id,c.type,c.x,c.y,c.rot||0,c.scale||1].join(",")).join(";")
+    + "|" + free.wires.map(w=>w.id+":"+w.a.c+"."+w.a.t+"-"+w.b.c+"."+w.b.t).join(";")
+    + (freeInteracting ? "|drag" : "");   // drag: router ringan, persisnya saat dilepas
+  if(freeRouteCache.sig===sig) return freeRouteCache.routes;
+  const R = n=>Math.round(n*10)/10;
+  const obstacles = [], softBoxes = [], termPts = [];
+  free.comps.forEach(c=>{
+    c.terms.forEach(t=>{ const q=freeLocalToCanvas(c,t.dx,t.dy);
+      termPts.push({key:c.id+":"+t.k, x:q.x, y:q.y}); });
+    if(c.type==="src") return;
+    const b = freeBBox(c);
+    if(["bus6","starpoint","junction"].includes(c.type)) softBoxes.push(b);
+    else obstacles.push({x:b.x-8, y:b.y-8, w:b.w+16, h:b.h+16});
+  });
+  const railsY = free.comps.filter(c=>c.id==="srcL"||c.id==="srcN").map(c=>c.y);
+  const segOf = pts=>{ const o=[]; for(let i=0;i<pts.length-1;i++){
+    const a=pts[i], b=pts[i+1]; if(a.x!==b.x || a.y!==b.y) o.push([a,b]); } return o; };
+  const segRectLen = (a,b,r)=>{
+    if(a.y===b.y){ if(a.y<=r.y || a.y>=r.y+r.h) return 0;
+      return Math.max(0, Math.min(Math.max(a.x,b.x),r.x+r.w)-Math.max(Math.min(a.x,b.x),r.x)); }
+    if(a.x<=r.x || a.x>=r.x+r.w) return 0;
+    return Math.max(0, Math.min(Math.max(a.y,b.y),r.y+r.h)-Math.max(Math.min(a.y,b.y),r.y));
+  };
+  const ptSeg = (p,a,b)=>{
+    const dx=b.x-a.x, dy=b.y-a.y, L=dx*dx+dy*dy;
+    const t = L ? Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/L)) : 0;
+    return Math.hypot(p.x-(a.x+t*dx), p.y-(a.y+t*dy));
+  };
+  const overlap = (a1,a2,b1,b2)=>Math.max(0, Math.min(Math.max(a1,a2),Math.max(b1,b2))-Math.max(Math.min(a1,a2),Math.min(b1,b2)));
+  const pairCost = (a,b,c,d)=>{
+    const ah=a.y===b.y, ch=c.y===d.y;
+    if(ah && ch){ const o=overlap(a.x,b.x,c.x,d.x); if(!o) return 0;
+      const g=Math.abs(a.y-c.y); return g<8 ? 1400+o*38 : g<16 ? o*6 : g<24 ? o*1.4 : 0; }
+    if(!ah && !ch){ const o=overlap(a.y,b.y,c.y,d.y); if(!o) return 0;
+      const g=Math.abs(a.x-c.x); return g<8 ? 1400+o*38 : g<16 ? o*6 : g<24 ? o*1.4 : 0; }
+    const h=ah?[a,b]:[c,d], v=ah?[c,d]:[a,b];
+    const x=v[0].x, y=h[0].y;
+    const inH = x>Math.min(h[0].x,h[1].x)+2 && x<Math.max(h[0].x,h[1].x)-2;
+    const inV = y>Math.min(v[0].y,v[1].y)+2 && y<Math.max(v[0].y,v[1].y)-2;
+    return inH && inV ? 130 : 0;
+  };
+  const placed = [];   // segmen inti kabel yang sudah dapat lane
+  const infos = free.wires.map(w=>{
+    const a=freeTermPos(w.a), b=freeTermPos(w.b);
+    return a && b ? {w,a,b,d:Math.hypot(b.x-a.x,b.y-a.y),
+      rank: w.a.c===w.b.c ? 0 : (a.x===b.x || a.y===b.y) ? 1 : 2} : null;
+  }).filter(Boolean).sort((m,n)=>m.rank-n.rank || m.d-n.d);
+  const routes = {};
+  infos.forEach(({w,a,b,d})=>{
+    if(w.a.c===w.b.c){
+      routes[w.id] = freeWireRoute(w,a,b);
+      const pts = routes[w.id].trim().split(/\s+/).map(q=>{ const z=q.split(","); return {x:+z[0],y:+z[1]}; });
+      placed.push(...segOf(pts));
+      return;
+    }
+    const ca=freeComp(w.a.c), cb=freeComp(w.b.c);
+    const ta=ca.terms.find(t=>t.k===w.a.t), tb=cb.terms.find(t=>t.k===w.b.t);
+    const stub = Math.max(10, Math.min(28, d*0.22));
+    const endKeys = new Set([w.a.c+":"+w.a.t, w.b.c+":"+w.b.t]);
+    // Titik satu rel/batang dengan ujung kabel ini memang sambungan
+    // yang sama, bukan terminal orang.
+    [[ca,w.a.t],[cb,w.b.t]].forEach(([c,k])=> freeInternalGroups(c).forEach(grp=>{
+      if(grp.includes(k)) grp.forEach(x=>endKeys.add(c.id+":"+x)); }));
+    const xs=new Set(), ys=new Set();
+    for(let x=36;x<FREE_W;x+=28) xs.add(x);
+    for(let y=36;y<FREE_H;y+=28) ys.add(y);
+    obstacles.forEach(r=>{ xs.add(Math.round(r.x-18)); xs.add(Math.round(r.x+r.w+18));
+      ys.add(Math.round(r.y-18)); ys.add(Math.round(r.y+r.h+18)); });
+    const cands = [];
+    freeTermDirs(ca,ta).forEach(da=> freeTermDirs(cb,tb).forEach(db=>{
+      const A={x:R(a.x+da.x*stub), y:R(a.y+da.y*stub)}, B={x:R(b.x+db.x*stub), y:R(b.y+db.y*stub)};
+      // Kanal hanya di sekitar kotak kabel ini: drag tetap ringan.
+      const inX=x=>x>12&&x<FREE_W-12&&x>Math.min(A.x,B.x)-270&&x<Math.max(A.x,B.x)+270;
+      const inY=y=>y>12&&y<FREE_H-12&&y>Math.min(A.y,B.y)-270&&y<Math.max(A.y,B.y)+270;
+      const coarse = n=>!freeInteracting || (n-36)%28!==0 || (n-36)%56===0;
+      const cx=new Set([...xs].filter(x=>inX(x)&&coarse(x))), cy=new Set([...ys].filter(y=>inY(y)&&coarse(y)));
+      [A.x,B.x,(A.x+B.x)/2].forEach(x=>cx.add(Math.round(x)));
+      [A.y,B.y,(A.y+B.y)/2].forEach(y=>cy.add(Math.round(y)));
+      if(A.x===B.x || A.y===B.y) cands.push([A,B]);
+      cands.push([A,{x:B.x,y:A.y},B], [A,{x:A.x,y:B.y},B]);
+      cx.forEach(x=>cands.push([A,{x,y:A.y},{x,y:B.y},B]));
+      cy.forEach(y=>cands.push([A,{x:A.x,y},{x:B.x,y},B]));
+      /* 3 siku: turun ke koridor, geser ke lane sendiri di samping
+         tumpukan terminal, baru masuk. Tanpa ini 3 kabel ke satu
+         kontaktor berebut satu garis vertikal di ujung stub-nya. */
+      if(!freeInteracting) [B.x-56,B.x-28,B.x+28,B.x+56].map(Math.round).filter(inX).forEach(x=>
+        cy.forEach(y=>cands.push([A,{x:A.x,y},{x,y},{x,y:B.y},B])));
+      if(!freeInteracting) [A.x-56,A.x-28,A.x+28,A.x+56].map(Math.round).filter(inX).forEach(x=>
+        cy.forEach(y=>cands.push([A,{x,y:A.y},{x,y},{x:B.x,y},B])));
+    }));
+    let best=null, bestCost=Infinity;
+    cands.forEach(raw=>{
+      // buang titik dobel / segaris
+      const pts=[];
+      raw.forEach(q=>{ const l=pts[pts.length-1];
+        if(!l || l.x!==q.x || l.y!==q.y) pts.push(q); });
+      for(let i=pts.length-2;i>0;i--)
+        if((pts[i-1].x===pts[i].x && pts[i].x===pts[i+1].x) || (pts[i-1].y===pts[i].y && pts[i].y===pts[i+1].y)) pts.splice(i,1);
+      const segs = segOf(pts);
+      let cost = (pts.length-2)*48;
+      for(const [p,q] of segs){
+        if(cost>=bestCost) break;   // kandidat mahal berhenti dihitung
+        cost += Math.abs(q.x-p.x)+Math.abs(q.y-p.y);
+        if(p.x<10||q.x<10||p.y<10||q.y<10||p.x>FREE_W-10||q.x>FREE_W-10||p.y>FREE_H-10||q.y>FREE_H-10) cost += 4000;
+        obstacles.forEach(r=>{ const l=segRectLen(p,q,r); if(l) cost += 6000+l*70; });
+        softBoxes.forEach(r=>{ cost += segRectLen(p,q,r)*2.2; });
+        railsY.forEach(y=>{ if((p.y-y)*(q.y-y)<0) cost += 8000; });
+        const x0=Math.min(p.x,q.x)-40, x1=Math.max(p.x,q.x)+40, y0=Math.min(p.y,q.y)-40, y1=Math.max(p.y,q.y)+40;
+        termPts.forEach(t=>{
+          if(endKeys.has(t.key) || t.x<x0 || t.x>x1 || t.y<y0 || t.y>y1) return;
+          const g=ptSeg(t,p,q);
+          if(g<15) cost += 8000; else if(g<26) cost += 520; else if(g<38) cost += 70;
+        });
+        placed.forEach(([c,dd])=>{
+          if(Math.max(c.x,dd.x)<x0 || Math.min(c.x,dd.x)>x1 || Math.max(c.y,dd.y)<y0 || Math.min(c.y,dd.y)>y1) return;
+          cost += pairCost(p,q,c,dd);
+        });
+      }
+      if(cost<bestCost){ bestCost=cost; best=pts; }
+    });
+    placed.push(...segOf(best));
+    const full=[a,...best,b], out=[];
+    full.forEach(q=>{ const l=out[out.length-1];
+      if(!l || R(l.x)!==R(q.x) || R(l.y)!==R(q.y)) out.push({x:R(q.x),y:R(q.y)}); });
+    routes[w.id] = out.map(q=>q.x+","+q.y).join(" ");
+  });
+  freeRouteCache = {sig, routes};
+  return routes;
+}
+function freeNetKeys(uf, root){
+  // Ujung nyata satu sambungan: terminal yang ada kabelnya, bus/rel/
+  // batang diringkas jadi satu nama supaya panelnya terbaca.
+  const seen=new Set(), keys=[];
+  free.wires.forEach(w=>{ [w.a,w.b].forEach(e=>{
+    const k=e.c+":"+e.t;
+    if(uf.root(e.c,e.t)===root && !seen.has(k)){ seen.add(k); keys.push(k); } }); });
+  return keys;
+}
+function freeNetNames(uf, root){
+  const out=[];
+  freeNetKeys(uf,root).forEach(k=>{
+    const c=freeComp(k.split(":")[0]);
+    const name = c && c.type==="bus6" ? "Bus "+k.split(":")[1].split(".")[0]
+      : c && (c.type==="starpoint"||c.type==="src") ? freeTermName(k) : freeTermName(k);
+    if(!out.includes(name)) out.push(name);
+  });
+  return out;
 }
 function freeWirePhases(uf){
   // Kenali kabel L/R/S/T/N dari sumbernya, menembus tombol/kontak/MCB/TOR
@@ -1673,7 +2030,7 @@ function freeFlowDistances(){
   free.wires.forEach(w=>add(w.a.c+":"+w.a.t,w.b.c+":"+w.b.t));
   free.comps.forEach(c=>{
     freeCompEdges(c).forEach(e=>{ if(e[2]) add(c.id+":"+e[0],c.id+":"+e[1]); });
-    if(c.id==="srcL"||c.id==="srcN") c.terms.forEach(t=>add(c.id+":"+c.terms[0].k,c.id+":"+t.k));
+    freeInternalGroups(c).forEach(grp=> grp.forEach(k=>add(c.id+":"+grp[0],c.id+":"+k)));
   });
   const bfs=starts=>{
     starts = Array.isArray(starts) ? starts : [starts];
@@ -1692,7 +2049,7 @@ function freeFlowDelay(now){
   return -((now===undefined?Date.now():now)%450);
 }
 /* ---------- Tampilan kanvas: zoom + pan ----------
-   Koordinat rangkaian tetap 1200x720; yang berubah cuma viewBox.
+   Koordinat rangkaian tetap 1800x1240; yang berubah cuma viewBox.
    u = unit kanvas per pixel CSS (kecil = zoom masuk). Di HP kanvas
    TIDAK diperas pas layar: default u maks 1,6, jadi kontak 102 unit
    tampil +-64 px CSS dan kena jari; sisanya di-pan / di-cubit. */
@@ -1702,10 +2059,16 @@ function freeCanvasSize(){
   if(!host || !host.clientWidth || !host.clientHeight) return null;
   return {w:host.clientWidth, h:host.clientHeight};
 }
-function freeFitU(s){ return Math.max(FREE_W/s.w, FREE_H/s.h); }
+function freeFitU(s){ return Math.max((FREE_W+32)/s.w, (FREE_H+32)/s.h); }
+function freeUpdateZoomPct(){
+  const el = document.getElementById("freeZoomPct"), v = freeClampView();
+  if(el && v) el.textContent = Math.round(100/v.u)+"%";
+}
 function freeClampView(){
   const s = freeCanvasSize(); if(!s) return null;
-  if(!FREE_VIEW.u){ FREE_VIEW.u = Math.min(freeFitU(s), 1.6); FREE_VIEW.x = 0; FREE_VIEW.y = 0; }
+  // Default bukan pas-seluruh-kanvas: tulisan harus terbaca dulu,
+  // sisanya di-pan. Pas layar tetap ada buat lihat semuanya.
+  if(!FREE_VIEW.u){ FREE_VIEW.u = Math.min(freeFitU(s), s.w<700 ? 1.6 : 1.15); FREE_VIEW.x = 0; FREE_VIEW.y = 0; }
   FREE_VIEW.u = Math.max(0.45, Math.min(freeFitU(s), FREE_VIEW.u));
   const vw = s.w*FREE_VIEW.u, vh = s.h*FREE_VIEW.u, m = 36;
   const axis = (v,view,total)=> view >= total+2*m ? (total-view)/2
@@ -1724,6 +2087,7 @@ function freeApplyView(){
   // seluruh SVG tiap frame (penting di Android).
   const svg = document.querySelector("#freeCanvas svg");
   if(svg) svg.setAttribute("viewBox", freeViewBoxStr());
+  freeUpdateZoomPct();
 }
 function freeSetU(u){
   const s = freeCanvasSize(), v = freeClampView(); if(!s || !v) return;
@@ -1752,6 +2116,147 @@ function freeEnsureVisible(c){
   freeClampView();
 }
 
+/* ---------- Checklist Star-Delta hidup ----------
+   Dibaca dari KABEL yang disiapkan, bukan dari coil yang lagi ON:
+   kutub kontak utama boleh dilewati satu kali (K2/K3 lagi terbuka
+   tetap terbaca), MCB dianggap jalur walau OFF (keadaan MCB/coil
+   dilaporkan terpisah). Lintasan suplai berhenti di net terminal
+   motor pertama, jadi K2/K3 tidak bisa memalsukan suplai. */
+function freeStarDeltaCheck(){
+  const motor = free.comps.find(c=>c.type==="motor6");
+  if(!motor) return null;
+  const uf = freeBuildUF();
+  const root = t=>uf.root(motor.id,t);
+  const poles = [];
+  free.comps.filter(c=>c.type==="main").forEach(c=>
+    [["R1","R2","1–2"],["S1","S2","3–4"],["T1","T2","5–6"]].forEach(q=>
+      poles.push({c, ref:c.ref, pole:q[2], r1:uf.root(c.id,q[0]), r2:uf.root(c.id,q[1])})));
+  const viaPole = (x,y)=>poles.find(q=>(q.r1===x&&q.r2===y)||(q.r1===y&&q.r2===x)) || null;
+  const pair = (x,y)=> root(x)===root(y) ? {direct:true} : viaPole(root(x),root(y));
+  const items = [];
+  const add = (state,text)=>items.push({state,text});
+
+  // --- suplai R/S/T -> U1/V1/W1 (jalur disiapkan) ---
+  const motorNets = new Set(FREE_BUS_NAMES.map(root));
+  const adj = new Map();
+  const link=(a,b,kind,ref)=>{ if(!a||!b||a===b) return;
+    if(!adj.has(a)) adj.set(a,[]); if(!adj.has(b)) adj.set(b,[]);
+    adj.get(a).push({to:b,kind,ref}); adj.get(b).push({to:a,kind,ref}); };
+  free.comps.forEach(c=>{
+    if(c.type==="mcb"||c.type==="tor") ["R","S","T"].forEach(x=>
+      link(uf.root(c.id,x+"1"), uf.root(c.id,x+"2"), c.type, freeCompName(c)));
+  });
+  poles.forEach(q=>link(q.r1,q.r2,"main",q.ref));
+  const supplyPath = (phase,target)=>{
+    const start = uf.rootKey("src"+phase+":"+phase), goal = root(target);
+    const seen = new Set(), q=[{net:start, main:null, mcb:false}];
+    const found = [];
+    while(q.length){
+      const cur = q.shift(), key = cur.net+"|"+(cur.main||"")+"|"+(cur.mcb?1:0);
+      if(seen.has(key)) continue; seen.add(key);
+      if(cur.net===goal){ found.push(cur); continue; }
+      if(motorNets.has(cur.net)) continue;      // jangan tembus terminal motor lain
+      (adj.get(cur.net)||[]).forEach(e=>q.push({net:e.to,
+        main: e.kind==="main" ? (cur.main||e.ref) : cur.main,
+        mcb: cur.mcb || e.kind==="mcb"}));
+    }
+    return found;
+  };
+  const phases = {};
+  ["U1","V1","W1"].forEach(t=>{
+    const got = ["R","S","T"].map(ph=>({ph, paths:supplyPath(ph,t)})).filter(x=>x.paths.length);
+    phases[t] = got.map(x=>x.ph);
+    if(!got.length) add("todo","Suplai "+t+" belum ada — tarik fasa lewat MCB + kontak utama (biasanya K1) ke "+t+" / Bus "+t+".");
+    else if(got.length>1) add("warn","Suplai "+t+" ketemu "+got.map(x=>x.ph).join(" + ")+" — satu terminal cuma boleh satu fasa, cek kabelnya.");
+    else {
+      const viaMain = got[0].paths.find(x=>x.main);
+      if(viaMain) add("ok","Suplai "+t+" siap: fasa "+got[0].ph+" lewat kontak utama "+viaMain.main+(viaMain.mcb?" + MCB":"")+".");
+      else add("warn","Suplai "+t+" ada fasa "+got[0].ph+", tapi belum lewat kontak utama kontaktor — motor tidak akan jalan dari jalur ini.");
+    }
+  });
+  if(new Set([root("U1"),root("V1"),root("W1")]).size<3)
+    add("warn","U1/V1/W1 ada yang jadi satu kabel langsung — itu hubung singkat fasa, pisahkan dulu.");
+
+  // --- titik bintang: U2/V2/W2 ketemu di satu net, boleh lewat kutub ---
+  const opts = t=>{
+    const o=[{net:root(t), via:null}];
+    poles.forEach(q=>{ if(q.r1===root(t)) o.push({net:q.r2, via:q});
+      else if(q.r2===root(t)) o.push({net:q.r1, via:q}); });
+    return o;
+  };
+  let star = null;
+  opts("U2").forEach(a=> opts("V2").forEach(b=> opts("W2").forEach(c=>{
+    if(a.net!==b.net || b.net!==c.net) return;
+    const vias=[a.via,b.via,c.via].filter(Boolean);
+    const refs=new Set(vias.map(v=>v.ref));
+    const score = (refs.size<=1?10:0) + vias.length;
+    if(!star || score>star.score) star={score, vias, refs:[...refs], net:a.net};
+  })));
+  if(!star) add("todo","Titik bintang belum jadi — U2, V2, W2 harus ketemu di satu titik (biasanya lewat 3 kutub K2 ke Titik bintang Y).");
+  else if(!star.vias.length) add("ok","Titik bintang siap: U2–V2–W2 disambung langsung jadi satu.");
+  else if(star.refs.length===1) add("ok","Titik bintang siap: U2–V2–W2 ketemu lewat kontak utama "+star.refs[0]+" (STAR).");
+  else add("warn","Titik bintang ketemu, tapi kutubnya campur "+star.refs.join(" + ")+" — Star harus satu kontaktor saja.");
+
+  // --- delta per pasangan ---
+  const deltaRefs = [];
+  [["U1","W2"],["V1","U2"],["W1","V2"]].forEach(([x,y])=>{
+    const r = pair(x,y);
+    if(!r) add("todo","Delta "+x+"–"+y+" belum ada — sambung "+x+" ke "+y+" lewat satu kutub kontak utama (biasanya K3).");
+    else if(r.direct) add("ok","Delta "+x+"–"+y+" siap (kabel langsung).");
+    else { deltaRefs.push(r.ref); add("ok","Delta "+x+"–"+y+" siap lewat "+r.ref+" kutub "+r.pole+"."); }
+  });
+  if(new Set(deltaRefs).size>1)
+    add("warn","Delta kutubnya campur "+[...new Set(deltaRefs)].join(" + ")+" — 3 pasangan Delta harus satu kontaktor.");
+
+  // --- keadaan MCB + kontrol/coil, terpisah dari kabel daya ---
+  const mcbs = free.comps.filter(c=>c.type==="mcb");
+  if(!mcbs.length) add("warn","MCB belum ada — tetap bisa dicoba, tapi rangkaian contoh pakai MCB di depan.");
+  else if(mcbs.some(c=>c.on)) add("ok","MCB ON.");
+  else add("warn","MCB OFF — kabel boleh lengkap, tapi tidak ada suplai. Klik MCB buat ON.");
+  const cadj = new Map();
+  const clink=(a,b)=>{ if(!a||!b||a===b) return;
+    if(!cadj.has(a)) cadj.set(a,[]); if(!cadj.has(b)) cadj.set(b,[]);
+    cadj.get(a).push(b); cadj.get(b).push(a); };
+  free.comps.forEach(c=>{
+    if(c.type==="start") clink(uf.root(c.id,"3"),uf.root(c.id,"4"));
+    else if(c.type==="stop") clink(uf.root(c.id,"1"),uf.root(c.id,"2"));
+    else if(["no","nc","tno","tnc"].includes(c.type)) clink(uf.root(c.id,"a"),uf.root(c.id,"b"));
+  });
+  const reach = start=>{ const seen=new Set([start]), q=[start];
+    while(q.length){ const n=q.pop(); (cadj.get(n)||[]).forEach(m=>{
+      if(!seen.has(m)){ seen.add(m); q.push(m); } }); } return seen; };
+  const fromL = reach(uf.rootKey("srcL:L")), fromN = reach(uf.rootKey("srcN:N"));
+  const role = {K1:" (utama)", K2:" (biasanya STAR)", K3:" (biasanya DELTA)"};
+  ["K1","K2","K3"].forEach(ref=>{
+    const coil = free.comps.find(c=>c.type==="coil" && c.ref===ref);
+    if(!coil){ add("todo","Coil "+ref+role[ref]+" belum ada di kanvas."); return; }
+    const a1=fromL.has(uf.root(coil.id,"A1")), a2=fromN.has(uf.root(coil.id,"A2"));
+    if(free.coils[ref]) add("ok","Coil "+ref+" ON sekarang.");
+    else if(a1&&a2) add("ok","Kontrol "+ref+" siap: A1 bisa dapat L, A2 ke N. Sekarang OFF — itu normal sebelum START / gilirannya.");
+    else add("todo","Kontrol "+ref+" belum lengkap: "+(!a1?"A1 belum ada jalan ke rel L":"")+(!a1&&!a2?" dan ":"")+(!a2?"A2 belum ke rel N":"")+".");
+  });
+  const kt = free.comps.find(c=>c.type==="timer");
+  if(!kt) add("todo","Timer KT belum ada — Star-Delta butuh timer buat pindah sendiri.");
+  else {
+    const a=fromL.has(uf.root(kt.id,"2")), b=fromN.has(uf.root(kt.id,"7"));
+    if(free.coils["KT"]) add("ok","Timer KT jalan"+(free.timer.done?" dan sudah selesai":"")+".");
+    else if(a&&b) add("ok","Kontrol timer KT siap: 2 bisa dapat L, 7 ke N. Sekarang OFF.");
+    else add("todo","Timer KT belum lengkap: "+(!a?"terminal 2 belum ada jalan ke L":"")+(!a&&!b?" dan ":"")+(!b?"terminal 7 belum ke N":"")+".");
+  }
+  return {items, motor};
+}
+function freeChecklistHTML(){
+  const r = freeStarDeltaCheck();
+  if(!r) return "";
+  const done = r.items.filter(i=>i.state==="ok").length;
+  return '<h3>Checklist Star-Delta — '+done+'/'+r.items.length+' siap</h3>'
+    + '<div class="fcheck-sub">Hidup selagi mengkabeli, tidak perlu RUN. Kabel lewat kutub kontaktor yang lagi terbuka tetap terbaca; MCB/coil OFF dilaporkan apa adanya, bukan dituduh salah.</div>'
+    + '<div class="fcheck-grid">'
+    + r.items.map(i=>'<div class="fcheck-item '+i.state+'" data-check="'+i.state+'"><span class="ic">'
+        +(i.state==="ok"?"✓":i.state==="warn"?"!":"○")+'</span><span>'+i.text+'</span></div>').join("")
+    + '</div>';
+}
+
 /* ---------- Gambar kanvas ---------- */
 function freeRender(){
   const host = document.getElementById("freeCanvas");
@@ -1762,13 +2267,25 @@ function freeRender(){
   let s = '<svg class="'+(free.pendingTerm?"wiring":"")+'" viewBox="'+freeViewBoxStr()+'" preserveAspectRatio="none" role="img" aria-label="Kanvas bebas rangkaian motor">';
   s += '<defs><pattern id="fgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d6c9ae"/></pattern></defs>';
   s += '<rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" rx="12" fill="#f4eee1"/><rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" fill="url(#fgrid)"/>';
+  /* Urutan lapisan: bodi komponen, lalu kabel (halo krem bikin celah
+     jembatan di persilangan, jadi silang tidak terlihat tersambung),
+     lalu terminal paling atas. Kabel tidak pernah hilang di bawah
+     motor lagi. */
+  const routes = freeRoutes();
+  const hlId = free.hoverWire || free.selectedWire;
+  const hlWire = hlId ? free.wires.find(w=>w.id===hlId) : null;
+  const hlRoot = hlWire ? uf.root(hlWire.a.c, hlWire.a.t) : null;
+  free.comps.forEach(c=>{ s += freeCompSVG(c); });
+  s += '<g class="fwires">';
   free.wires.forEach(w=>{
-    const a = freeTermPos(w.a), b = freeTermPos(w.b);
-    if(!a || !b) return;
-    const pts = w.pts || freeWireRoute(w,a,b);
-    const cls = freeWireClass(w, uf, wirePhases);
-    s += '<polyline class="fwire'+(cls?" "+cls:"")+'" data-wire="'+w.id+'" points="'+pts+'"/>';
+    const pts = routes[w.id];
+    if(!pts) return;
     const wireRoot = uf.root(w.a.c,w.a.t);
+    const inNet = hlRoot && wireRoot===hlRoot;
+    const cls = freeWireClass(w, uf, wirePhases);
+    s += '<polyline class="fwire-halo" points="'+pts+'"/>';
+    s += '<polyline class="fwire'+(cls?" "+cls:"")+(hlRoot?(inNet?(w.id===free.selectedWire?" selwire":" nethl"):" dim"):"")
+      + '" data-wire="'+w.id+'" points="'+pts+'"/>';
     const got = freeReachedPhases(wireRoot);
     const phase = got.length===1 ? got[0] : null;
     const starFlow = !phase && (free.starFlowRoots||new Set()).has(wireRoot);
@@ -1781,16 +2298,27 @@ function freeRender(){
       let flowPts=pts;
       if(da!==undefined && db!==undefined && (phase==="N" ? da<db : da>db))
         flowPts=pts.trim().split(/\s+/).reverse().join(" ");
-      s += '<polyline class="fflow phase-'+(phase||"L")+(starFlow?" fflow-star":"")+'" data-flow="'+w.id+'" points="'+flowPts+'" style="animation-delay:'+flowDelay+'ms"/>';
+      s += '<polyline class="fflow phase-'+(phase||"L")+(starFlow?" fflow-star":"")+(hlRoot&&!inNet?" dim":"")+'" data-flow="'+w.id+'" points="'+flowPts+'" style="animation-delay:'+flowDelay+'ms"/>';
     }
     s += '<polyline class="fhit" data-wire="'+w.id+'" points="'+pts+'"/>';
   });
+  s += '</g>';
   if(free.pendingTerm){
     const pp = free.pendingTerm.split(":");
-    const start = freeTermPos({c:pp[0],t:pp[1]});
-    if(start) s += '<polyline id="freePreview" class="fpreview" points="'+freeWirePts(start, freePointer || start)+'"/>';
+    const startPt = freeTermPos({c:pp[0],t:pp[1]});
+    if(startPt) s += '<polyline id="freePreview" class="fpreview" points="'+freeWirePts(startPt, freePointer || startPt)+'"/>';
   }
-  free.comps.forEach(c=>{ s += freeCompSVG(c); });
+  s += freeTermLayerSVG(uf, hlRoot);
+  if(hlRoot){
+    const tagged = new Set();
+    freeNetKeys(uf, hlRoot).forEach(k=>{
+      const short = freeTermShort(k), id = k.split(":")[0]+"|"+short;
+      if(tagged.has(id)) return; tagged.add(id);
+      const i=k.indexOf(":"), q=freeTermPos({c:k.slice(0,i), t:k.slice(i+1)});
+      if(q) s += '<text class="fnet-tag" x="'+q.x+'" y="'+(q.y-17)+'" text-anchor="middle">'+short+'</text>';
+    });
+  }
+  s += '<g id="freeTargetFx"></g>';
   s += '</svg>';
   host.innerHTML = s;
   // Status hidup + header
@@ -1824,21 +2352,36 @@ function freeRender(){
     + '<b>'+Math.round(freeScale(sel)*100)+'%</b>'
     + '<button class="free-pal" onclick="freeResizeSel(0.1)">+ Perbesar</button>'
     + '<span class="free-note">atau seret ↔ di pojok item</span>' : '';
+  const msgHTML = free.msg ? '<b style="color:#f0deb8">'+free.msg+'</b> ' : '';
+  const selWire = free.selectedWire ? free.wires.find(w=>w.id===free.selectedWire) : null;
   if(free.pendingTerm){
-    selHTML = '<b>Menyambung kabel…</b><span class="free-note">Klik / lepas di dekat titik tujuan. Esc buat batal.</span>'
+    selHTML = msgHTML + '<b>Kabel dari '+freeTermName(free.pendingTerm)+'…</b><span class="free-note">Dekatkan ke titik tujuan sampai namanya muncul, lalu lepas/klik. Esc buat batal.</span>'
       + ' <button class="free-pal" onclick="freeCancelWire()">Batal kabel</button>';
+  } else if(selWire){
+    selHTML = msgHTML + '<b>Kabel: '+freeTermName(selWire.a.c+":"+selWire.a.t)+' — '+freeTermName(selWire.b.c+":"+selWire.b.t)+'</b>'
+      + ' <button class="free-pal free-delete" onclick="freeDelWire()">Hapus kabel</button>'
+      + '<span class="free-note">atau tekan Delete &bull; salah hapus tinggal Undo</span>';
   } else if(!sel){
-    selHTML = '<span class="free-note">Seret komponen buat mindahin. Kabel: tarik dari titik terminal ke titik lain, atau klik titik pertama lalu titik tujuan.</span>';
+    selHTML = msgHTML;
+    selHTML += '<span class="free-note">Seret komponen buat mindahin. Kabel: tarik dari titik terminal ke titik lain. Klik kabel buat lihat satu sambungan penuh.</span>';
   } else if(sel.type==="no" || sel.type==="nc" || sel.type==="main"){
-    selHTML = '<b>'+freeCompName(sel)+'</b> acuan: <select onchange="freeSetRef(this.value)">'
+    selHTML = msgHTML + '<b>'+freeCompName(sel)+'</b> acuan: <select onchange="freeSetRef(this.value)">'
       + ["K1","K2","K3","K4"].map(r=>'<option'+(sel.ref===r?" selected":"")+'>'+r+'</option>').join("")+'</select>'
       + sizeHTML + ' <button class="free-pal free-delete" onclick="freeDelSel()">Hapus komponen</button>'
       + '<span class="free-note">atau tekan × merah / Delete</span>';
   } else {
-    selHTML = '<b>'+freeCompName(sel)+'</b>' + sizeHTML + ' <button class="free-pal free-delete" onclick="freeDelSel()">Hapus komponen</button>'
+    selHTML = msgHTML + '<b>'+freeCompName(sel)+'</b>' + sizeHTML + ' <button class="free-pal free-delete" onclick="freeDelSel()">Hapus komponen</button>'
       + '<span class="free-note">atau tekan × merah / Delete</span>';
   }
   if(selHTML !== freeSelHTML){ freeSelHTML = selHTML; bar.innerHTML = selHTML; }
+  const netHTML = hlRoot
+    ? "<b>Satu sambungan:</b> " + freeNetNames(uf, hlRoot).join(" &bull; ")
+      + (free.selectedWire ? "" : ' <span class="free-note">(klik kabelnya buat mengunci sorotan / menghapus)</span>')
+    : "";
+  if(netHTML !== freeNetHTML){ freeNetHTML = netHTML; document.getElementById("freeNetBar").innerHTML = netHTML; }
+  const checkHTML = freeChecklistHTML();
+  if(checkHTML !== freeCheckHTML){ freeCheckHTML = checkHTML; document.getElementById("freeCheck").innerHTML = checkHTML; }
+  freeUpdateZoomPct(); freeUpdateUndoBtn();
 }
 function freeRunningMotors(){
   return Object.keys(free.motorOn).filter(id=>free.motorOn[id]);
@@ -1881,11 +2424,15 @@ function freeStatusHTML(){
   const notes = free.motorNote || {};
   if(free.comps.some(c=>c.type==="motor6" && wired(c) && notes[c.id]==="fault"))
     h += "<br><b>Peringatan hubung singkat:</b> Star dan Delta tidak boleh bersamaan, dan fasa jangan disatukan. Motor 6 terminal dimatikan.";
-  if(free.comps.some(c=>c.type==="motor6" && wired(c) && notes[c.id]==="open"))
-    h += "<br>Catatan motor 6 terminal: suplai sudah masuk U1/V1/W1, tetapi U2/V2/W2 belum membentuk Star (U2–V2–W2 jadi satu) atau Delta (U1–W2, V1–U2, W1–V2).";
-  const wiredMotor = free.comps.some(c=>(c.type==="motor" && wired(c) && !free.motorOn[c.id])
-    || (c.type==="motor6" && wired(c) && notes[c.id]==="contactor"));
-  if(wiredMotor) h += "<br>Catatan motor: R/S/T harus sampai ke U/V/W atau U1/V1/W1 lewat kontak utama (Utama K1–K4) yang coil-nya ON. Sambungan langsung/bypass tanpa kontaktor tidak membuat motor jalan.";
+  // Motor 6 terminal: checklist di bawah kanvas yang menjelaskan per
+  // sambungan. Di sini tidak ada tuduhan bypass generik — coil/MCB OFF
+  // itu keadaan normal, bukan kesalahan kabel.
+  const mcbOff = free.comps.some(c=>c.type==="mcb") && !free.comps.some(c=>c.type==="mcb" && c.on);
+  if(free.running && mcbOff) h += "<br>MCB OFF — suplai mati. Klik MCB buat ON.";
+  const wiredMotor = free.running && !mcbOff
+    && free.comps.some(c=>c.type==="motor" && wired(c) && !free.motorOn[c.id]
+       && Object.keys(free.coils).some(k=>free.coils[k]));
+  if(wiredMotor) h += "<br>Catatan motor: R/S/T harus sampai ke U/V/W lewat kontak utama (Utama K1–K4) yang coil-nya ON, tiap terminal satu fasa berbeda.";
   return h;
 }
 function freeEnter(){ freeRender(); }
@@ -1900,11 +2447,11 @@ function freeBuildUF(){
   const parent = {};
   const find = x=>{ let r=x; while(parent[r]!==r) r=parent[r]; while(parent[x]!==r){ const n=parent[x]; parent[x]=r; x=n; } return r; };
   free.comps.forEach(c=> c.terms.forEach(t=>{ parent[c.id+":"+t.k] = c.id+":"+t.k; }));
-  ["srcL","srcN"].forEach(id=>{
-    const c = freeComp(id); if(!c || !c.terms.length) return;
-    const first = id+":"+c.terms[0].k;
-    c.terms.forEach(t=>{ const a=find(first), b=find(id+":"+t.k); if(a!==b) parent[a]=b; });
-  });
+  free.comps.forEach(c=> freeInternalGroups(c).forEach(grp=>{
+    if(!grp.length) return;
+    const first = c.id+":"+grp[0];
+    grp.forEach(k=>{ const a=find(first), b=find(c.id+":"+k); if(a!==b) parent[a]=b; });
+  }));
   free.wires.forEach(w=>{
     const a=w.a.c+":"+w.a.t, b=w.b.c+":"+w.b.t;
     const ra=find(a), rb=find(b);
@@ -2059,32 +2606,108 @@ function freeTick(dt){
 }
 
 /* ---------- Aksi kanvas (dipanggil dari onclick/onchange) ---------- */
-function freeAdd(type, ref){
-  if(type==="timer" && free.comps.some(c=>c.type==="timer")){
-    const t = free.comps.find(c=>c.type==="timer");
-    free.selected = t.id; freeEnsureVisible(t); freeRender(); return;
+/* ---------- Undo + pesan ---------- */
+let freeUndoStack = [];
+function freeSnapshot(){
+  return JSON.stringify({comps:free.comps, wires:free.wires, selected:free.selected,
+    selectedWire:free.selectedWire, nextId:free.nextId, nextWire:free.nextWire, delay:free.delay});
+}
+function freePushUndo(snap){
+  snap = snap || freeSnapshot();
+  if(freeUndoStack[freeUndoStack.length-1]===snap) return;
+  freeUndoStack.push(snap);
+  if(freeUndoStack.length>60) freeUndoStack.shift();
+  freeUpdateUndoBtn();
+}
+function freeUpdateUndoBtn(){
+  const b = document.getElementById("freeUndoBtn");
+  if(b) b.disabled = !freeUndoStack.length;
+}
+function freeUndo(){
+  const snap = freeUndoStack.pop();
+  if(!snap) return;
+  const d = JSON.parse(snap);
+  free.comps=d.comps; free.wires=d.wires; free.selected=d.selected;
+  free.selectedWire=d.selectedWire; free.nextId=d.nextId; free.nextWire=d.nextWire; free.delay=d.delay;
+  free.pendingTerm=null; free.hoverWire=null;
+  freeSetMsg("Dibatalkan satu langkah.");
+  freeEval(); freeRender();
+}
+function freeSetMsg(t){
+  free.msg = t || "";
+  clearTimeout(freeMsgTimer);
+  if(t) freeMsgTimer = setTimeout(()=>{ free.msg=""; if(cur().id==="bebas") freeRender(); }, 7000);
+}
+function freeConnectUI(ka, kb){
+  const snap = freeSnapshot();
+  if(freeConnect(ka,kb)){
+    freePushUndo(snap);
+    freeSetMsg("Nempel: "+freeTermName(ka)+" — "+freeTermName(kb)+".");
+    return true;
   }
-  const T = FREE_TYPES[type];
-  let x=140, y=80, found=false;
-  // Komponen daya sekarang besar seperti contoh, jadi tempat kosong
-  // dicek dari kotak komponen sungguhan, bukan jarak tengah tetap.
-  for(let gy=70; gy<=FREE_H-T.h-8 && !found; gy+=34){
-    for(let gx=95; gx<=FREE_W-T.w-8 && !found; gx+=38){
-      const clash = free.comps.filter(c=>!c.fixed).some(c=>{
-        const b=freeBBox(c);
-        return gx < b.x+b.w+14 && gx+T.w+14 > b.x && gy < b.y+b.h+14 && gy+T.h+14 > b.y;
+  freeSetMsg(ka===kb ? "Itu titik yang sama." : "Kabel itu sudah ada — tidak didobel.");
+  return false;
+}
+function freeDelWire(){
+  if(!free.selectedWire) return;
+  freePushUndo();
+  free.wires = free.wires.filter(w=>w.id!==free.selectedWire);
+  free.selectedWire=null; free.hoverWire=null;
+  freeSetMsg("Kabel dihapus. Undo kalau keliru.");
+  freeEval(); freeRender();
+}
+function freeSpawnPos(type, T, ref){
+  /* Tempat lahir dicari, bukan ditumpuk: semua kandidat dinilai dari
+     tumpang tindih bodi+margin, terminal yang ketutup, rel L/N dan
+     titik R/S/T, jarak ke zona wajarnya, dan apakah lagi terlihat.
+     Zona cuma titik awal yang masuk akal — susunan tetap punya
+     pengguna, tidak ada kabel yang dibuatkan. */
+  const zones = {mcb:[130,200], tor:[480,200], motor:[650,200], motor6:[680,170],
+    bus6:[540,470], starpoint:[900,970], junction:[1180,420], coil:[1320,950],
+    timer:[1480,920], lampu:[1560,320], start:[1320,200], stop:[1320,120]};
+  let pref = zones[type] || [1320,320];
+  if(type==="main") pref = {K1:[300,200], K2:[700,900], K3:[330,900], K4:[300,500]}[ref||"K1"] || [300,200];
+  const motor6 = free.comps.find(c=>c.type==="motor6"), bus = free.comps.find(c=>c.type==="bus6");
+  if(type==="bus6" && motor6) pref = [motor6.x-130, motor6.y+290];
+  if(type==="starpoint" && bus) pref = [bus.x+180, bus.y+330];
+  const v = freeClampView();
+  const bodies = free.comps.filter(c=>!c.fixed).map(freeBBox);
+  const terms = [];
+  free.comps.forEach(c=>c.terms.forEach(t=>terms.push(freeLocalToCanvas(c,t.dx,t.dy))));
+  let best=null, bestScore=Infinity;
+  for(let y=82; y<=Math.max(82,1155-T.h); y+=32){
+    for(let x=90; x<=FREE_W-T.w-20; x+=36){
+      let score = Math.hypot(x-pref[0], y-pref[1]);
+      if(v && (x+T.w/2<v.x || x+T.w/2>v.x+v.w || y+T.h/2<v.y || y+T.h/2>v.y+v.h)) score += 700;
+      bodies.forEach(b=>{
+        const ox=Math.min(x+T.w+26,b.x+b.w)-Math.max(x-26,b.x);
+        const oy=Math.min(y+T.h+26,b.y+b.h)-Math.max(y-26,b.y);
+        if(ox>0 && oy>0) score += 6000 + ox*oy*0.6;
       });
-      if(!clash){ x=gx; y=gy; found=true; }
+      terms.forEach(q=>{ if(q.x>x-20 && q.x<x+T.w+20 && q.y>y-20 && q.y<y+T.h+20) score += 5000; });
+      if(score<bestScore){ bestScore=score; best={x,y}; }
     }
   }
-  if(!found){ x=Math.max(95,Math.min(FREE_W-T.w-8,140+(free.nextId*37)%760)); y=Math.max(70,Math.min(FREE_H-T.h-8,80+(free.nextId*53)%380)); }
-  const c = {id:"f"+(free.nextId++), type, x, y,
+  return best || {x:140,y:100};
+}
+function freeAdd(type, ref){
+  const scrollY = window.scrollY;
+  if(type==="timer" && free.comps.some(c=>c.type==="timer")){
+    const t = free.comps.find(c=>c.type==="timer");
+    free.selected = t.id; free.selectedWire=null; freeEnsureVisible(t); freeRender();
+    window.scrollTo(0, scrollY); return;
+  }
+  freePushUndo();
+  const T = FREE_TYPES[type];
+  const pos = freeSpawnPos(type, T, ref);
+  const c = {id:"f"+(free.nextId++), type, x:pos.x, y:pos.y,
     ref: ref || (type==="start" ? "S1" : (type==="coil"||type==="main"||type==="no"||type==="nc") ? "K1" : undefined),
     on: type==="mcb", terms: T.terms};
   free.comps.push(c);
-  free.selected = c.id;
+  free.selected = c.id; free.selectedWire = null;
   freeEnsureVisible(c);
   freeRender();
+  window.scrollTo(0, scrollY);   // palette sticky: posisi baca tidak dibuang
 }
 function freeConnect(ka, kb){
   const pa = ka.split(":"), pb = kb.split(":");
@@ -2101,14 +2724,14 @@ function freeConnect(ka, kb){
 function freeTermClick(key){
   if(free.pendingTerm === key){ free.pendingTerm = null; }
   else if(free.pendingTerm){
-    freeConnect(free.pendingTerm, key); free.pendingTerm = null;
+    freeConnectUI(free.pendingTerm, key); free.pendingTerm = null;
   } else free.pendingTerm = key;
   freeRender();
 }
 function freeCancelWire(){ free.pendingTerm = null; freeRender(); }
 function freeSetRef(v){
   const c = free.selected ? freeComp(free.selected) : null;
-  if(c){ c.ref = v; freeRender(); }
+  if(c && c.ref!==v){ freePushUndo(); c.ref = v; freeEval(); freeRender(); }
 }
 function freeSetScale(c, next, keepCenter){
   if(!c || c.fixed) return;
@@ -2120,25 +2743,25 @@ function freeSetScale(c, next, keepCenter){
   }
   c.scale = next;
   freeClamp(c);
-  free.wires.forEach(w=>{ if(w.a.c===c.id || w.b.c===c.id) delete w.pts; });
 }
 function freeResizeSel(delta){
   const c = free.selected ? freeComp(free.selected) : null;
   if(!c) return;
+  freePushUndo();
   freeSetScale(c, freeScale(c)+delta, true);
   freeEval(); freeRender();
 }
 function freeRotateSel(){
   const c = free.selected ? freeComp(free.selected) : null;
   if(!c || c.fixed) return;
+  freePushUndo();
   c.rot = (freeRot(c)+90)%360;
   freeClamp(c);
-  // Rute preset lama tidak boleh tertinggal setelah komponen diputar.
-  free.wires.forEach(w=>{ if(w.a.c===c.id || w.b.c===c.id) delete w.pts; });
   freeEval(); freeRender();
 }
 function freeDelSel(){
   if(!free.selected) return;
+  freePushUndo();
   const id = free.selected;
   free.comps = free.comps.filter(c=>c.id!==id);
   free.wires = free.wires.filter(w=>w.a.c!==id && w.b.c!==id);
@@ -2174,7 +2797,8 @@ function freeToggleRun(){
   freeSyncSound(); freeRender();
 }
 function freeClear(){
-  free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
+  freePushUndo();
+  free.comps = freeSources(); free.wires = []; free.selected = null; free.selectedWire=null; free.hoverWire=null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
   free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.motorMode = {}; free.motorNote = {}; free.starFlowRoots = new Set(); free.lampOn = {}; free.pressed = {};
   freeSyncSound(); freeRender();
@@ -2185,7 +2809,8 @@ function freePlace(type, x, y, ref){
   return c;
 }
 function freeLoadDOL(){
-  free.comps = freeSources(); free.wires = []; free.selected = null; free.pendingTerm = null;
+  freePushUndo();
+  free.comps = freeSources(); free.wires = []; free.selected = null; free.selectedWire=null; free.hoverWire=null; free.pendingTerm = null;
   free.running = false; free.timer = {elapsed:0, done:false};
   free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.motorMode = {}; free.motorNote = {}; free.starFlowRoots = new Set(); free.lampOn = {}; free.pressed = {};
   // Daya kiri→kanan persis contoh: R/S/T (235/315/395) sejajar dengan
@@ -2194,14 +2819,14 @@ function freeLoadDOL(){
   const main = freePlace("main", 270, 200, "K1");
   const tor = freePlace("tor", 455, 200);
   const motor = freePlace("motor", 600, 200);
-  const stop = freePlace("stop", 943, 95);
-  const start = freePlace("start", 943, 185, "S1");
-  const seal = freePlace("no", 1063, 185, "K1");
-  const coil = freePlace("coil", 921, 475, "K1");
+  const stop = freePlace("stop", 993, 95);
+  const start = freePlace("start", 993, 200, "S1");
+  const seal = freePlace("no", 1130, 200, "K1");
+  const coil = freePlace("coil", 971, 560, "K1");
   const W = (a,b)=> freeConnect(a,b);
-  W("srcL:L9", stop.id+":1"); W(stop.id+":2", start.id+":3");
+  W("srcL:L10", stop.id+":1"); W(stop.id+":2", start.id+":3");
   W(stop.id+":2", seal.id+":a"); W(seal.id+":b", start.id+":4");
-  W(start.id+":4", coil.id+":A1"); W(coil.id+":A2", "srcN:N9");
+  W(start.id+":4", coil.id+":A1"); W(coil.id+":A2", "srcN:N10");
   W("srcR:R", mcb.id+":R1"); W("srcS:S", mcb.id+":S1"); W("srcT:T", mcb.id+":T1");
   W(mcb.id+":R2", main.id+":R1"); W(mcb.id+":S2", main.id+":S1"); W(mcb.id+":T2", main.id+":T1");
   W(main.id+":R2", tor.id+":R1"); W(main.id+":S2", tor.id+":S1"); W(main.id+":T2", tor.id+":T1");
@@ -2246,16 +2871,29 @@ function freeInitCanvas(){
   const nearestTerm = (p, maxDist, exclude)=> freeNearestTerm(p, maxDist, exclude);
   const snapDist = type=>{
     const v = freeClampView(), u = v ? v.u : 1;
-    // Toleran terhadap jari (+-32 px CSS), tapi dibatasi unit supaya
-    // saat zoom-out tidak menyambung terminal jauh yang salah.
-    return Math.min(66, (type==="mouse" ? 42 : 32) * u);
+    /* Besar tapi jujur: +-30-38 px CSS, dibatasi 40 unit — terminal
+       terdekat berjarak 44+ unit, jadi snap tidak pernah melompat ke
+       titik jauh diam-diam. Titik yang akan nempel selalu ditunjuk
+       namanya dulu di preview. */
+    return Math.min(40, (type==="mouse" ? 30 : 38) * u);
   };
   const updatePreview = ()=>{
     const el = document.getElementById("freePreview");
     if(!el || !free.pendingTerm || !freePointer) return;
-    const pp = free.pendingTerm.split(":");
-    const start = freeTermPos({c:pp[0],t:pp[1]});
-    if(start) el.setAttribute("points", freeWirePts(start, freePointer));
+    const i = free.pendingTerm.indexOf(":");
+    const start = freeTermPos({c:free.pendingTerm.slice(0,i), t:free.pendingTerm.slice(i+1)});
+    if(!start) return;
+    const near = nearestTerm(freePointer, snapDist(freePointerType), free.pendingTerm);
+    let target = freePointer, fx = "";
+    if(near){
+      const j = near.indexOf(":");
+      target = freeTermPos({c:near.slice(0,j), t:near.slice(j+1)}) || freePointer;
+      fx = '<circle class="ftarget-ring" data-target="'+near+'" cx="'+target.x+'" cy="'+target.y+'" r="17"/>'
+        + '<text class="ftarget-tag" x="'+target.x+'" y="'+(target.y-24)+'" text-anchor="middle">'+freeTermName(near)+'</text>';
+    }
+    el.setAttribute("points", freeWirePts(start, target));
+    const g = document.getElementById("freeTargetFx");
+    if(g) g.innerHTML = fx;
   };
   const capture = e=>{ if(host.setPointerCapture){ try{ host.setPointerCapture(e.pointerId); }catch(_){} } };
 
@@ -2293,7 +2931,7 @@ function freeInitCanvas(){
       freeInteracting = true;
       const c = freeComp(drag.id); if(!c) return;
       const T = FREE_TYPES[c.type], ctr = freeCenter(c);
-      const base = Math.hypot(T.w/2+13, T.h/2+13);
+      const base = Math.hypot(T.w/2+20, T.h/2+20);
       freeSetScale(c, Math.hypot(p.x-ctr.x, p.y-ctr.y)/base, true);
       freeRender();
       return;
@@ -2310,9 +2948,6 @@ function freeInitCanvas(){
       c.x = Math.round(drag.ox + p.x - drag.sx);
       c.y = Math.round(drag.oy + p.y - drag.sy);
       freeClamp(c);
-      // Rute kabel preset yang nempel ke komponen ini harus dihitung ulang,
-      // kalau tidak kabelnya tertinggal saat komponen digeser.
-      free.wires.forEach(w=>{ if(w.a.c===c.id || w.b.c===c.id) delete w.pts; });
       freeRender();
     }
   }
@@ -2346,7 +2981,7 @@ function freeInitCanvas(){
     if(pointers.size > 2 || dead || pinch) return;
     const p = svgPos(e.clientX, e.clientY); if(!p) return;
     freeAudioUnlock();
-    freePointer = p;
+    freePointer = p; freePointerType = e.pointerType || "mouse";
     const v = freeClampView();
     const base = {pid:e.pointerId, type:e.pointerType, cx0:e.clientX, cy0:e.clientY,
       sx:p.x, sy:p.y, moved:false, thr: e.pointerType==="mouse" ? 5 : 10,
@@ -2357,15 +2992,15 @@ function freeInitCanvas(){
     if(resizeEl){
       const c = freeComp(resizeEl.getAttribute("data-resize"));
       if(!c) return;
-      free.selected = c.id;
-      drag = Object.assign({}, base, {kind:"resize", id:c.id});
+      free.selected = c.id; free.selectedWire = null;
+      drag = Object.assign({}, base, {kind:"resize", id:c.id, snap0:freeSnapshot(), scale0:freeScale(c)});
       return;
     }
     const termEl = e.target.closest ? e.target.closest("[data-term]") : null;
     if(termEl){
       const key = termEl.getAttribute("data-term");
       if(free.pendingTerm && free.pendingTerm!==key){
-        freeConnect(free.pendingTerm, key); free.pendingTerm = null; freeEval();
+        freeConnectUI(free.pendingTerm, key); free.pendingTerm = null; freeEval();
         freeRender(); return;
       }
       if(free.pendingTerm===key){ free.pendingTerm = null; freeRender(); return; }
@@ -2378,14 +3013,20 @@ function freeInitCanvas(){
     // ke terminal terdekat, jangan paksa pengguna kena titik kecil persis.
     if(free.pendingTerm){
       const near = nearestTerm(p, snapDist(e.pointerType), free.pendingTerm);
-      if(near){ freeConnect(free.pendingTerm, near); free.pendingTerm = null; freeEval(); freeRender(); return; }
+      if(near){ freeConnectUI(free.pendingTerm, near); free.pendingTerm = null; freeEval(); freeRender(); return; }
+      // Lagi mengkabeli: sentuhan meleset tidak diam-diam jadi seret
+      // komponen. Kabelnya tetap di tangan, pesannya jelas.
+      if(e.target.closest && (e.target.closest("[data-comp]") || e.target.closest("[data-wire]"))){
+        freeSetMsg("Belum nempel — arahkan ke titik bulat terminal, namanya akan muncul. Esc buat batal.");
+        freeRender(); updatePreview(); return;
+      }
     }
     const compEl = e.target.closest ? e.target.closest("[data-comp]") : null;
     if(compEl){
       const c = freeComp(compEl.getAttribute("data-comp"));
       if(!c || c.fixed) return;
-      free.selected = c.id;
-      drag = Object.assign({}, base, {kind:"comp", id:c.id, ox:c.x, oy:c.y,
+      free.selected = c.id; free.selectedWire = null; free.hoverWire = null;
+      drag = Object.assign({}, base, {kind:"comp", id:c.id, ox:c.x, oy:c.y, snap0:freeSnapshot(),
         press:(c.type==="start"||c.type==="stop"), pressActive:false, pressTimer:null});
       if(drag.press){
         const thisDrag = drag;
@@ -2402,7 +3043,7 @@ function freeInitCanvas(){
     }
     const wireEl = e.target.closest ? e.target.closest("[data-wire]") : null;
     if(wireEl){
-      // Tap kabel = hapus; kalau diseret berubah jadi pan (lihat processMove).
+      // Tap kabel = pilih + sorot sambungannya (hapus eksplisit di bar bawah); seret = pan.
       drag = Object.assign({}, base, {kind:"wire", id:wireEl.getAttribute("data-wire")});
       return;
     }
@@ -2414,16 +3055,27 @@ function freeInitCanvas(){
       pointers.set(e.pointerId, {x:e.clientX, y:e.clientY, type:e.pointerType});
     const p = svgPos(e.clientX, e.clientY);
     if(p) freePointer = p;
+    freePointerType = e.pointerType || "mouse";
+    if(e.pointerType==="mouse" && !drag && !pinch && !free.pendingTerm){
+      const wEl = e.target.closest ? e.target.closest("[data-wire]") : null;
+      const id = wEl ? wEl.getAttribute("data-wire") : null;
+      if(id !== free.hoverWire){ free.hoverWire = id; freeRender(); return; }
+    }
     scheduleMove();
   });
+  host.addEventListener("pointerleave", ()=>{ if(free.hoverWire){ free.hoverWire=null; freeRender(); } });
   function finishDrag(e, cancelled){
     const p = svgPos(e.clientX, e.clientY);
     if(p) freePointer = p;
     if(drag.kind==="new-wire"){
       if(!cancelled && drag.moved && p && free.pendingTerm){
         const near = nearestTerm(p, snapDist(drag.type), drag.from);
-        if(near){ freeConnect(free.pendingTerm, near); free.pendingTerm = null; }
+        if(near){ freeConnectUI(free.pendingTerm, near); free.pendingTerm = null; }
+        else freeSetMsg("Kabel belum nempel — lepas di titik bulat terminal (namanya muncul saat dekat), atau Esc buat batal.");
       }
+    } else if(drag.kind==="resize"){
+      const c = freeComp(drag.id);
+      if(c && freeScale(c)!==drag.scale0) freePushUndo(drag.snap0);
     } else if(drag.kind==="comp"){
       const c = freeComp(drag.id);
       if(c){
@@ -2436,12 +3088,14 @@ function freeInitCanvas(){
             freeSetButtonPressed(c, false);
           }
           if(!drag.moved && c.type==="mcb") c.on = !c.on;
+          if(drag.moved && (c.x!==drag.ox || c.y!==drag.oy)) freePushUndo(drag.snap0);
         }
       }
     } else if(drag.kind==="wire" && !drag.moved && !cancelled){
-      free.wires = free.wires.filter(w=>w.id!==drag.id);
+      free.selectedWire = drag.id; free.selected = null; free.hoverWire = null;
     } else if(drag.kind==="pan" && !drag.moved && !cancelled){
-      free.selected = null; free.pendingTerm = null;
+      if(free.pendingTerm) freeSetMsg("Kabel belum nempel — klik titik bulat terminal tujuan, atau Esc buat batal.");
+      else { free.selected = null; free.selectedWire = null; }
     }
     drag = null; freeInteracting = false;
     freeEval(); freeRender();
@@ -2478,7 +3132,9 @@ function freeInitCanvas(){
     if(cur().id!=="bebas") return;
     const tag = e.target && e.target.tagName;
     if(tag==="INPUT" || tag==="SELECT" || tag==="TEXTAREA") return;
-    if(e.key==="Escape" && free.pendingTerm){ free.pendingTerm = null; freeRender(); }
+    if((e.ctrlKey || e.metaKey) && (e.key==="z" || e.key==="Z")){ e.preventDefault(); freeUndo(); }
+    else if(e.key==="Escape" && free.pendingTerm){ free.pendingTerm = null; freeSetMsg(""); freeRender(); }
+    else if((e.key==="Delete" || e.key==="Backspace") && free.selectedWire){ e.preventDefault(); freeDelWire(); }
     else if((e.key==="Delete" || e.key==="Backspace") && free.selected){ e.preventDefault(); freeDelSel(); }
     else if((e.key==="r" || e.key==="R") && free.selected){ e.preventDefault(); freeRotateSel(); }
   });
