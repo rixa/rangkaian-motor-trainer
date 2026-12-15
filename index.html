@@ -2218,6 +2218,16 @@ function freeFitView(){
 function freeEnsureVisible(c){
   // Komponen baru di HP jangan lahir di luar tampilan zoom.
   const v = freeClampView(); if(!v || !c) return;
+  if(c.type==="junction"){
+    // Rel bisa memanjang/diputar sesudah lahir: geser tampilan
+    // seperlunya saja supaya SELURUH rel tetap terlihat (panelnya
+    // sendiri dijepit ke tampilan di freeHandleSVG). Rel yang lebih
+    // panjang dari tampilan zoom tidak dipaksa.
+    const b = freeBBox(c), m = 8;
+    if(b.w+2*m <= v.w) FREE_VIEW.x = Math.min(b.x-m, Math.max(v.x, b.x+b.w+m-v.w));
+    if(b.h+2*m <= v.h) FREE_VIEW.y = Math.min(b.y-m, Math.max(v.y, b.y+b.h+m-v.h));
+    freeClampView(); return;
+  }
   const ctr = freeCenter(c);
   if(ctr.x > v.x+30 && ctr.x < v.x+v.w-30 && ctr.y > v.y+30 && ctr.y < v.y+v.h-30) return;
   FREE_VIEW.x = ctr.x - v.w/2; FREE_VIEW.y = ctr.y - v.h/2;
@@ -2818,6 +2828,7 @@ function freeRotateSel(){
   freePushUndo();
   c.rot = (freeRot(c)+90)%360;
   freeClamp(c);
+  if(c.type==="junction") freeEnsureVisible(c);
   freeEval(); freeRender();
 }
 function freeChangeRelPoints(id, delta){
@@ -2845,6 +2856,7 @@ function freeChangeRelPoints(id, delta){
   c.x = Math.round(c.x + before.x - after.x);
   c.y = Math.round(c.y + before.y - after.y);
   freeClamp(c);
+  freeEnsureVisible(c);
   freeSetMsg("Rel sambung sekarang "+next+" titik.");
   freeEval(); freeRender();
 }
