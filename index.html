@@ -1096,11 +1096,14 @@ const FREE_TYPES = {
   main:{w:132,h:220, terms:[{k:"R1",dx:0,dy:35},{k:"S1",dx:0,dy:115},{k:"T1",dx:0,dy:195},{k:"R2",dx:132,dy:35},{k:"S2",dx:132,dy:115},{k:"T2",dx:132,dy:195}]},
   tor:{w:96,h:220, terms:[{k:"R1",dx:0,dy:35},{k:"S1",dx:0,dy:115},{k:"T1",dx:0,dy:195},{k:"R2",dx:96,dy:35},{k:"S2",dx:96,dy:115},{k:"T2",dx:96,dy:195}]},
   motor:{w:154,h:220, terms:[{k:"U",dx:0,dy:35},{k:"V",dx:0,dy:115},{k:"W",dx:0,dy:195}]},
-  // Sama persis motor contoh: kotak lebar 380x165, enam terminal
-  // sebaris di sisi bawah (jarak 60, celah tengah 70) U1 V1 W1 U2 V2 W2.
-  // h=180 memberi ruang label di bawah titik dan membuat sisi terdekat
-  // tiap terminal = bawah, jadi kabel selalu keluar ke bawah.
-  motor6:{w:380,h:180, terms:[{k:"U1",dx:35,dy:165},{k:"V1",dx:95,dy:165},{k:"W1",dx:155,dy:165},{k:"U2",dx:225,dy:165},{k:"V2",dx:285,dy:165},{k:"W2",dx:345,dy:165}]},
+  // Sama motor contoh Star-Delta: kotak lebar 390, U1/V1/W1 di sisi
+  // atas dan U2/V2/W2 di sisi bawah, tiap pasangan sejajar vertikal
+  // (kolom 65/195/325), jadi suplai masuk dari atas dan Star/Delta
+  // enak disambung dari bawah. Kotak gambar y=20..170; h=190 memberi
+  // ruang label besar di atas/bawah titik di dalam bbox, jadi panel
+  // PUTAR (30 di luar bbox) tidak menutup terminal, dan sisi terdekat
+  // tiap terminal tetap atas/bawah untuk arah kabel.
+  motor6:{w:390,h:190, terms:[{k:"U1",dx:65,dy:20},{k:"V1",dx:195,dy:20},{k:"W1",dx:325,dy:20},{k:"U2",dx:65,dy:170},{k:"V2",dx:195,dy:170},{k:"W2",dx:325,dy:170}]},
   lampu:{w:40,h:56, terms:[{k:"a",dx:0,dy:20},{k:"b",dx:40,dy:20}]},
   // Bus motor 6 seperti contoh Star-Delta: 6 rel vertikal berlabel,
   // 4 titik cabang per rel (titik satu rel = satu sambungan nyata).
@@ -1628,9 +1631,10 @@ function freeTermLayerSVG(uf, hlRoot){
   // dan judul kontak utama selalu tegak di atas kotak walau diputar.
   free.comps.forEach(c=>{
     if(c.type==="motor6"){
-      const cols=[35,95,155,225,285,345], names=["U1","V1","W1","U2","V2","W2"];
+      const cols=[65,195,325];
       s += freeUprightText(c, '<g transform="'+freeTransform(c)+'">'
-        + cols.map((x,i)=>'<text class="psd-term" x="'+(x-8)+'" y="194" text-anchor="end" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+names[i]+'</text>').join("") + '</g>');
+        + cols.map((x,i)=>'<text class="psd-term" x="'+(x+11)+'" y="16" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U1","V1","W1"][i]+'</text>'
+          + '<text class="psd-term" x="'+(x+11)+'" y="188" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U2","V2","W2"][i]+'</text>').join("") + '</g>');
     } else if(c.type==="junction"){
       s += freeUprightText(c, '<g transform="'+freeTransform(c)+'"><text x="'+(freeDims(c).w/2)+'" y="13" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:5px">rel sambung \u00b7 semua titik jadi satu</text></g>');
     } else if(c.type==="main"){
@@ -1780,20 +1784,21 @@ function freeCompSVG(c){
     const speed = motorRunning ? " fmotor-on" : "";
     // Star kira-kira 2,5 detik/putaran; Delta 0,9 detik/putaran.
     const angle = motorRunning ? Math.round((Date.now()/(mode==="STAR"?7:2.5))%360) * (motorDir==="MUNDUR" ? -1 : 1) : 0;
-    // Bentuk motor contoh: kotak lebar, M di tengah, enam garis ke
-    // enam titik sebaris di sisi bawah, nama besar di bawah titiknya
-    // (digeser kiri seperti contoh, jadi kabel yang turun tidak
-    // menimpa tulisannya).
-    const cols=[35,95,155,225,285,345], names=["U1","V1","W1","U2","V2","W2"];
-    g += '<rect class="pbox" x="0" y="0" width="380" height="165" rx="10"/>'
-      + '<text x="190" y="26" text-anchor="middle" style="font-size:13px;font-weight:900;letter-spacing:.1em;fill:#66736a">MOTOR 6 TERMINAL</text>';
-    cols.forEach(x=>{ g += '<line class="psd-lead" x1="190" y1="92" x2="'+x+'" y2="165"/>'; });
+    // Bentuk motor contoh Star-Delta: kotak lebar, M besar di tengah,
+    // garis dalam sederhana ke U1/V1/W1 di atas dan U2/V2/W2 di bawah.
+    // Nama terminal besar digambar lapisan atas di kanan titiknya,
+    // jadi kabel vertikal tidak menimpa tulisannya.
+    const cols=[65,195,325];
+    g += '<rect class="pbox" x="0" y="20" width="390" height="150" rx="12"/>';
+    cols.forEach(x=>{ g += '<line class="psd-lead" x1="'+x+'" y1="20" x2="195" y2="95"/>'
+      + '<line class="psd-lead" x1="'+x+'" y1="170" x2="195" y2="95"/>'; });
     g += '<g class="pmotor'+speed+'">'
-      + '<circle class="ring" cx="190" cy="92" r="38"/>'
-      + '<circle class="parc" cx="190" cy="92" r="29" style="transform:rotate('+angle+'deg)"/>'
-      + '<text x="190" y="102" style="font-size:28px">M</text></g>'
-      + (motorRunning&&mode ? '<text class="fpower-lbl" x="190" y="154" style="font-size:13px;paint-order:stroke;stroke:#fbf7ec;stroke-width:5px">'
-          + mode+(mode==="STAR"?" Y":" Δ")+" • "+motorDir+" • "+(mode==="STAR"?"jalan pelan":"jalan penuh")+'</text>' : '');
+      + '<circle class="ring" cx="195" cy="95" r="40"/>'
+      + '<circle class="parc" cx="195" cy="95" r="31" style="transform:rotate('+angle+'deg)"/>'
+      + '<text x="195" y="104" style="font-size:28px">M</text></g>'
+      + (motorRunning&&mode ? '<text class="fpower-lbl" x="195" y="158" style="font-size:13px;paint-order:stroke;stroke:#fbf7ec;stroke-width:5px">'
+          + mode+(mode==="STAR"?" Y":" Δ")+" • "+motorDir+" • "+(mode==="STAR"?"jalan pelan":"jalan penuh")+'</text>'
+        : '<text x="195" y="158" text-anchor="middle" style="font-size:12px;font-weight:900;letter-spacing:.1em;fill:#66736a;paint-order:stroke;stroke:#fbf7ec;stroke-width:5px">MOTOR</text>');
   } else if(c.type==="bus6"){
     g += '<rect class="fbus-frame" x="4" y="4" width="504" height="260" rx="14"/>';
     FREE_BUS_NAMES.forEach((n,i)=>{
