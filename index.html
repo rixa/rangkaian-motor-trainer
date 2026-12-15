@@ -1541,13 +1541,26 @@ function freeHandleSVG(c){
   const terms = [];
   free.comps.forEach(q=>q.terms.forEach(t=>terms.push(freeLocalToCanvas(q,t.dx,t.dy))));
   const bad = (x,y,w,h)=> terms.filter(q=>q.x>x-8 && q.x<x+w+8 && q.y>y-8 && q.y<y+h+8).length;
-  const clampX = x=>Math.max(4, Math.min(FREE_W-pw-4, x));
+  // Panel rel lebar: kunci ke irisan kanvas dan tampilan yang lagi
+  // terlihat, bukan koordinat kanvas penuh saja. Dekat tepi kanan
+  // panel geser kiri; dekat atas/bawah kandidatnya dijepit masuk,
+  // jadi PUTAR/−/jumlah/+ utuh juga sesudah tambah titik/putar.
+  const view = isRel ? freeClampView() : null;
+  const lim = view
+    ? {x:Math.max(4,view.x+4), y:Math.max(4,view.y+4),
+       r:Math.min(FREE_W-4,view.x+view.w-4), b:Math.min(FREE_H-4,view.y+view.h-4)}
+    : {x:4, y:4, r:FREE_W-4, b:FREE_H-4};
+  const clampAxis = (v,lo,hi)=> hi<lo ? lo : Math.max(lo, Math.min(hi, v));
+  const clampX = x=>clampAxis(x, lim.x, lim.r-pw);
+  const clampY = y=>clampAxis(y, lim.y, lim.b-ph);
   const cands = [
     {x:clampX(b.x-6), y:b.y-ph-30}, {x:clampX(b.x+b.w-pw+6), y:b.y-ph-30},
     {x:clampX(b.x-6), y:b.y+b.h+30}, {x:clampX(b.x+b.w-pw+6), y:b.y+b.h+30},
-  ].filter(q=>q.y>=4 && q.y<=FREE_H-ph-4);
-  cands.sort((m,n)=>bad(m.x,m.y,pw,ph)-bad(n.x,n.y,pw,ph));
-  const P = cands[0] || {x:clampX(b.x-6), y:Math.max(4, Math.min(FREE_H-ph-4, b.y-ph-30))};
+  ].map(q=>({x:q.x, y:isRel ? clampY(q.y) : q.y}))
+   .filter(q=>isRel || (q.y>=4 && q.y<=FREE_H-ph-4));
+  const panelHit = q=> isRel && q.x<b.x+b.w && q.x+pw>b.x && q.y<b.y+b.h && q.y+ph>b.y;
+  cands.sort((m,n)=>((panelHit(m)?1000:0)+bad(m.x,m.y,pw,ph))-((panelHit(n)?1000:0)+bad(n.x,n.y,pw,ph)));
+  const P = cands[0] || {x:clampX(b.x-6), y:clampY(b.y-ph-30)};
   const above = P.y < b.y;
   const stemX = Math.max(P.x+16, Math.min(P.x+pw-16, b.x+b.w/2));
   // x dan resize di dua sudut berbeda yang paling sepi terminal.
@@ -2712,8 +2725,13 @@ function freeSpawnPos(type, T, ref){
   const terms = [];
   free.comps.forEach(c=>c.terms.forEach(t=>terms.push(freeLocalToCanvas(c,t.dx,t.dy))));
   let best=null, bestScore=Infinity;
+  // Rel jangan lahir kepotong di tepi tampilan: bila tampilan cukup,
+  // kandidat wajib memuat seluruh rel plus ruang panel di atas/bawah.
+  const relFitsView = type==="junction" && v && v.w>=T.w+16 && v.h>=T.h+90;
   for(let y=82; y<=Math.max(82,1155-T.h); y+=32){
     for(let x=90; x<=FREE_W-T.w-20; x+=36){
+      if(relFitsView && (x<v.x+8 || x+T.w>v.x+v.w-8 || y<v.y+8 || y+T.h>v.y+v.h-8
+         || !(y-v.y>=82 || v.y+v.h-(y+T.h)>=82))) continue;
       let score = Math.hypot(x-pref[0], y-pref[1]);
       if(v && (x+T.w/2<v.x || x+T.w/2>v.x+v.w || y+T.h/2<v.y || y+T.h/2>v.y+v.h)) score += 700;
       // Tumpang tindih bukan sekadar mahal, praktis dilarang: hukumannya
