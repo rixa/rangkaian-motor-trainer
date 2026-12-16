@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rangkaian Kontrol Motor — Simulasi Interaktif</title>
+<title>Rangkaian Kontrol Motor — Simulasi dan Editor Skema</title>
+<meta name="description" content="Simulasi, perancangan, dan dokumentasi rangkaian daya dan kontrol motor tiga fasa: tujuh contoh rangkaian, editor skema Mode Bebas, dan ekspor PDF/PNG.">
 <style>
 /* ===== Dasar & latar elegan ===== */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -21,8 +22,8 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;line-height:1.15;m
 
 /* ===== Tab rangkaian ===== */
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-.tab{flex:1 0 auto;min-width:118px;background:#111827;border:1px solid #1f2937;color:#cbd5e1;
-  border-radius:12px;padding:10px 12px;cursor:pointer;text-align:center}
+.tab{flex:1 1 0;min-width:118px;background:#111827;border:1px solid #1f2937;color:#cbd5e1;
+  border-radius:12px;padding:10px 8px;cursor:pointer;text-align:center}
 .tab b{display:block;font-size:14px}
 .tab span{font-size:11px;color:#94a3b8}
 .tab:hover{border-color:#f59e0b}
@@ -495,17 +496,17 @@ h1{color:#f2ead9}
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Simulasi Interaktif &bull; Rangkaian Daya &amp; Kontrol</div>
+    <div class="eyebrow">Rangkaian Daya &amp; Kontrol &bull; Motor Tiga Fasa</div>
     <h1>Rangkaian Kontrol Motor</h1>
-    <p class="sub">Belajar Rangkaian Daya &amp; Kontrol &mdash; tekan tombolnya, lihat arusnya mengalir.</p>
+    <p class="sub">Simulasi, perancangan, dan dokumentasi rangkaian daya dan kontrol motor tiga fasa.</p>
   </header>
 
   <div class="tabs" id="tabs" role="tablist"></div>
 
   <div class="status">
     <div>
-      <div class="big" id="statusBig">MATI</div>
-      <div class="instr" id="statusSub">Pencet S1 START untuk mulai.</div>
+      <div class="big" id="statusBig">BERHENTI</div>
+      <div class="instr" id="statusSub">Tekan S1 START untuk menjalankan simulasi.</div>
     </div>
     <div class="timer-badge" id="timerBadge" aria-live="off">
       <div class="timer-badge-label" id="timerBadgeLabel">Timer</div>
@@ -518,7 +519,7 @@ h1{color:#f2ead9}
 
   <div class="main-grid">
     <div class="panel steps-panel">
-      <h2>Apa yang terjadi?</h2>
+      <h2>Urutan Operasi</h2>
       <ol class="steps" id="steps"></ol>
       <div class="dynamic" id="dynamic"></div>
     </div>
@@ -526,12 +527,11 @@ h1{color:#f2ead9}
     <div class="diagram-col">
       <div class="focus-row">
         <button class="focus-btn" id="focusBtn">Sorot langkah aktif: ON</button>
-        <button class="focus-btn" id="exampleSoundBtn" onclick="freeToggleSound()">🔊 Sound ON</button>
-        <button class="focus-btn" onclick="freeTestSound()">Tes suara</button>
-        <span class="focus-hint">Daya = listrik besar buat motor &bull; Kontrol = listrik kecil buat perintah</span>
+        <button class="focus-btn" id="exampleSoundBtn" onclick="freeToggleSound()">🔊 Suara ON</button>
+        <span class="focus-hint">Daya: suplai tiga fasa ke motor &bull; Kontrol: logika kontaktor dan interlock</span>
       </div>
       <div class="panel" id="freePanel" style="display:none">
-        <h2>Kanvas Bebas — Susun Sendiri</h2>
+        <h2>Editor Skema — Mode Bebas</h2>
         <div class="free-palette">
           <div class="free-pal-col">
             <button class="free-pal" onclick="freeAdd('start','S1')">START S1 (NO)</button>
@@ -585,7 +585,7 @@ h1{color:#f2ead9}
             <button class="free-pal" onclick="freeAdd('tor')">TOR</button>
           </div>
           <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('motor')">Motor 3 fasa</button>
+            <button class="free-pal" onclick="freeAdd('motor')">Motor tiga fasa</button>
             <button class="free-pal" onclick="freeAdd('motor6')">Motor 6 terminal</button>
           </div>
           <div class="free-pal-col">
@@ -598,16 +598,16 @@ h1{color:#f2ead9}
         </div>
         <div class="free-timer-row" id="freeTimerRow" style="display:none">
           <label>Delay timer KT (detik) <input id="freeDelay" type="number" min="1" max="60" value="4" oninput="freeSetDelay(this.value)" onchange="freeSetDelay(this.value)"></label>
-          <span class="free-note">Timer KT generik: coil 2–7, kontak C–NC dan C–NO. Nomor pin kontak ikut diagram timer masing-masing.</span>
+          <span class="free-note">Timer KT generik: coil 2–7, kontak C–NC dan C–NO. Nomor pin kontak mengikuti diagram timer masing-masing.</span>
         </div>
         <div class="free-workspace">
           <div class="free-canvas-col">
             <div class="free-viewbar">
-              <span class="free-note">Seret komponen &bull; tarik dari titik buat kabel &bull; klik kabel buat lihat sambungannya &bull; geser area kosong buat pan &bull; cubit buat zoom &bull; rel 2–12 titik: klik rel lalu +/&minus;</span>
+              <span class="free-note">Seret komponen &bull; tarik dari terminal untuk membuat kabel &bull; klik kabel untuk melihat sambungannya &bull; geser area kosong untuk pan &bull; cubit untuk zoom &bull; rel 2–12 titik: klik rel lalu +/&minus;</span>
               <button class="free-viewbtn undo" id="freeUndoBtn" onclick="freeUndo()" disabled>&#8630; Undo</button>
               <button class="free-viewbtn" onclick="freeZoomBtn(-1)" aria-label="Perkecil tampilan">&minus;</button>
               <span id="freeZoomPct">100%</span>
-              <button class="free-viewbtn fit" onclick="freeFitView()">Pas layar</button>
+              <button class="free-viewbtn fit" onclick="freeFitView()">Sesuaikan</button>
               <button class="free-viewbtn" onclick="freeZoomBtn(1)" aria-label="Perbesar tampilan">+</button>
             </div>
             <div id="freeCanvas"></div>
@@ -619,10 +619,9 @@ h1{color:#f2ead9}
             <div class="free-controls-title">Kontrol</div>
             <button class="btn start" id="freeRunBtn" onclick="freeToggleRun()">▶ RUN</button>
             <button class="btn maju" onclick="freeLoadDOL()">Muat DOL</button>
-            <button class="btn sound" id="freeSoundBtn" onclick="freeToggleSound()">🔊 Sound ON</button>
-            <button class="btn sound" onclick="freeTestSound()">Tes suara</button>
+            <button class="btn sound" id="freeSoundBtn" onclick="freeToggleSound()">🔊 Suara ON</button>
             <button class="btn print" id="freePrintBtn" onclick="freePrintOpen()">⬇ Download / Cetak</button>
-            <button class="btn stop" onclick="freeClear()">Bersihkan kanvas</button>
+            <button class="btn stop" onclick="freeClear()">Kosongkan kanvas</button>
           </div>
         </div>
         <div class="free-status" id="freeStatus"></div>
@@ -630,38 +629,38 @@ h1{color:#f2ead9}
       <div id="freePrintOverlay" hidden>
         <div class="free-print-card" role="dialog" aria-modal="true" aria-labelledby="freePrintTitle">
           <h3 id="freePrintTitle">Download / Cetak Rangkaian</h3>
-          <p class="free-print-sub">Cetakan digambar dalam <b>keadaan normal (tanpa tegangan)</b>: coil, timer, lampu, dan motor mati, kontak NO terbuka dan NC tertutup — seperti skema di pintu panel. Posisi MCB dan setting delay timer tetap seperti di kanvas, dan simulasi yang lagi jalan tidak diubah. Isian teknis yang kosong tidak dikarang.</p>
+          <p class="free-print-sub">Cetakan digambar dalam <b>keadaan normal (tanpa tegangan)</b>: coil, timer, lampu, dan motor tidak berenergi, kontak NO terbuka dan NC tertutup, sesuai konvensi skema panel. Posisi MCB dan pengaturan delay timer dipertahankan, dan simulasi yang sedang berjalan tidak diubah. Data teknis yang tidak diisi tidak ditampilkan.</p>
           <div class="free-print-grid">
             <div class="free-print-field wide">
               <label for="freePrintNama">Nama mesin / rangkaian</label>
-              <input id="freePrintNama" maxlength="60" placeholder="mis. Panel Pompa Air 1" autocomplete="off">
+              <input id="freePrintNama" maxlength="60" placeholder="cth. Panel Pompa Air 1" autocomplete="off">
             </div>
             <div class="free-print-field">
               <label for="freePrintRevisi">Revisi <span>(opsional)</span></label>
-              <input id="freePrintRevisi" maxlength="12" placeholder="mis. 1" autocomplete="off">
+              <input id="freePrintRevisi" maxlength="12" placeholder="cth. 1" autocomplete="off">
             </div>
             <div class="free-print-field">
               <label for="freePrintTegangan">Tegangan <span>(opsional)</span></label>
-              <input id="freePrintTegangan" maxlength="40" placeholder="mis. 380 V / 220 V" autocomplete="off">
+              <input id="freePrintTegangan" maxlength="40" placeholder="cth. 380 V / 220 V" autocomplete="off">
             </div>
             <div class="free-print-field">
               <label for="freePrintDaya">Daya motor <span>(opsional)</span></label>
-              <input id="freePrintDaya" maxlength="40" placeholder="mis. 5,5 kW" autocomplete="off">
+              <input id="freePrintDaya" maxlength="40" placeholder="cth. 5,5 kW" autocomplete="off">
             </div>
             <div class="free-print-field">
               <label for="freePrintPerangkat">MCB / kontaktor <span>(opsional)</span></label>
-              <input id="freePrintPerangkat" maxlength="40" placeholder="mis. MCB 16 A · K1 18 A" autocomplete="off">
+              <input id="freePrintPerangkat" maxlength="40" placeholder="cth. MCB 16 A · K1 18 A" autocomplete="off">
             </div>
             <div class="free-print-field">
-              <label for="freePrintTor">Setting TOR <span>(opsional)</span></label>
-              <input id="freePrintTor" maxlength="40" placeholder="mis. 11 A" autocomplete="off">
+              <label for="freePrintTor">Pengaturan TOR <span>(opsional)</span></label>
+              <input id="freePrintTor" maxlength="40" placeholder="cth. 11 A" autocomplete="off">
             </div>
             <div class="free-print-field">
               <label for="freePrintCatatan">Catatan lain <span>(opsional)</span></label>
-              <input id="freePrintCatatan" maxlength="120" placeholder="mis. ganti kontaktor 2026" autocomplete="off">
+              <input id="freePrintCatatan" maxlength="120" placeholder="cth. ganti kontaktor 2026" autocomplete="off">
             </div>
           </div>
-          <p class="free-print-date">Tanggal di kop (otomatis): <b id="freePrintTanggal"></b></p>
+          <p class="free-print-date">Tanggal pada kop (otomatis): <b id="freePrintTanggal"></b></p>
           <div id="freePrintMsg" role="status"></div>
           <div id="freePrintConfirm" hidden>
             <span id="freePrintConfirmText"></span>
@@ -671,25 +670,25 @@ h1{color:#f2ead9}
             </div>
           </div>
           <div class="free-print-actions">
-            <button class="btn print" id="freePrintPdfA3" onclick="freePrintDownloadPdf('A3')">PDF A3 landscape<small>420 × 297 mm · buat pintu panel</small></button>
+            <button class="btn print" id="freePrintPdfA3" onclick="freePrintDownloadPdf('A3')">PDF A3 landscape<small>420 × 297 mm · dokumentasi panel</small></button>
             <button class="btn print" id="freePrintPdfA4" onclick="freePrintDownloadPdf('A4')">PDF A4 landscape<small>297 × 210 mm</small></button>
             <button class="btn print-file" id="freePrintPng" onclick="freePrintDownloadPng()">PNG resolusi tinggi<small>ukuran A3 · 300 dpi</small></button>
-            <button class="btn print-file" id="freePrintSimpan" onclick="freePrintSaveFile()">Simpan file rangkaian<small>buat dibuka &amp; diedit lagi</small></button>
-            <button class="btn print-file" id="freePrintBuka" onclick="document.getElementById('freePrintFile').click()">Buka file rangkaian<small>file yang pernah disimpan</small></button>
+            <button class="btn print-file" id="freePrintSimpan" onclick="freePrintSaveFile()">Simpan file rangkaian<small>untuk dibuka dan direvisi kembali</small></button>
+            <button class="btn print-file" id="freePrintBuka" onclick="document.getElementById('freePrintFile').click()">Buka file rangkaian<small>file rangkaian tersimpan</small></button>
             <button class="btn print-close" id="freePrintTutup" onclick="freePrintClose()">Tutup</button>
           </div>
           <input type="file" id="freePrintFile" accept=".json,application/json" hidden onchange="freePrintFileChosen(this)">
         </div>
       </div>
       <div class="diagram" id="powerCard">
-        <div class="card-title">Rangkaian Daya<span>Listrik besar (3 fasa) — yang menggerakkan motor</span></div>
+        <div class="card-title">Rangkaian Daya<span>Suplai tiga fasa ke motor</span></div>
         <div id="powerHost"></div>
         <div class="diag-foot" id="powerFoot"></div>
       </div>
       <div class="diagram" id="controlCard">
-        <div class="card-title">Rangkaian Kontrol<span>Listrik kecil — yang menyuruh kontaktor kerja</span></div>
+        <div class="card-title">Rangkaian Kontrol<span>Logika kontaktor dan interlock</span></div>
         <div class="legend" id="legend"></div>
-        <div class="term-legend">Nomor terminal: <b>13–14</b> = NO bantu &bull; <b>21–22</b> = NC bantu &bull; <b>A1–A2</b> = coil kontaktor &bull; <b>1–2</b> = STOP NC &bull; <b>3–4</b> = START NO &bull; <b>95–96</b> = TOR NC &bull; <b>Timer KT:</b> coil 2–7, kontak C–NC / C–NO (nomor pin kontak ikut diagram timer masing-masing)</div>
+        <div class="term-legend">Nomor terminal: <b>13–14</b> = NO bantu &bull; <b>21–22</b> = NC bantu &bull; <b>A1–A2</b> = coil kontaktor &bull; <b>1–2</b> = STOP NC &bull; <b>3–4</b> = START NO &bull; <b>95–96</b> = TOR NC &bull; <b>Timer KT:</b> coil 2–7, kontak C–NC / C–NO (nomor pin kontak mengikuti diagram timer masing-masing)</div>
         <div id="svgHost"></div>
         <div class="diag-foot" id="diagFoot"></div>
       </div>
@@ -700,28 +699,28 @@ h1{color:#f2ead9}
       </div>
 
       <div class="controls" id="controls"></div>
-      <div class="reset-row" id="resetRow"><button class="reset" id="resetBtn">&#8635; RESET &mdash; matikan semua</button></div>
+      <div class="reset-row" id="resetRow"><button class="reset" id="resetBtn">&#8635; RESET &mdash; keadaan awal</button></div>
     </div>
   </div>
 
   <div class="grid2">
     <div class="panel">
-      <h2>Cara kerja</h2>
+      <h2>Prinsip Kerja</h2>
       <p id="howText"></p>
     </div>
     <div class="panel">
-      <h2>Ingat ini aja</h2>
+      <h2>Poin Teknis</h2>
       <div class="remember" id="rememberText" style="margin-top:0"></div>
     </div>
   </div>
 
   <div class="panel wiring-panel">
-    <h2>Cara Merangkai</h2>
+    <h2>Referensi Pengawatan</h2>
     <ol class="steps wiring-steps" id="wiringSteps"></ol>
   </div>
 
-  <footer>Rangkaian kontrol motor 3 fasa (disederhanakan ke 1 fasa L&ndash;N untuk belajar).<br>
-  Di instalasi nyata selalu pakai MCB, overload relay (TOR), dan ikuti PUIL &mdash; trainer ini untuk belajar logika, bukan panduan instalasi.</footer>
+  <footer>Simulator dan editor skema rangkaian kontrol motor tiga fasa.<br>
+  Bukan perangkat lunak desain tersertifikasi: rating perangkat, ukuran kabel, proteksi, dan instalasi nyata tetap harus dihitung serta diverifikasi terhadap data motor dan ketentuan yang berlaku.</footer>
 </div>
 
 <script>
@@ -749,8 +748,8 @@ const PAR = (...items)=>({kind:"parallel",items});
 const CIRCUITS = [
 /* 1 — DOL */
 {
-  id:"dol", tab:"DOL", tabSub:"langsung jalan",
-  name:"DOL — Motor Start-Stop",
+  id:"dol", tab:"DOL", tabSub:"Direct On Line",
+  name:"DOL — Direct On Line",
   coils:[
     {id:"K1", label:"K1", sub:"UTAMA", color:"#2563eb"},
   ],
@@ -762,38 +761,38 @@ const CIRCUITS = [
     {btn:"S1", label:"START", sub:"S1 • NO", cls:"start"},
     {btn:"S0", label:"STOP",  sub:"S0 • NC", cls:"stop"},
   ],
-  foot:"Tombol S1 / S0 bisa dipencet langsung di diagram, atau pakai tombol besar di bawah.",
+  foot:"S1 dan S0 dapat dioperasikan langsung pada diagram atau melalui tombol kontrol di bawah.",
   power:{kind:"dol",rows:[{coil:"K1",motor:"M1"}],star:null,delta:null,
     motors:[{id:"M1",label:"MOTOR",coil:null}],
-    foot:"MCB → kontak utama K1 (1–2, 3–4, 5–6) → TOR → motor. Kontak utama menutup kalau coil K1 ON."},
+    foot:"MCB → kontak utama K1 (1–2, 3–4, 5–6) → TOR → motor. Kontak utama menutup saat coil K1 ON."},
   focus:[["MCB","S1"],null,null,["K1","TOR","MOTOR"]],
   steps:[
     "Tekan S1 START (NO) — arus mengalir ke coil K1.",
-    "K1 ON → kontak NO K1 menutup dan mengunci diri (seal-in). Motor tetap jalan walau S1 sudah dilepas.",
-    "Motor jalan terus sampai ada yang menekan STOP.",
-    "Tekan S0 STOP (NC) — rangkaian putus, K1 mati, seal-in lepas, motor berhenti.",
+    "K1 ON → kontak NO K1 menutup dan membentuk seal-in. Motor tetap beroperasi setelah S1 dilepas.",
+    "Motor beroperasi sampai S0 STOP ditekan.",
+    "Tekan S0 STOP (NC) — rangkaian kontrol terputus, K1 OFF, seal-in lepas, motor berhenti.",
   ],
   phase:s=> s.coils.K1 ? 3 : 0,
   dynamic:s=> s.coils.K1
-    ? "<b>K1 ON, motor JALAN.</b> Kontak K1 (seal-in) sudah menutup, jadi walau S1 dilepas arus tetap mengalir lewat K1 sendiri. Untuk berhenti, tekan S0 STOP."
-    : "<b>Motor MATI.</b> S1 belum ditekan, coil K1 belum berenergi, kontak seal-in K1 masih terbuka. Pencet S1 START untuk mulai.",
+    ? "<b>K1 ON, motor beroperasi.</b> Kontak seal-in K1 menutup, sehingga coil tetap berenergi setelah S1 dilepas. Tekan S0 STOP untuk menghentikan motor."
+    : "<b>Motor berhenti.</b> Coil K1 tidak berenergi dan kontak seal-in K1 terbuka. Tekan S1 START untuk menjalankan simulasi.",
   status:s=> s.coils.K1
-    ? {label:"JALAN", cls:"on", sub:"K1 ON — motor berputar.", speed:"fast"}
-    : {label:"MATI", cls:"", sub:"Pencet S1 START untuk mulai.", speed:"off"},
-  how:"DOL (Direct On Line) adalah rangkaian paling dasar: motor langsung disambung ke sumber lewat satu kontaktor K1. Tombol START memberi arus ke coil K1, lalu kontak bantu NO K1 mengunci diri sendiri (seal-in) sehingga motor tetap jalan setelah tombol dilepas. Tombol STOP yang NC memutus rangkaian dan mematikan semuanya.",
-  remember:"<b>S1 ditekan → K1 ON → K1 mengunci diri → motor jalan sampai S0 ditekan.</b>",
+    ? {label:"BEROPERASI", cls:"on", sub:"K1 ON — motor berputar.", speed:"fast"}
+    : {label:"BERHENTI", cls:"", sub:"Tekan S1 START untuk menjalankan simulasi.", speed:"off"},
+  how:"DOL (Direct On Line) menghubungkan motor langsung ke suplai melalui satu kontaktor K1. START memberi tegangan pada coil K1, kemudian kontak bantu NO K1 membentuk seal-in sehingga motor tetap beroperasi setelah tombol dilepas. STOP NC memutus rangkaian kontrol dan menghentikan motor.",
+  remember:"<b>S1 → K1 ON dan seal-in → motor beroperasi sampai S0 ditekan.</b>",
   wiring:[
-    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Isolasi suplai dan verifikasi tidak ada tegangan sebelum pengawatan.",
     "Rangkaian kontrol: L → 1 (STOP, NC) → 2 (STOP) → 3 (START, NO) → 4 (START) → A1 coil K1; A2 coil K1 → N.",
-    "Seal-in: dari 2 (STOP) sambung ke 13 (NO bantu K1), lalu 14 (K1) → A1 coil K1. Begitu START dilepas, K1 tetap dapat arus lewat kontaknya sendiri.",
-    "Rangkaian daya (3 fasa): MCB → kontak utama K1 (L1–T1, L2–T2, L3–T3) → overload relay (TOR) → motor. Setel TOR sesuai arus nominal motor.",
-    "Tes: nyalakan MCB, tekan START → kontaktor bunyi 'ctak' dan motor jalan; lepas START, motor tetap jalan; tekan STOP → motor mati.",
+    "Seal-in: dari 2 (STOP) sambung ke 13 (NO bantu K1), lalu 14 (K1) → A1 coil K1. Setelah START dilepas, coil K1 tetap berenergi melalui kontak seal-in.",
+    "Rangkaian daya tiga fasa: MCB → kontak utama K1 (L1–T1, L2–T2, L3–T3) → overload relay (TOR) → motor. Pengaturan TOR mengacu pada arus nominal motor.",
+    "Pengujian: MCB ON, tekan START → K1 ON dan motor beroperasi; lepas START, motor tetap beroperasi; tekan STOP → motor berhenti.",
   ],
 },
 /* 2 — Star-Delta */
 {
-  id:"star-delta", tab:"Star-Delta", tabSub:"start pelan dulu",
-  name:"Star-Delta — Start Pelan, Pindah Otomatis",
+  id:"star-delta", tab:"Star-Delta", tabSub:"starting bintang-segitiga",
+  name:"Star-Delta — Starting Bintang-Segitiga",
   coils:[
     {id:"K1", label:"K1", sub:"UTAMA", color:"#2563eb"},
     {id:"KT",label:"KT",sub:"TIMER", color:"#7c3aed", timer:true},
@@ -811,18 +810,18 @@ const CIRCUITS = [
     {btn:"S1", label:"START", sub:"S1 • NO", cls:"start"},
     {btn:"S0", label:"STOP",  sub:"S0 • NC", cls:"stop"},
   ],
-  foot:"Perhatikan: K2 (Star) dan K3 (Delta) tidak pernah ON bersamaan — dikunci kontak NC silang.",
+  foot:"K2 (Star) dan K3 (Delta) tidak pernah ON bersamaan; keduanya di-interlock oleh kontak NC silang.",
   power:{kind:"star-delta",rows:[{coil:"K1",motor:"M1"}],star:{coil:"K2"},delta:{coil:"K3"},
     motors:[{id:"M1",label:"MOTOR",coil:null}],
-    foot:"Kontak utama: 1/L1–2/T1 · 3/L2–4/T2 · 5/L3–6/T3. K1 utama ke U1/V1/W1, K2 Star menghubung-singkat U2–V2–W2, K3 Delta U1–W2, V1–U2, W1–V2. TOR di gambar ini ada di jalur saluran total, jadi setting dasarnya arus nameplate motor — bukan 0,58 × FLA."},
+    foot:"Kontak utama: 1/L1–2/T1 · 3/L2–4/T2 · 5/L3–6/T3. K1 utama ke U1/V1/W1, K2 Star menghubung-singkat U2–V2–W2, K3 Delta U1–W2, V1–U2, W1–V2. TOR pada skema ini berada di jalur saluran total, sehingga pengaturan dasarnya mengacu pada arus nameplate motor, bukan 0,58 × FLA."},
   focus:[["MCB","S1"],["K1","TIMER"],null,["K1","K2","TOR","MOTOR"],null,["TIMER","K2"],["K1","K3","TOR","MOTOR"]],
   steps:[
-    "Tekan S1 START → K1 (Utama) ON dan mengunci diri (seal-in).",
-    "Kontak NO K1 menutup → coil timer KT ikut berenergi dan mulai menghitung 4 detik.",
-    "K2 Star ON (lewat K1 NO + KT NC yang masih menutup + K3 NC) — motor jalan pelan dalam hubungan Star (Y), arus start kecil.",
-    "Timer KT jalan 4 detik — detikannya muncul besar di panel status atas.",
+    "Tekan S1 START → K1 (utama) ON dan membentuk seal-in.",
+    "Kontak NO K1 menutup → coil timer KT berenergi dan mulai menghitung 4 detik.",
+    "K2 Star ON melalui NO K1, NC KT, dan NC K3 — motor starting dalam hubungan Star (Y) dengan arus starting lebih rendah.",
+    "Timer KT menghitung selama 4 detik; waktunya ditampilkan pada panel status.",
     "Timer selesai → kontak NC KT membuka → K2 Star lepas. Kontak NC K2 di cabang Delta ikut menutup kembali.",
-    "Kontak NO KT menutup → K3 Delta ON — motor pindah ke hubungan Delta (Δ) dan jalan penuh.",
+    "Kontak NO KT menutup → K3 Delta ON — motor berpindah ke hubungan Delta (Δ) untuk operasi normal.",
   ],
   phase:s=>{
     if(!s.coils.K1) return 0;
@@ -832,35 +831,35 @@ const CIRCUITS = [
     return 1;
   },
   dynamic:s=>{
-    if(s.coils.K3) return "<b>K3 Delta ON — motor jalan PENUH (Delta).</b> K2 Star sudah lepas, timer selesai. Inilah posisi jalan normal motor Star-Delta. Tekan S0 STOP untuk berhenti.";
-    if(s.coils.K2 && s.timers.KT && !s.timers.KT.done) return "<b>K2 Star ON — motor jalan PELAN (Star).</b> Timer KT sedang menghitung ("+s.timers.KT.elapsed.toFixed(1).replace(".",",")+" dari 4 detik). Sabar — sebentar lagi pindah ke Delta otomatis.";
-    if(s.coils.K1) return "<b>K1 Utama ON.</b> Timer KT mulai jalan. Motor sebentar lagi start dalam Star.";
-    return "<b>Motor MATI.</b> Pencet S1 START. Nanti K1 + K2 nyala dulu (Star), timer selesai 4 detik, K2 lepas, K3 Delta masuk.";
+    if(s.coils.K3) return "<b>K3 Delta ON — motor beroperasi dalam hubungan Delta.</b> K2 Star lepas dan timer selesai. Ini keadaan operasi normal. Tekan S0 STOP untuk menghentikan motor.";
+    if(s.coils.K2 && s.timers.KT && !s.timers.KT.done) return "<b>K2 Star ON — motor starting dalam hubungan Star.</b> Timer KT sedang menghitung ("+s.timers.KT.elapsed.toFixed(1).replace(".",",")+" dari 4 detik). Setelah delay selesai, rangkaian berpindah otomatis ke Delta.";
+    if(s.coils.K1) return "<b>K1 Utama ON.</b> Timer KT mulai menghitung sebelum perpindahan Star-Delta.";
+    return "<b>Motor berhenti.</b> Tekan S1 START. K1 dan K2 ON dalam hubungan Star; setelah 4 detik K2 lepas dan K3 Delta ON.";
   },
   status:s=>{
-    if(s.coils.K3) return {label:"DELTA Δ", cls:"delta", sub:"K3 ON — motor jalan penuh.", speed:"fast"};
-    if(s.coils.K2) return {label:"STAR Y", cls:"star", sub:"K2 ON — motor jalan pelan.", speed:"slow"};
-    if(s.coils.K1) return {label:"START…", cls:"star", sub:"K1 ON — timer jalan.", speed:"off"};
-    return {label:"MATI", cls:"", sub:"Pencet S1 START. Nanti K1 + K2 nyala dulu (Star).", speed:"off"};
+    if(s.coils.K3) return {label:"DELTA Δ", cls:"delta", sub:"K3 ON — operasi Delta.", speed:"fast"};
+    if(s.coils.K2) return {label:"STAR Y", cls:"star", sub:"K2 ON — starting Star.", speed:"slow"};
+    if(s.coils.K1) return {label:"START…", cls:"star", sub:"K1 ON — timer menghitung.", speed:"off"};
+    return {label:"BERHENTI", cls:"", sub:"Tekan S1 START. K1 dan K2 ON dalam hubungan Star.", speed:"off"};
   },
-  how:"Motor besar kalau langsung start Delta arusnya bisa 6–7 kali arus normal. Karena itu start dulu dalam hubungan Star (tegangan per lilitan lebih kecil, arus start kecil, putaran pelan), lalu setelah motor hampir mencapai kecepatan penuh, timer memindahkan ke Delta untuk jalan normal. Perpindahan ini otomatis oleh kontak timer KT.",
-  remember:"<b>K1 selalu ON. K2 Star dulu, timer selesai K2 lepas, K3 Delta masuk.</b>",
+  how:"Starting langsung dapat menimbulkan arus masuk beberapa kali arus nominal. Hubungan Star menurunkan tegangan per lilitan dan arus starting; setelah delay timer KT, rangkaian berpindah ke Delta untuk operasi normal.",
+  remember:"<b>K1 tetap ON; K2 Star selama starting, kemudian K3 Delta untuk operasi normal.</b>",
   wiring:[
-    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
-    "Kontrol, jalur bersama: L → 95 TOR (NC) → 96 TOR → 1 STOP (NC) → 2 STOP. Dari 2 STOP cabang dua: ke 3 START dan ke 13 K1 (NO).",
-    "4 START dan 14 K1 disatukan jadi rel 14 K1 — rel ini juga A1 coil K1. Dari rel 14 cabang ke terminal 2 timer KT dan ke common C timer. Ini satu-satunya NO K1; tidak perlu empat kontak.",
-    "Timer KT generik: coil 2–7, 7 → N. Kontak ditulis C–NC dan C–NO karena nomor pin kontak ikut diagram timer masing-masing — cek diagram di bodi timer, jangan menebak pin.",
-    "Star: NC timer → 21 K3 (NC) → 22 K3 → A1 coil K2. Delta: NO timer → 21 K2 (NC) → 22 K2 → A1 coil K3. A2 K1, A2 K2, A2 K3, dan 7 timer → N. NC silang K2/K3 itu interlock-nya.",
-    "Kebutuhan kontak bantu: K1 satu NO 13–14, K2 satu NC 21–22, K3 satu NC 21–22. Tidak semua kontaktor bawaan punya keduanya — pilih varian yang pas atau tambah aux block.",
+    "Isolasi suplai dan verifikasi tidak ada tegangan sebelum pengawatan.",
+    "Kontrol, jalur bersama: L → 95 TOR (NC) → 96 TOR → 1 STOP (NC) → 2 STOP. Terminal 2 STOP bercabang ke dua jalur: ke 3 START dan ke 13 K1 (NO).",
+    "Terminal 4 START dan 14 K1 disatukan sebagai rel 14 K1, yang juga terhubung ke A1 coil K1. Rel 14 bercabang ke terminal 2 timer KT dan common C timer; hanya satu kontak NO K1 yang digunakan.",
+    "Timer KT generik: coil 2–7, 7 → N. Kontak ditulis C–NC dan C–NO karena nomor pin mengikuti diagram timer masing-masing; verifikasi diagram pada bodi timer.",
+    "Star: NC timer → 21 K3 (NC) → 22 K3 → A1 coil K2. Delta: NO timer → 21 K2 (NC) → 22 K2 → A1 coil K3. A2 K1, A2 K2, A2 K3, dan 7 timer → N. Kontak NC silang K2/K3 membentuk interlock Star-Delta.",
+    "Kebutuhan kontak bantu: K1 satu NO 13–14, K2 satu NC 21–22, K3 satu NC 21–22. Konfigurasi kontak bantu bawaan bervariasi; pilih varian yang sesuai atau gunakan blok kontak bantu.",
     "Daya: R → MCB → 1 K1, 2 K1 → TOR → U1; S → MCB → 3 K1, 4 K1 → TOR → V1; T → MCB → 5 K1, 6 K1 → TOR → W1.",
-    "K2 Star: U2 → 1 K2, V2 → 3 K2, W2 → 5 K2; terminal 2, 4, 6 K2 dijumper jadi satu titik bintang. K3 Delta: 1–2 = U1–W2, 3–4 = V1–U2, 5–6 = W1–V2.",
-    "TOR di jalur saluran total: setting dasarnya arus nameplate motor, bukan 0,58 × FLA. Tes: START → K1+K2 Star; timer selesai → K2 lepas, K3 Delta masuk; STOP → semua mati.",
+    "K2 Star: U2 → 1 K2, V2 → 3 K2, W2 → 5 K2; terminal 2, 4, dan 6 K2 dijumper sebagai titik bintang. K3 Delta: 1–2 = U1–W2, 3–4 = V1–U2, 5–6 = W1–V2.",
+    "TOR berada di jalur saluran total; pengaturan dasarnya mengacu pada arus nameplate motor, bukan 0,58 × FLA. Pengujian: START → K1+K2 Star; timer selesai → K2 lepas dan K3 Delta ON; STOP → seluruh rangkaian OFF.",
   ],
 },
 /* 3 — Forward-Reverse */
 {
-  id:"forward-reverse", tab:"Forward-Reverse", tabSub:"maju – mundur",
-  name:"Forward-Reverse — Maju & Mundur",
+  id:"forward-reverse", tab:"Forward-Reverse", tabSub:"interlock arah putaran",
+  name:"Forward-Reverse — Interlock Arah Putaran",
   coils:[
     {id:"K1", label:"K1", sub:"MAJU",   color:"#2563eb"},
     {id:"K2", label:"K2", sub:"MUNDUR", color:"#d97706"},
@@ -875,43 +874,43 @@ const CIRCUITS = [
     {btn:"S2", label:"MUNDUR", sub:"S2 • NO", cls:"mundur"},
     {btn:"S0", label:"STOP",   sub:"S0 • NC", cls:"stop"},
   ],
-  foot:"MAJU dan MUNDUR tidak bisa ON bersamaan — kontak NC silang menguncinya. Mau ganti arah? STOP dulu.",
+  foot:"MAJU dan MUNDUR tidak dapat ON bersamaan karena interlock NC silang. Tekan STOP sebelum mengganti arah.",
   power:{kind:"fwdrev",rows:[{coil:"K1",motor:"M1",label:"MAJU",swap:false},{coil:"K2",motor:"M1",label:"MUNDUR",swap:true}],star:null,delta:null,
     motors:[{id:"M1",label:"MOTOR",coil:null}],
     foot:"K1 maju: R→U, S→V, T→W. K2 mundur menukar dua fasa: R→W, S→V, T→U — motor berbalik arah."},
   focus:[["MCB","S1","S2"],null,null,null,["TOR","MOTOR"]],
   steps:[
     "Tekan MAJU (S1) atau MUNDUR (S2) — arus mengalir ke coil arah yang dipilih.",
-    "Kontaktor arah ON dan mengunci diri (seal-in) lewat kontak NO-nya sendiri.",
-    "Kontak NC kontaktor yang ON membuka di cabang arah lawan — arah lawan terkunci, tidak bisa ikut ON.",
+    "Kontaktor arah ON dan membentuk seal-in melalui kontak NO-nya.",
+    "Kontak NC kontaktor yang ON membuka di cabang arah lawan — arah lawan ter-interlock dan tidak dapat ON.",
     "Motor berputar sesuai arah yang dipilih (dua fasa ditukar oleh kontaktor).",
-    "Tekan S0 STOP — semua mati. Baru setelah itu boleh tekan arah sebaliknya.",
+    "Tekan S0 STOP — kedua kontaktor OFF. Arah sebaliknya baru dapat dipilih setelah itu.",
   ],
   phase:s=> (s.coils.K1||s.coils.K2) ? 4 : 0,
   dynamic:s=>{
-    if(s.coils.K1) return "<b>K1 MAJU ON — motor berputar MAJU.</b> Kontak NC K1 membuka di cabang MUNDUR, jadi tombol MUNDUR sekarang tidak mempan (terkunci). Tekan STOP dulu kalau mau mundur.";
-    if(s.coils.K2) return "<b>K2 MUNDUR ON — motor berputar MUNDUR.</b> Kontak NC K2 membuka di cabang MAJU, jadi tombol MAJU sekarang tidak mempan (terkunci). Tekan STOP dulu kalau mau maju.";
-    return "<b>Motor MATI.</b> Pilih arah: tekan MAJU (S1) atau MUNDUR (S2). Keduanya tidak bisa jalan bareng — interlock NC silang yang menjaga.";
+    if(s.coils.K1) return "<b>K1 MAJU ON — motor berputar MAJU.</b> Kontak NC K1 membuka di cabang MUNDUR, sehingga perintah MUNDUR ter-interlock. Tekan STOP sebelum memilih arah mundur.";
+    if(s.coils.K2) return "<b>K2 MUNDUR ON — motor berputar MUNDUR.</b> Kontak NC K2 membuka di cabang MAJU, sehingga perintah MAJU ter-interlock. Tekan STOP sebelum memilih arah maju.";
+    return "<b>Motor berhenti.</b> Pilih arah: tekan MAJU (S1) atau MUNDUR (S2). Keduanya tidak dapat ON bersamaan karena interlock NC silang.";
   },
   status:s=>{
     if(s.coils.K1) return {label:"MAJU", cls:"on", sub:"K1 ON — motor berputar maju.", speed:"fast"};
     if(s.coils.K2) return {label:"MUNDUR", cls:"on", sub:"K2 ON — motor berputar mundur.", speed:"fast"};
-    return {label:"MATI", cls:"", sub:"Pilih arah: MAJU atau MUNDUR.", speed:"off"};
+    return {label:"BERHENTI", cls:"", sub:"Pilih arah: MAJU atau MUNDUR.", speed:"off"};
   },
-  how:"Untuk membalik arah putar motor 3 fasa cukup tukar dua dari tiga fasa — itu yang dilakukan dua kontaktor K1 (maju) dan K2 (mundur). Keduanya tidak boleh ON bersamaan karena akan korslet antar fasa, jadi tiap cabang dipasangi kontak NC kontaktor lawan sebagai interlock silang.",
-  remember:"<b>Maju dan mundur dikunci silang — tidak bisa bareng. Ganti arah harus STOP dulu.</b>",
+  how:"Arah putaran motor tiga fasa dibalik dengan menukar dua dari tiga fasa melalui kontaktor K1 (maju) dan K2 (mundur). Keduanya tidak boleh ON bersamaan karena akan menimbulkan hubung singkat antar-fasa; setiap cabang dilengkapi kontak NC kontaktor lawan sebagai interlock silang.",
+  remember:"<b>Interlock silang mencegah K1 dan K2 ON bersamaan; tekan STOP sebelum mengganti arah.</b>",
   wiring:[
-    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Isolasi suplai dan verifikasi tidak ada tegangan sebelum pengawatan.",
     "MAJU: L → 1 (STOP) → 2 (STOP) → 3 (MAJU/S1) → 4 (MAJU) → A1 K1; seal-in 2 (STOP) → 13 K1, 14 K1 → A1 K1. MUNDUR: dari 2 (STOP) → 3 (MUNDUR/S2) → 4 (MUNDUR) → A1 K2; seal-in 13–14 K2. A2 K1 dan A2 K2 → N.",
-    "Interlock silang: pasang kontak NC K2 (21–22) seri di cabang K1, dan kontak NC K1 (21–22) seri di cabang K2 — kalau satu arah ON, arah lawan terkunci dan tidak bisa ikut ON.",
-    "Daya: K1 (maju) L1→U, L2→V, L3→W; K2 (mundur) menukar dua fasa, misal L1→V, L2→U, L3→W. Kedua kontaktor tidak boleh ON bersamaan — itu korslet antar fasa.",
-    "Tes: tekan MAJU → motor maju; tekan MUNDUR saat maju → tidak mempan (terkunci); tekan STOP dulu, baru MUNDUR → motor berbalik arah.",
+    "Interlock silang: pasang kontak NC K2 (21–22) seri di cabang K1, dan kontak NC K1 (21–22) seri di cabang K2 — saat satu arah ON, arah lawan ter-interlock.",
+    "Daya: K1 (maju) L1→U, L2→V, L3→W; K2 (mundur) menukar dua fasa, misalnya L1→V, L2→U, L3→W. Kedua kontaktor tidak boleh ON bersamaan karena akan menimbulkan hubung singkat antar-fasa.",
+    "Pengujian: MAJU → motor berputar maju; perintah MUNDUR saat maju ter-interlock; setelah STOP, MUNDUR → arah putaran berbalik.",
   ],
 },
 /* 4 — Jogging */
 {
-  id:"jogging", tab:"Jogging", tabSub:"tekan jalan, lepas mati",
-  name:"Jogging (Inching) — Jalan Selama Ditekan",
+  id:"jogging", tab:"Jogging", tabSub:"operasi inching",
+  name:"Jogging — Operasi Inching",
   coils:[
     {id:"K1", label:"K1", sub:"UTAMA", color:"#2563eb"},
   ],
@@ -920,39 +919,39 @@ const CIRCUITS = [
     {coil:"K1", series:[B_NO("S1"), B_NC("S0")]},
   ],
   buttons:[
-    {btn:"S1", label:"START — TAHAN", sub:"S1 • NO • tahan terus", cls:"start", hold:true},
+    {btn:"S1", label:"START — TAHAN", sub:"S1 • NO • momentary", cls:"start", hold:true},
     {btn:"S0", label:"STOP", sub:"S0 • NC", cls:"stop"},
   ],
-  foot:"Tidak ada seal-in di rangkaian ini. START harus DITAHAN — lepas sedikit saja motor langsung mati.",
+  foot:"Rangkaian ini tanpa seal-in: motor hanya beroperasi selama START ditahan.",
   power:{kind:"dol",rows:[{coil:"K1",motor:"M1"}],star:null,delta:null,
     motors:[{id:"M1",label:"MOTOR",coil:null}],
     foot:"MCB → kontak utama K1 (1–2, 3–4, 5–6) → TOR → motor. Kontak utama menutup selama S1 ditahan."},
   focus:[["MCB","S1"],null,["K1","TOR","MOTOR"]],
   steps:[
     "Tekan dan TAHAN S1 START — arus mengalir ke coil K1 selama tombol ditahan.",
-    "K1 ON — motor jalan. Tidak ada kontak seal-in, jadi tidak ada yang mengunci.",
-    "Lepas S1 → arus ke K1 putus seketika → K1 mati → motor berhenti.",
+    "K1 ON — motor beroperasi tanpa seal-in.",
+    "Lepas S1 → coil K1 kehilangan tegangan → K1 OFF → motor berhenti.",
   ],
   phase:s=> s.coils.K1 ? 2 : 0,
   dynamic:s=> s.coils.K1
-    ? "<b>K1 ON — motor JALAN selama S1 ditahan.</b> Begitu jari dilepas, K1 langsung mati karena tidak ada seal-in. Cocok untuk gerak sedikit-sedikit (jogging / inching)."
-    : "<b>Motor MATI.</b> Tekan dan TAHAN tombol START — motor hanya jalan selama tombol ditahan.",
+    ? "<b>K1 ON — motor beroperasi selama S1 ditahan.</b> Saat tombol dilepas, K1 OFF karena tidak ada seal-in. Mode ini digunakan untuk pergerakan terkontrol (jogging/inching)."
+    : "<b>Motor berhenti.</b> Tekan dan TAHAN tombol START — motor hanya beroperasi selama tombol ditahan.",
   status:s=> s.coils.K1
-    ? {label:"JALAN", cls:"on", sub:"K1 ON — tahan terus, lepas = mati.", speed:"fast"}
-    : {label:"MATI", cls:"", sub:"Tekan dan TAHAN S1 START.", speed:"off"},
-  how:"Jogging dipakai saat operator butuh gerakan kecil dan terkontrol, misalnya mengatur posisi mesin atau konveyor selangkah demi selangkah. Bedanya dengan DOL: tidak ada kontak seal-in, jadi motor hanya hidup selama tombol START ditekan.",
-  remember:"<b>Tanpa seal-in: tekan jalan, lepas mati.</b>",
+    ? {label:"BEROPERASI", cls:"on", sub:"K1 ON selama S1 ditahan.", speed:"fast"}
+    : {label:"BERHENTI", cls:"", sub:"Tekan dan TAHAN S1 START.", speed:"off"},
+  how:"Jogging digunakan untuk pergerakan kecil dan terkontrol, misalnya penyesuaian posisi mesin atau konveyor. Berbeda dengan DOL, rangkaian ini tanpa seal-in sehingga motor hanya beroperasi selama START ditekan.",
+  remember:"<b>Tanpa seal-in: motor beroperasi hanya selama START ditahan.</b>",
   wiring:[
-    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
-    "Rangkaian kontrol: L → 1 (STOP) → 2 (STOP) → 3 (START) → 4 (START) → A1 K1; A2 K1 → N. Tidak ada seal-in — jangan pasang kabel 13–14.",
-    "Rangkaian daya (3 fasa): MCB → kontak utama K1 → overload relay (TOR) → motor.",
-    "Tes: tekan dan TAHAN START → kontaktor 'ctak', motor jalan; lepas START → motor langsung mati.",
+    "Isolasi suplai dan verifikasi tidak ada tegangan sebelum pengawatan.",
+    "Rangkaian kontrol: L → 1 (STOP) → 2 (STOP) → 3 (START) → 4 (START) → A1 K1; A2 K1 → N. Tanpa seal-in; kontak 13–14 tidak dihubungkan.",
+    "Rangkaian daya tiga fasa: MCB → kontak utama K1 → overload relay (TOR) → motor.",
+    "Pengujian: tahan START → K1 ON dan motor beroperasi; lepas START → motor berhenti.",
   ],
 },
 /* 5 — Sequential 2 Motor */
 {
-  id:"sequential", tab:"Sequential 2 Motor", tabSub:"M1 dulu, baru M2",
-  name:"Sequential — Motor 1 Dulu, Baru Motor 2",
+  id:"sequential", tab:"Sequential 2 Motor", tabSub:"interlock dua motor",
+  name:"Sequential — Interlock Dua Motor",
   coils:[
     {id:"K1", label:"K1", sub:"MOTOR 1", color:"#2563eb"},
     {id:"K2", label:"K2", sub:"MOTOR 2", color:"#059669"},
@@ -967,17 +966,17 @@ const CIRCUITS = [
     {btn:"S2", label:"START M2", sub:"S2 • NO", cls:"m2"},
     {btn:"S0", label:"STOP",     sub:"S0 • NC", cls:"stop"},
   ],
-  foot:"M2 tidak bisa start sebelum M1 jalan — kontak NO K1 di cabang M2 adalah syaratnya.",
+  foot:"M2 tidak dapat starting sebelum M1 beroperasi; kontak NO K1 pada cabang M2 menjadi syarat interlock.",
   power:{kind:"sequential",rows:[{coil:"K1",motor:"M1",label:"MOTOR 1"},{coil:"K2",motor:"M2",label:"MOTOR 2"}],star:null,delta:null,
     motors:[{id:"M1",label:"MOTOR 1",coil:"K1"},{id:"M2",label:"MOTOR 2",coil:"K2"}],
-    foot:"M1 dan M2 masing-masing punya kontaktor utama dan TOR sendiri, dari MCB yang sama."},
+    foot:"M1 dan M2 masing-masing memiliki kontaktor dan TOR tersendiri dari MCB yang sama."},
   focus:[["MCB","S1"],null,null,["K1","TOR","M1"],["K1","K2","TOR","M1","M2"]],
   steps:[
-    "Tekan START M1 (S1) → K1 ON dan mengunci diri, Motor 1 jalan.",
-    "Kontak NO K1 menutup — ini syarat (izin) supaya Motor 2 boleh start.",
-    "Tekan START M2 (S2) → K2 ON dan mengunci diri, Motor 2 jalan.",
-    "Coba tekan START M2 sebelum M1 jalan: tidak mempan, karena kontak K1 masih terbuka.",
-    "Tekan S0 STOP — M1 dan M2 mati semua.",
+    "Tekan START M1 (S1) → K1 ON dan seal-in, Motor 1 beroperasi.",
+    "Kontak NO K1 menutup dan memenuhi syarat interlock Motor 2.",
+    "Tekan START M2 (S2) → K2 ON dan seal-in, Motor 2 beroperasi.",
+    "Perintah START M2 sebelum M1 beroperasi tidak aktif karena kontak K1 masih terbuka.",
+    "Tekan S0 STOP — M1 dan M2 berhenti.",
   ],
   phase:s=>{
     if(s.coils.K1 && s.coils.K2) return 4;
@@ -985,29 +984,29 @@ const CIRCUITS = [
     return 0;
   },
   dynamic:s=>{
-    if(s.coils.K1 && s.coils.K2) return "<b>M1 dan M2 JALAN.</b> K1 ON (Motor 1), kontak K1 sudah memberi izin, lalu K2 ON (Motor 2). Urutan terjaga: M1 dulu, baru M2.";
-    if(s.coils.K1) return "<b>M1 JALAN, M2 masih mati.</b> Kontak NO K1 sudah menutup — sekarang START M2 baru bisa ditekan.";
-    return "<b>Kedua motor MATI.</b> Urutannya wajib M1 dulu: tekan START M1, baru START M2. Kalau M2 ditekan duluan, tidak akan jalan.";
+    if(s.coils.K1 && s.coils.K2) return "<b>M1 dan M2 beroperasi.</b> K1 ON (Motor 1), syarat interlock K1 terpenuhi, kemudian K2 ON (Motor 2). Urutan operasi terjaga.";
+    if(s.coils.K1) return "<b>M1 beroperasi, M2 belum beroperasi.</b> Kontak NO K1 menutup; START M2 kini dapat dioperasikan.";
+    return "<b>Kedua motor berhenti.</b> Urutan yang disyaratkan adalah M1 kemudian M2; perintah M2 sebelum M1 beroperasi tidak aktif.";
   },
   status:s=>{
-    if(s.coils.K1 && s.coils.K2) return {label:"M1 + M2 JALAN", cls:"on", sub:"K1 dan K2 ON.", speed:"fast"};
-    if(s.coils.K1) return {label:"M1 JALAN", cls:"on", sub:"K1 ON — M2 sudah boleh start.", speed:"fast"};
-    return {label:"MATI", cls:"", sub:"Tekan START M1 dulu, baru START M2.", speed:"off"};
+    if(s.coils.K1 && s.coils.K2) return {label:"M1 + M2 BEROPERASI", cls:"on", sub:"K1 dan K2 ON.", speed:"fast"};
+    if(s.coils.K1) return {label:"M1 BEROPERASI", cls:"on", sub:"K1 ON — syarat M2 terpenuhi.", speed:"fast"};
+    return {label:"BERHENTI", cls:"", sub:"Jalankan M1, kemudian M2.", speed:"off"};
   },
-  how:"Di pabrik banyak proses berurutan: misalnya kipas / pompa / konveyor harus jalan dulu sebelum mesin utama boleh start. Caranya: pasang kontak NO kontaktor pertama secara seri di cabang kontaktor kedua, sehingga yang kedua hanya bisa ON kalau yang pertama sudah ON.",
-  remember:"<b>M2 cuma boleh jalan kalau M1 sudah jalan — kontak K1 yang memberi izin.</b>",
+  how:"Proses industri sering mensyaratkan urutan operasi, misalnya kipas, pompa, atau konveyor beroperasi sebelum mesin utama. Kontak NO kontaktor pertama dipasang seri pada cabang kontaktor kedua, sehingga kontaktor kedua hanya dapat ON setelah yang pertama ON.",
+  remember:"<b>M2 hanya dapat beroperasi setelah kontak interlock K1 menutup.</b>",
   wiring:[
-    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Isolasi suplai dan verifikasi tidak ada tegangan sebelum pengawatan.",
     "M1: L → 1 (STOP) → 2 (STOP) → 3 (START M1) → 4 (START M1) → A1 K1; seal-in 2 (STOP) → 13 K1, 14 K1 → A1 K1; A2 K1 → N.",
-    "M2: dari 2 (STOP) → 3 (START M2) → 4 (START M2) → 13 K1 (NO, syarat) → 14 K1 → A1 K2; seal-in 13–14 K2; A2 K2 → N. Jadi M2 cuma bisa ON kalau K1 sudah ON.",
-    "Catatan: kontak NO K1 dipakai 2× (seal-in M1 + syarat M2) — itu satu kontak fisik yang sama, kabel dari 14 K1 dicabang; kalau butuh kontak terpisah, tambah blok kontak bantu (aux block).",
-    "Tes: tekan START M2 duluan → tidak mempan; tekan START M1 → M1 jalan; baru START M2 → M2 jalan; STOP → keduanya mati.",
+    "M2: dari 2 (STOP) → 3 (START M2) → 4 (START M2) → 13 K1 (NO, syarat) → 14 K1 → A1 K2; seal-in 13–14 K2; A2 K2 → N. Dengan demikian, M2 hanya dapat ON setelah K1 ON.",
+    "Catatan: kontak NO K1 melayani seal-in M1 dan interlock M2 dari satu kontak fisik yang sama melalui percabangan terminal 14; gunakan blok kontak bantu bila diperlukan kontak terpisah.",
+    "Pengujian: START M2 sebelum M1 tidak aktif; START M1 → M1 beroperasi; START M2 → M2 beroperasi; STOP → keduanya berhenti.",
   ],
 },
 /* 6 — Timer Start Otomatis */
 {
-  id:"timer-auto", tab:"Timer Start Otomatis", tabSub:"motor nyala 3 detik kemudian",
-  name:"Timer Start Otomatis — Motor Nyala Setelah 3 Detik",
+  id:"timer-auto", tab:"Timer Start Otomatis", tabSub:"starting tertunda",
+  name:"Timer — Starting Tertunda 3 Detik",
   coils:[
     {id:"K1", label:"K1", sub:"KONTROL", color:"#2563eb"},
     {id:"K1T",label:"K1T",sub:"TIMER",   color:"#7c3aed", timer:true},
@@ -1023,16 +1022,16 @@ const CIRCUITS = [
     {btn:"S1", label:"START", sub:"S1 • NO", cls:"start"},
     {btn:"S0", label:"STOP",  sub:"S0 • NC", cls:"stop"},
   ],
-  foot:"Motor tidak langsung nyala saat START ditekan — tunggu timer 3 detik dulu.",
+  foot:"Motor beroperasi setelah delay timer 3 detik.",
   power:{kind:"dol",rows:[{coil:"K2",motor:"M1"}],star:null,delta:null,
     motors:[{id:"M1",label:"MOTOR",coil:null}],
-    foot:"MCB → kontak utama K2 (motor) → TOR → motor. K2 baru menutup setelah timer K1T selesai 3 detik."},
+    foot:"MCB → kontak utama K2 (motor) → TOR → motor. K2 menutup setelah delay timer K1T 3 detik selesai."},
   focus:[["MCB","S1"],null,["K1","TIMER"],["K2","TOR","MOTOR"]],
   steps:[
-    "Tekan S1 START → K1 (kontrol) ON dan mengunci diri (seal-in).",
+    "Tekan S1 START → K1 (kontrol) ON dan membentuk seal-in.",
     "Kontak NO K1 menutup → coil timer K1T berenergi dan mulai menghitung 3 detik.",
-    "Setelah 3 detik, kontak NO K1T menutup → K2 (motor) ON, motor jalan.",
-    "Tekan S0 STOP — K1, timer, dan motor mati semua.",
+    "Setelah 3 detik, kontak NO K1T menutup → K2 (motor) ON dan motor beroperasi.",
+    "Tekan S0 STOP — K1, timer, dan motor OFF.",
   ],
   phase:s=>{
     if(s.coils.K2) return 3;
@@ -1040,29 +1039,29 @@ const CIRCUITS = [
     return 0;
   },
   dynamic:s=>{
-    if(s.coils.K2) return "<b>K2 Motor ON — motor JALAN.</b> Timer 3 detik sudah selesai, kontak NO K1T menutup dan menyalakan motor.";
-    if(s.coils.K1) return "<b>K1 kontrol ON, timer K1T sedang menghitung</b> ("+(s.timers.K1T?s.timers.K1T.elapsed.toFixed(1).replace(".",","):"0")+" dari 3 detik). Motor belum nyala — tunggu kontak timer menutup.";
-    return "<b>Motor MATI.</b> Pencet S1 START — motor baru nyala 3 detik kemudian, setelah timer selesai.";
+    if(s.coils.K2) return "<b>K2 Motor ON — motor beroperasi.</b> Delay 3 detik selesai; kontak NO K1T menutup dan mengenergikan K2.";
+    if(s.coils.K1) return "<b>K1 kontrol ON, timer K1T sedang menghitung</b> ("+(s.timers.K1T?s.timers.K1T.elapsed.toFixed(1).replace(".",","):"0")+" dari 3 detik). Motor belum beroperasi sampai kontak timer menutup.";
+    return "<b>Motor berhenti.</b> Tekan S1 START — motor beroperasi setelah delay timer 3 detik.";
   },
   status:s=>{
-    if(s.coils.K2) return {label:"JALAN", cls:"on", sub:"K2 ON — motor berputar.", speed:"fast"};
+    if(s.coils.K2) return {label:"BEROPERASI", cls:"on", sub:"K2 ON — motor berputar.", speed:"fast"};
     if(s.coils.K1) return {label:"MENUNGGU TIMER", cls:"star", sub:"K1 ON — timer menghitung 3 detik.", speed:"off"};
-    return {label:"MATI", cls:"", sub:"Pencet S1 START — motor nyala 3 detik kemudian.", speed:"off"};
+    return {label:"BERHENTI", cls:"", sub:"Tekan S1 START — starting tertunda 3 detik.", speed:"off"};
   },
-  how:"Rangkaian ini memberi jeda sebelum motor jalan — misalnya untuk memberi waktu sistem lain siap, atau sebagai peringatan (lampu/buzzer bisa dipasang paralel dengan timer). Kuncinya: motor tidak disambung langsung ke START, tapi lewat kontak timer yang baru menutup setelah delay.",
-  remember:"<b>START dulu, timer jalan 3 detik, baru motor nyala.</b>",
+  how:"Rangkaian ini memberi delay sebelum motor beroperasi, misalnya untuk menunggu sistem lain siap atau mengaktifkan peringatan. Coil kontaktor motor tidak terhubung langsung ke START, melainkan melalui kontak timer yang menutup setelah delay.",
+  remember:"<b>START → delay timer 3 detik → motor beroperasi.</b>",
   wiring:[
-    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Isolasi suplai dan verifikasi tidak ada tegangan sebelum pengawatan.",
     "Rangkaian kontrol: L → 1 (STOP) → 2 (STOP) → 3 (START) → 4 (START) → A1 K1; seal-in 2 (STOP) → 13 K1, 14 K1 → A1 K1; A2 K1 → N.",
-    "Timer KT generik: coil 2–7 — 2 dari rel 14 K1, 7 ke N — jadi timer hidup setelah K1 ON. Atur delay 3 detik. Nomor pin kontak ikut diagram timer masing-masing.",
-    "Motor: kontak timer C–NO — common C dari rel 14 K1, NO → A1 K2; A2 K2 → N. Kontak C–NC tidak dipakai di rangkaian ini.",
-    "Tes: tekan START → 'ctak' K1; tunggu 3 detik → 'ctak' kedua, motor jalan; tekan STOP → semua mati.",
+    "Timer KT generik: coil 2–7 — 2 dari rel 14 K1, 7 ke N — sehingga timer berenergi setelah K1 ON. Delay diatur 3 detik. Nomor pin kontak mengikuti diagram timer masing-masing.",
+    "Motor: kontak timer C–NO — common C dari rel 14 K1, NO → A1 K2; A2 K2 → N. Kontak C–NC tidak digunakan pada rangkaian ini.",
+    "Pengujian: START → K1 ON; setelah 3 detik K2 ON dan motor beroperasi; STOP → seluruh rangkaian OFF.",
   ],
 },
 /* 7 — Forward-Reverse Star-Delta */
 {
-  id:"fwdrev-star-delta", tab:"Fwd-Rev Star-Delta", tabSub:"gabungan, advanced",
-  name:"Forward-Reverse Star-Delta — Gabungan (Advanced)",
+  id:"fwdrev-star-delta", tab:"Fwd-Rev Star-Delta", tabSub:"arah dan starting",
+  name:"Forward-Reverse Star-Delta",
   coils:[
     {id:"K1", label:"K1", sub:"MAJU",   color:"#2563eb"},
     {id:"K2", label:"K2", sub:"MUNDUR", color:"#d97706"},
@@ -1083,19 +1082,19 @@ const CIRCUITS = [
     {btn:"S2", label:"MUNDUR", sub:"S2 • NO", cls:"mundur"},
     {btn:"S0", label:"STOP",   sub:"S0 • NC", cls:"stop"},
   ],
-  foot:"Dua interlock sekaligus: arah maju-mundur dikunci silang, Star-Delta dikunci silang. STOP dulu sebelum ganti arah.",
+  foot:"Dua interlock silang bekerja bersamaan: arah putaran dan Star-Delta. Tekan STOP sebelum mengganti arah.",
   power:{kind:"fwdrev-star-delta",rows:[{coil:"K1",motor:"M1",label:"MAJU",swap:false},{coil:"K2",motor:"M1",label:"MUNDUR",swap:true}],star:{coil:"K3"},delta:{coil:"K4"},
     motors:[{id:"M1",label:"MOTOR",coil:null}],
-    foot:"K1/K2 memilih arah (tukar 2 fasa), lalu K3 Star (U2–V2–W2 disingkat) dan K4 Delta (U1–W2, V1–U2, W1–V2)."},
+    foot:"K1/K2 memilih arah dengan menukar dua fasa; K3 membentuk Star (U2–V2–W2) dan K4 membentuk Delta (U1–W2, V1–U2, W1–V2)."},
   focus:[["MCB","S1","S2"],["K1","K2","TIMER"],null,["K3","TOR","MOTOR"],null,["TIMER"],["K4","TOR","MOTOR"]],
   steps:[
-    "Tekan MAJU (S1) atau MUNDUR (S2) → kontaktor arah ON dan mengunci diri; kontak NC-nya membuka di cabang arah lawan.",
-    "Kontak NO arah yang ON menutup → coil timer KT ikut berenergi dan mulai menghitung 4 detik.",
-    "K3 Star ON (lewat arah + KT NC + K4 NC) — motor jalan pelan (Star) sesuai arah yang dipilih.",
-    "Timer KT jalan 4 detik.",
+    "Tekan MAJU (S1) atau MUNDUR (S2) → kontaktor arah ON dan seal-in; kontak NC-nya membuka di cabang arah lawan.",
+    "Kontak NO arah yang ON menutup → coil timer KT berenergi dan mulai menghitung 4 detik.",
+    "K3 Star ON melalui kontak arah, NC KT, dan NC K4 — motor starting dalam hubungan Star sesuai arah yang dipilih.",
+    "Timer KT menghitung selama 4 detik.",
     "Timer selesai → kontak NC KT membuka → K3 Star lepas.",
-    "Kontak NO KT menutup → K4 Delta ON — motor jalan penuh (Delta), tetap di arah yang sama.",
-    "Tekan S0 STOP — semua mati. Ganti arah hanya boleh setelah STOP.",
+    "Kontak NO KT menutup → K4 Delta ON — motor beroperasi dalam hubungan Delta pada arah yang sama.",
+    "Tekan S0 STOP — seluruh rangkaian OFF. Arah hanya dapat diganti setelah STOP.",
   ],
   phase:s=>{
     const dir = s.coils.K1 || s.coils.K2;
@@ -1107,27 +1106,27 @@ const CIRCUITS = [
   },
   dynamic:s=>{
     const arah = s.coils.K1 ? "MAJU" : s.coils.K2 ? "MUNDUR" : "";
-    if(s.coils.K4) return "<b>K4 Delta ON — motor jalan PENUH (Delta), arah "+arah+".</b> Star sudah lepas, timer selesai. Tekan STOP dulu kalau mau ganti arah.";
-    if(s.coils.K3) return "<b>K3 Star ON — motor jalan PELAN (Star), arah "+arah+".</b> Timer KT menghitung ("+(s.timers.KT?s.timers.KT.elapsed.toFixed(1).replace(".",","):"0")+" dari 4 detik), sebentar lagi pindah ke Delta.";
-    if(s.coils.K1||s.coils.K2) return "<b>K"+(s.coils.K1?"1 MAJU":"2 MUNDUR")+" ON.</b> Timer KT mulai jalan, Star sebentar lagi masuk.";
-    return "<b>Motor MATI.</b> Pilih arah dulu (MAJU/MUNDUR), lalu motor start pelan Star dan otomatis pindah ke Delta setelah 4 detik.";
+    if(s.coils.K4) return "<b>K4 Delta ON — motor beroperasi dalam hubungan Delta, arah "+arah+".</b> Star lepas dan timer selesai. Tekan STOP sebelum mengganti arah.";
+    if(s.coils.K3) return "<b>K3 Star ON — motor starting dalam hubungan Star, arah "+arah+".</b> Timer KT menghitung ("+(s.timers.KT?s.timers.KT.elapsed.toFixed(1).replace(".",","):"0")+" dari 4 detik), kemudian rangkaian berpindah ke Delta.";
+    if(s.coils.K1||s.coils.K2) return "<b>K"+(s.coils.K1?"1 MAJU":"2 MUNDUR")+" ON.</b> Timer KT mulai menghitung untuk perpindahan Star-Delta.";
+    return "<b>Motor berhenti.</b> Pilih MAJU atau MUNDUR; motor starting dalam hubungan Star dan berpindah otomatis ke Delta setelah 4 detik.";
   },
   status:s=>{
     const arah = s.coils.K1 ? "MAJU" : s.coils.K2 ? "MUNDUR" : "";
-    if(s.coils.K4) return {label:arah+" • DELTA Δ", cls:"delta", sub:"K4 ON — motor jalan penuh.", speed:"fast"};
-    if(s.coils.K3) return {label:arah+" • STAR Y", cls:"star", sub:"K3 ON — motor jalan pelan.", speed:"slow"};
-    if(s.coils.K1||s.coils.K2) return {label:arah+"…", cls:"star", sub:"Arah ON — timer jalan.", speed:"off"};
-    return {label:"MATI", cls:"", sub:"Pilih arah: MAJU atau MUNDUR.", speed:"off"};
+    if(s.coils.K4) return {label:arah+" • DELTA Δ", cls:"delta", sub:"K4 ON — operasi Delta.", speed:"fast"};
+    if(s.coils.K3) return {label:arah+" • STAR Y", cls:"star", sub:"K3 ON — starting Star.", speed:"slow"};
+    if(s.coils.K1||s.coils.K2) return {label:arah+"…", cls:"star", sub:"Arah ON — timer menghitung.", speed:"off"};
+    return {label:"BERHENTI", cls:"", sub:"Pilih arah: MAJU atau MUNDUR.", speed:"off"};
   },
-  how:"Ini gabungan dua konsep: Forward-Reverse (dua kontaktor arah dengan interlock silang) dan Star-Delta (start pelan lalu pindah Delta pakai timer). Timer KT disalakan oleh arah mana pun yang ON, lalu Star dan Delta bergantian lewat kontak timer — dengan interlock NC silang supaya Star dan Delta tidak pernah ON bersamaan.",
-  remember:"<b>Pilih arah dulu (dikunci silang), lalu Star dulu, timer selesai Delta masuk.</b>",
+  how:"Rangkaian ini menggabungkan Forward-Reverse dan Star-Delta. Kontaktor arah yang ON mengenergikan timer KT; kontak timer mengatur perpindahan Star ke Delta, dengan interlock NC silang pada kedua fungsi.",
+  remember:"<b>Arah dipilih melalui interlock silang; starting Star, kemudian operasi Delta setelah delay timer.</b>",
   wiring:[
-    "Matikan MCB dulu dan pastikan tidak ada tegangan — semua kabel dipasang dalam keadaan mati.",
+    "Isolasi suplai dan verifikasi tidak ada tegangan sebelum pengawatan.",
     "Arah: MAJU — L → 1 (STOP) → 2 (STOP) → 3 (MAJU) → 4 (MAJU) → A1 K1, seal-in 13–14 K1. MUNDUR — dari 2 (STOP) → 3 (MUNDUR) → 4 (MUNDUR) → A1 K2, seal-in 13–14 K2. Interlock silang: NC K2 (21–22) seri di cabang K1, NC K1 (21–22) seri di cabang K2.",
-    "Timer KT generik: coil 2–7 — 2 dari kontak NO arah yang ON (14 K1 atau 14 K2), 7 → N. Atur delay 4 detik. Nomor pin kontak ikut diagram timer masing-masing.",
+    "Timer KT generik: coil 2–7 — 2 dari kontak NO arah yang ON (14 K1 atau 14 K2), 7 → N. Delay diatur 4 detik. Nomor pin kontak mengikuti diagram timer masing-masing.",
     "Star–Delta: common C timer dari 14 K1/14 K2. K3 Star: NC timer → 21 K4 → 22 K4 → A1 K3. K4 Delta: NO timer → 21 K3 → 22 K3 → A1 K4. A2 K3 dan A2 K4 → N.",
-    "Daya: K1/K2 menukar 2 fasa untuk arah; K3 Star menghubung-singkat U2–V2–W2; K4 Delta menyambung U1–W2, V1–U2, W1–V2. Catatan: NO K1/K2 muncul berkali-kali di gambar — satu kontak fisik tiap kontaktor, kabel dicabang; kalau kurang, tambah aux block.",
-    "Tes: tekan MAJU → motor maju pelan (Star); 4 detik kemudian pindah Delta penuh. STOP dulu baru MUNDUR → arah berbalik, tetap Star dulu lalu Delta.",
+    "Daya: K1/K2 menukar 2 fasa untuk arah; K3 Star menghubung-singkat U2–V2–W2; K4 Delta menyambung U1–W2, V1–U2, W1–V2. Catatan: NO K1/K2 pada beberapa cabang berasal dari satu kontak fisik tiap kontaktor melalui percabangan; gunakan blok kontak bantu bila diperlukan.",
+    "Pengujian: MAJU → starting Star, kemudian Delta setelah 4 detik; setelah STOP, MUNDUR membalik arah dengan urutan Star-Delta yang sama.",
   ],
 },
 ];
@@ -1135,32 +1134,32 @@ const CIRCUITS = [
    Objek ini hanya membawa teks panel statis; logika kanvas tidak memakai
    evaluator cabang lama. */
 const freeCircuit = {
-  id:"bebas", tab:"Mode Bebas", tabSub:"coba-coba sendiri",
-  name:"Mode Bebas — Kanvas Bebas",
+  id:"bebas", tab:"Mode Bebas", tabSub:"editor skema",
+  name:"Mode Bebas — Editor Skema",
   coils:[], timers:[], branches:[], buttons:[],
-  foot:"Kanvas bebas — susun sendiri, lalu tekan START di kanvas.",
+  foot:"Editor skema — susun komponen dan kabel, kemudian jalankan simulasi dari kanvas.",
   power:{kind:"free", rows:[], star:null, delta:null, motors:[], foot:""},
   focus:null,
   steps:[
-    "Klik tombol di palette untuk menambah komponen ke kanvas.",
-    "Drag komponen untuk memindahkannya; pilih komponen lalu pencet tombol oranye “↻ PUTAR” yang muncul di atasnya (atau tekan R) kalau arahnya perlu diputar. Kabel ikut bergerak.",
+    "Pilih komponen pada palette untuk menambahkannya ke kanvas.",
+    "Seret komponen untuk memindahkannya. Komponen terpilih dapat diputar dengan tombol “↻ PUTAR” atau tombol R; kabel mengikuti komponen.",
     "Tarik kabel dari satu titik terminal ke titik lain, atau klik titik pertama lalu titik tujuan.",
-    "Klik kabel untuk melihat satu sambungan penuh; hapus kabel lewat tombol Hapus kabel. Salah langkah? Tekan Undo. Komponen salah? Klik komponennya, lalu × merah / Hapus / Delete.",
-    "Tekan tombol START langsung di kanvas — simulasi nyala sendiri, lalu lihat coil dan motor bekerja.",
+    "Klik kabel untuk melihat satu sambungan penuh. Kabel dan komponen dapat dihapus melalui kontrol yang tersedia; Undo membatalkan langkah terakhir.",
+    "Tekan START pada kanvas untuk menjalankan simulasi dan mengamati keadaan coil serta motor.",
   ],
-  how:"Kanvas bebas meniru meja kerja nyata: taruh MCB, kontaktor, tombol, timer, TOR dan motor, lalu sambung kabel antar terminal. Simulasinya memakai netlist — coil menyala kalau ada jalur dari L ke A1 dan dari A2 ke N; motor hanya jalan kalau tiap fasa R/S/T sampai ke U/V/W lewat kontak utama kontaktor yang coil-nya ON — sambungan langsung atau bypass tidak dihitung.",
-  remember:"<b>Susun dulu, kabel rapi, baru tekan START. Satu kabel salah, motor tidak jalan.</b>",
+  how:"Editor skema menyediakan MCB, kontaktor, tombol, timer, TOR, dan motor yang dihubungkan antar-terminal. Simulasi berbasis netlist: coil berenergi bila terdapat jalur L ke A1 dan A2 ke N; motor hanya beroperasi bila setiap fasa R/S/T mencapai U/V/W melalui kontak utama kontaktor yang ON. Sambungan langsung atau bypass tidak dianggap suplai motor yang sah.",
+  remember:"<b>Keadaan simulasi ditentukan oleh netlist terminal; sambungan yang tidak lengkap tidak akan mengoperasikan motor.</b>",
   wiring:[
-    "Klik tombol palette untuk menambah komponen — komponen muncul di kanvas.",
-    "Susun daya: R/S/T → MCB → Kontak Utama → TOR → Motor. MCB berlabel R S T (sumber), TOR berlabel U V W (jalur ke motor; untuk Star-Delta teruskan ke U1/V1/W1), kontak utama cukup nomor 1–6. Komponen terpilih bisa diputar 90° dengan tombol oranye PUTAR di atasnya atau tombol R; tulisannya tetap tegak.",
-    "Tarik dari titik terminal ke titik tujuan — titik yang akan nempel menyala dan namanya muncul, jadi tidak nebak. Bisa juga klik-klik.",
-    "Klik kabel buat menyorot seluruh sambungannya, lalu Hapus kabel kalau salah. Ada Undo. Komponen salah tinggal klik lalu × merah, tombol Hapus, atau Delete.",
-    "Star-Delta tanpa bus: K1 1–2/3–4/5–6 lewat TOR ke U1/V1/W1; U2→1 K2, V2→3 K2, W2→5 K2, lalu 2/4/6 K2 ke Titik bintang Y; K3 1–2=U1–W2, 3–4=V1–U2, 5–6=W1–V2. Kontrol: L → TOR 95–96 → STOP → START/satu NO K1 13–14 → rel 14; rel 14 pakai SATU Rel sambung (klik relnya lalu +/−, atur 2–12 titik; rel 14 perlu 6 titik, semua jadi satu, PUTAR buat mendatar/vertikal) ke A1 K1, 2 timer, dan common C kedua kontak timer; C–NC → NC K3 → A1 K2; C–NO → NC K2 → A1 K3; A2 semua + 7 timer → N. Checklist memeriksa daftar kabel ini persis.",
-    "Tekan tombol START langsung di kanvas untuk mencoba rangkaiannya; simulasi nyala sendiri.",
+    "Pilih komponen pada palette untuk menambahkannya ke kanvas.",
+    "Rangkaian daya: R/S/T → MCB → kontak utama → TOR → motor. MCB berlabel R S T, TOR berlabel U V W (untuk Star-Delta diteruskan ke U1/V1/W1), dan kontak utama bernomor 1–6. Komponen terpilih dapat diputar 90° dengan tombol PUTAR atau tombol R; teks tetap tegak.",
+    "Tarik dari terminal asal ke terminal tujuan; terminal yang terdeteksi ditandai beserta namanya. Sambungan juga dapat dibuat dengan dua klik.",
+    "Klik kabel untuk menyorot seluruh sambungannya. Gunakan Hapus kabel, Undo, ×, atau Delete sesuai objek yang dipilih.",
+    "Star-Delta tanpa bus: K1 1–2/3–4/5–6 lewat TOR ke U1/V1/W1; U2→1 K2, V2→3 K2, W2→5 K2, lalu 2/4/6 K2 ke Titik bintang Y; K3 1–2=U1–W2, 3–4=V1–U2, 5–6=W1–V2. Kontrol: L → TOR 95–96 → STOP → START/satu NO K1 13–14 → rel 14; rel 14 menggunakan satu Rel sambung (2–12 titik; rel 14 memerlukan 6 titik dalam satu net, dapat diputar mendatar/vertikal) ke A1 K1, 2 timer, dan common C kedua kontak timer; C–NC → NC K3 → A1 K2; C–NO → NC K2 → A1 K3; A2 semua + 7 timer → N. Checklist memverifikasi daftar kabel tersebut per terminal.",
+    "Tekan START pada kanvas untuk menguji rangkaian.",
   ],
   phase:()=>0,
   dynamic:()=>"Tekan START di kanvas untuk menjalankan simulasi.",
-  status:()=>({label:"MATI", cls:"", sub:"Kanvas bebas — tekan START di kanvas untuk mulai.", speed:"off"}),
+  status:()=>({label:"BERHENTI", cls:"", sub:"Editor skema — tekan START pada kanvas.", speed:"off"}),
 };
 CIRCUITS.push(freeCircuit);
 
@@ -1283,7 +1282,7 @@ function updateTimerBadge(info){
   const elapsed = Math.max(0, Math.min(info.delay, info.elapsed||0));
   badge.className = "timer-badge show"+(info.done ? " done" : info.running ? " running" : "");
   document.getElementById("timerBadgeLabel").textContent =
-    "Timer "+info.id+(info.done ? " • selesai" : info.running ? " • jalan" : " • siap");
+    "Timer "+info.id+(info.done ? " • selesai" : info.running ? " • menghitung" : " • siap");
   document.getElementById("timerBadgeTime").textContent = fmtDtk(elapsed)+" dtk";
   document.getElementById("timerBadgeSub").textContent =
     "SET "+fmtDtk(info.delay)+" dtk • sisa "+fmtDtk(info.delay-elapsed)+" dtk";
@@ -1474,7 +1473,7 @@ function freeSyncSound(){
 function updateSoundButtons(){
   ["freeSoundBtn","exampleSoundBtn"].forEach(id=>{
     const b = document.getElementById(id); if(!b) return;
-    b.textContent = freeSound.enabled ? "🔊 Sound ON" : "🔇 Sound OFF";
+    b.textContent = freeSound.enabled ? "🔊 Suara ON" : "🔇 Suara OFF";
     b.classList.toggle("off", !freeSound.enabled);
   });
 }
@@ -1914,7 +1913,7 @@ function freeCompSVG(c){
       + '<text class="fpower-term" x="10" y="28">U</text>'
       + '<text class="fpower-term" x="10" y="108">V</text>'
       + '<text class="fpower-term" x="10" y="188">W</text>'
-      + '<text class="fpower-lbl" x="98" y="204">'+(motorRunning&&motorDir ? "MOTOR "+motorDir : "MOTOR 3 FASA")+'</text>'
+      + '<text class="fpower-lbl" x="98" y="204">'+(motorRunning&&motorDir ? "MOTOR "+motorDir : "MOTOR TIGA FASA")+'</text>'
      ;
   } else if(c.type==="motor6"){
     const motorRunning = !!free.motorOn[c.id];
@@ -1936,7 +1935,7 @@ function freeCompSVG(c){
       + '<circle class="parc" cx="195" cy="95" r="31" style="transform:rotate('+angle+'deg)"/>'
       + '<text x="195" y="104" style="font-size:28px">M</text></g>'
       + (motorRunning&&mode ? '<text class="fpower-lbl" x="195" y="158" style="font-size:13px;paint-order:stroke;stroke:#fbf7ec;stroke-width:5px">'
-          + mode+(mode==="STAR"?" Y":" Δ")+" • "+motorDir+" • "+(mode==="STAR"?"jalan pelan":"jalan penuh")+'</text>'
+          + mode+(mode==="STAR"?" Y":" Δ")+" • "+motorDir+" • "+(mode==="STAR"?"starting":"operasi normal")+'</text>'
         : '<text x="195" y="158" text-anchor="middle" style="font-size:12px;font-weight:900;letter-spacing:.1em;fill:#66736a;paint-order:stroke;stroke:#fbf7ec;stroke-width:5px">MOTOR</text>');
   } else if(c.type==="bus6"){
     g += '<rect class="fbus-frame" x="4" y="4" width="504" height="260" rx="14"/>';
@@ -2410,23 +2409,23 @@ function freeStarDeltaCheck(){
       : "Suplai "+q[5]+" harus persis: "+q[0]+" → MCB masuk, MCB keluar → "+q[3]+" K1, "+q[4]+" K1 → TOR masuk, TOR keluar → "+q[5]+".");
   });
   if(new Set([M("U1"),M("V1"),M("W1")]).size<3)
-    add("warn","U1/V1/W1 ada yang jadi satu kabel langsung — hubung singkat fasa, pisahkan.");
+    add("warn","Terdapat sambungan langsung antar U1/V1/W1 — hubung singkat fasa; pisahkan sambungan tersebut.");
   const starDirect = same(M("U2"),M("V2"),M("W2"));
   const starOk = same(M("U2"),R(C.k2,"R1")) && same(M("V2"),R(C.k2,"S1")) && same(M("W2"),R(C.k2,"T1"))
     && same(R(C.k2,"R2"),R(C.k2,"S2"),R(C.k2,"T2"));
   add(starDirect?"warn":starOk?"ok":"todo", starDirect
-    ? "U2–V2–W2 disambung langsung — itu bukan Star lewat K2, lepas jumper langsungnya."
+    ? "U2–V2–W2 disambung langsung — hubungan Star harus melalui K2; lepaskan jumper langsung."
     : starOk ? "Star benar: U2→1 K2, V2→3 K2, W2→5 K2, 2/4/6 K2 satu titik bintang."
     : "Star harus: U2→1 K2, V2→3 K2, W2→5 K2, lalu 2/4/6 K2 disatukan di Titik bintang Y.");
   [["U1","W2","R1","R2","1–2"],["V1","U2","S1","S2","3–4"],["W1","V2","T1","T2","5–6"]].forEach(q=>{
     const direct = same(M(q[0]),M(q[1]));
     const ok = same(M(q[0]),R(C.k3,q[2])) && same(M(q[1]),R(C.k3,q[3]));
     add(direct?"warn":ok?"ok":"todo", direct
-      ? "Delta "+q[0]+"–"+q[1]+" kabel langsung — bukan lewat K3, lepas jumper langsungnya."
+      ? "Delta "+q[0]+"–"+q[1]+" kabel langsung — hubungan Delta harus melalui K3; lepaskan jumper langsung."
       : ok ? "Delta "+q[0]+"–"+q[1]+" benar lewat K3 "+q[4]+"."
       : "Delta "+q[0]+"–"+q[1]+" harus lewat K3 "+q[4]+" ("+q[0]+" ke "+q[4][0]+", "+q[1]+" ke "+q[4][2]+").");
   });
-  add(C.mcb&&C.mcb.on?"ok":"warn", C.mcb&&C.mcb.on?"MCB ON.":"MCB belum ON — kabel boleh lengkap, tapi belum ada suplai.");
+  add(C.mcb&&C.mcb.on?"ok":"warn", C.mcb&&C.mcb.on?"MCB ON.":"MCB OFF — pengawatan dapat lengkap, tetapi suplai belum terhubung.");
   }
   // Kontrol: net harus sama persis dengan daftar kabel contoh.
   const trunk = same(src("L"),R(C.tornc,"95")) && same(R(C.tornc,"96"),R(C.stop,"1"))
@@ -2437,7 +2436,7 @@ function freeStarDeltaCheck(){
   add(rel14?"ok":"todo", rel14?"Rel 14 benar: 4 START + 14 K1 + A1 K1 + 2 timer + common C kedua kontak timer jadi satu."
     :"Rel 14 harus satu sambungan (cukup satu Rel sambung): 4 START, 14 K1, A1 coil K1, 2 timer KT, C Timer NC, C Timer NO.");
   if(free.comps.filter(c=>c.type==="no"&&c.ref==="K1").length>1)
-    add("warn","NO K1 lebih dari satu — rangkaian ini cuma butuh satu 13–14, sisanya hapus.");
+    add("warn","NO K1 lebih dari satu — rangkaian ini hanya memerlukan satu kontak 13–14.");
   const starC = same(R(C.tnc,"b"),R(C.ncK3,"a")) && same(R(C.ncK3,"b"),R(C.coilK2,"A1"));
   add(starC?"ok":"todo", starC?"Kontrol Star benar: NC timer → 21–22 K3 → A1 K2."
     :"Kontrol Star harus: NC timer → 21 K3, 22 K3 → A1 coil K2.");
@@ -2453,8 +2452,8 @@ function freeChecklistHTML(){
   const r = freeStarDeltaCheck();
   if(!r) return "";
   const done = r.items.filter(i=>i.state==="ok").length;
-  return '<h3>Checklist '+(r.controlOnly?'Kontrol ':'')+'Star-Delta — '+done+'/'+r.items.length+' siap</h3>'
-    + '<div class="fcheck-sub">Hidup selagi mengkabeli, tidak perlu RUN. Yang dicek daftar kabel contoh persis per nomor terminal — ada jalan saja tidak cukup, kabel langsung Star/Delta jadi peringatan.</div>'
+  return '<h3>Checklist '+(r.controlOnly?'Kontrol ':'')+'Star-Delta — '+done+'/'+r.items.length+' terverifikasi</h3>'
+    + '<div class="fcheck-sub">Diperbarui selama pengawatan tanpa perlu RUN. Verifikasi dilakukan per nomor terminal; sambungan langsung Star/Delta ditampilkan sebagai peringatan.</div>'
     + '<div class="fcheck-grid">'
     + r.items.map(i=>'<div class="fcheck-item '+i.state+'" data-check="'+i.state+'"><span class="ic">'
         +(i.state==="ok"?"✓":i.state==="warn"?"!":"○")+'</span><span>'+i.text+'</span></div>').join("")
@@ -2468,7 +2467,7 @@ function freeRender(){
   const uf = freeBuildUF();
   const wirePhases = freeWirePhases(uf);
   const flowDist = freeFlowDistances(), flowDelay = freeFlowDelay();
-  let s = '<svg class="'+(free.pendingTerm?"wiring":"")+'" viewBox="'+freeViewBoxStr()+'" preserveAspectRatio="none" role="img" aria-label="Kanvas bebas rangkaian motor">';
+  let s = '<svg class="'+(free.pendingTerm?"wiring":"")+'" viewBox="'+freeViewBoxStr()+'" preserveAspectRatio="none" role="img" aria-label="Editor skema rangkaian motor">';
   s += '<defs><pattern id="fgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d6c9ae"/></pattern></defs>';
   s += '<rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" rx="12" fill="#f4eee1"/><rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" fill="url(#fgrid)"/>';
   /* Urutan lapisan: bodi komponen, lalu kabel (halo krem bikin celah
@@ -2529,13 +2528,13 @@ function freeRender(){
   const motorAny = Object.values(free.motorOn).some(Boolean);
   const motorState = freeMotorState();
   const big = document.getElementById("statusBig");
-  big.textContent = motorState || "MATI";
+  big.textContent = motorState || "BERHENTI";
   const runIds = freeRunningMotors();
   big.className = "big" + (!motorAny ? "" : runIds.every(id=>(free.motorMode||{})[id]==="STAR") ? " star"
     : runIds.every(id=>(free.motorMode||{})[id]==="DELTA") ? " delta" : " on");
   document.getElementById("statusSub").textContent = motorAny
-    ? "Motor berputar — "+motorState+freeMotorSpeedWord()+" — kanvas bebas."
-    : (free.running ? "Simulasi hidup — tekan START atau STOP di kanvas." : "Kanvas bebas — tekan START di kanvas untuk mulai.");
+    ? "Motor berputar — "+motorState+freeMotorSpeedWord()+" — Mode Bebas."
+    : (free.running ? "Simulasi aktif — operasikan START atau STOP pada kanvas." : "Editor skema — tekan START pada kanvas.");
   document.getElementById("motor").className = "motor" + (motorAny ? " "+freeMotorSpeed() : "");
   document.getElementById("freeStatus").innerHTML = freeStatusHTML();
   const runBtn = document.getElementById("freeRunBtn");
@@ -2555,19 +2554,19 @@ function freeRender(){
     + ' <button class="free-pal" onclick="freeResizeSel(-0.1)">− Perkecil</button>'
     + '<b>'+Math.round(freeScale(sel)*100)+'%</b>'
     + '<button class="free-pal" onclick="freeResizeSel(0.1)">+ Perbesar</button>'
-    + '<span class="free-note">atau seret ↔ di pojok item</span>' : '';
+    + '<span class="free-note">atau seret ↔ pada sudut komponen</span>' : '';
   const msgHTML = free.msg ? '<b style="color:#f0deb8">'+free.msg+'</b> ' : '';
   const selWire = free.selectedWire ? free.wires.find(w=>w.id===free.selectedWire) : null;
   if(free.pendingTerm){
-    selHTML = msgHTML + '<b>Kabel dari '+freeTermName(free.pendingTerm)+'…</b><span class="free-note">Dekatkan ke titik tujuan sampai namanya muncul, lalu lepas/klik. Esc buat batal.</span>'
+    selHTML = msgHTML + '<b>Kabel dari '+freeTermName(free.pendingTerm)+'…</b><span class="free-note">Arahkan ke terminal tujuan sampai namanya muncul, kemudian lepas atau klik. Esc untuk membatalkan.</span>'
       + ' <button class="free-pal" onclick="freeCancelWire()">Batal kabel</button>';
   } else if(selWire){
     selHTML = msgHTML + '<b>Kabel: '+freeTermName(selWire.a.c+":"+selWire.a.t)+' — '+freeTermName(selWire.b.c+":"+selWire.b.t)+'</b>'
       + ' <button class="free-pal free-delete" onclick="freeDelWire()">Hapus kabel</button>'
-      + '<span class="free-note">atau tekan Delete &bull; salah hapus tinggal Undo</span>';
+      + '<span class="free-note">atau tekan Delete &bull; Undo untuk membatalkan</span>';
   } else if(!sel){
     selHTML = msgHTML;
-    selHTML += '<span class="free-note">Seret komponen buat mindahin. Kabel: tarik dari titik terminal ke titik lain. Klik kabel buat lihat satu sambungan penuh.</span>';
+    selHTML += '<span class="free-note">Seret komponen untuk memindahkannya. Tarik antar-terminal untuk membuat kabel; klik kabel untuk melihat sambungan penuh.</span>';
   } else if(sel.type==="no" || sel.type==="nc" || sel.type==="main"){
     selHTML = msgHTML + '<b>'+freeCompName(sel)+'</b> acuan: <select onchange="freeSetRef(this.value)">'
       + ["K1","K2","K3","K4"].map(r=>'<option'+(sel.ref===r?" selected":"")+'>'+r+'</option>').join("")+'</select>'
@@ -2580,7 +2579,7 @@ function freeRender(){
   if(selHTML !== freeSelHTML){ freeSelHTML = selHTML; bar.innerHTML = selHTML; }
   const netHTML = hlRoot
     ? "<b>Satu sambungan:</b> " + freeNetNames(uf, hlRoot).join(" &bull; ")
-      + (free.selectedWire ? "" : ' <span class="free-note">(klik kabelnya buat mengunci sorotan / menghapus)</span>')
+      + (free.selectedWire ? "" : ' <span class="free-note">(klik kabel untuk mengunci sorotan atau menghapusnya)</span>')
     : "";
   if(netHTML !== freeNetHTML){ freeNetHTML = netHTML; document.getElementById("freeNetBar").innerHTML = netHTML; }
   const checkHTML = freeChecklistHTML();
@@ -2597,8 +2596,8 @@ function freeMotorSpeed(){
 }
 function freeMotorSpeedWord(){
   const ids = freeRunningMotors();
-  if(ids.length && ids.every(id=>(free.motorMode||{})[id]==="STAR")) return " (pelan)";
-  if(ids.length && ids.every(id=>(free.motorMode||{})[id]==="DELTA")) return " (penuh)";
+  if(ids.length && ids.every(id=>(free.motorMode||{})[id]==="STAR")) return " (starting)";
+  if(ids.length && ids.every(id=>(free.motorMode||{})[id]==="DELTA")) return " (operasi normal)";
   return "";
 }
 function freeMotorState(){
@@ -2607,15 +2606,15 @@ function freeMotorState(){
     return mode&&dir ? mode+(mode==="STAR"?" Y":" Δ")+" • "+dir : dir;
   }).filter(Boolean);
   if(!labels.length) return null;
-  return labels.every(d=>d===labels[0]) ? labels[0] : "JALAN";
+  return labels.every(d=>d===labels[0]) ? labels[0] : "BEROPERASI";
 }
 function freeStatusHTML(){
   const on = Object.keys(free.coils).filter(k=>free.coils[k]);
   const motorAny = Object.values(free.motorOn).some(Boolean);
-  let h = "<b>Coil ON: "+(on.join(", ")||"—")+" • Motor: "+(freeMotorState()||"MATI")+freeMotorSpeedWord()+"</b>";
+  let h = "<b>Coil ON: "+(on.join(", ")||"—")+" • Motor: "+(freeMotorState()||"BERHENTI")+freeMotorSpeedWord()+"</b>";
   const hasKT = free.comps.some(c=>c.type==="timer"||c.type==="tno"||c.type==="tnc");
   if(hasKT) h += " • Timer: "+free.timer.elapsed.toFixed(1).replace(".",",")+"/"+free.delay+" dtk"+(free.timer.done?" (selesai)":"");
-  if(!free.running) h += "<br>Tekan START di kanvas untuk menjalankan simulasi. Tombol RUN cuma pilihan lain.";
+  if(!free.running) h += "<br>Tekan START di kanvas untuk menjalankan simulasi. Tombol RUN juga tersedia.";
   const coilRefs = new Set(free.comps.filter(c=>c.type==="coil").map(c=>c.ref));
   const used = new Set();
   free.comps.forEach(c=>{ if(c.type==="no"||c.type==="nc"||c.type==="main") used.add(c.ref); });
@@ -2627,12 +2626,12 @@ function freeStatusHTML(){
   const wired = c=>free.wires.some(w=>w.a.c===c.id || w.b.c===c.id);
   const notes = free.motorNote || {};
   if(free.comps.some(c=>c.type==="motor6" && wired(c) && notes[c.id]==="fault"))
-    h += "<br><b>Peringatan hubung singkat:</b> Star dan Delta tidak boleh bersamaan, dan fasa jangan disatukan. Motor 6 terminal dimatikan.";
+    h += "<br><b>Peringatan hubung singkat:</b> Star dan Delta tidak boleh bersamaan, dan fasa tidak boleh disatukan. Motor enam terminal tidak dioperasikan.";
   // Motor 6 terminal: checklist di bawah kanvas yang menjelaskan per
   // sambungan. Di sini tidak ada tuduhan bypass generik — coil/MCB OFF
   // itu keadaan normal, bukan kesalahan kabel.
   const mcbOff = free.comps.some(c=>c.type==="mcb") && !free.comps.some(c=>c.type==="mcb" && c.on);
-  if(free.running && mcbOff) h += "<br>MCB OFF — suplai mati. Klik MCB buat ON.";
+  if(free.running && mcbOff) h += "<br>MCB OFF — suplai terputus. Klik MCB untuk ON.";
   const wiredMotor = free.running && !mcbOff
     && free.comps.some(c=>c.type==="motor" && wired(c) && !free.motorOn[c.id]
        && Object.keys(free.coils).some(k=>free.coils[k]));
@@ -2846,10 +2845,10 @@ function freeConnectUI(ka, kb){
   const snap = freeSnapshot();
   if(freeConnect(ka,kb)){
     freePushUndo(snap);
-    freeSetMsg("Nempel: "+freeTermName(ka)+" — "+freeTermName(kb)+".");
+    freeSetMsg("Terhubung: "+freeTermName(ka)+" — "+freeTermName(kb)+".");
     return true;
   }
-  freeSetMsg(ka===kb ? "Itu titik yang sama." : "Kabel itu sudah ada — tidak didobel.");
+  freeSetMsg(ka===kb ? "Itu titik yang sama." : "Kabel tersebut sudah ada.");
   return false;
 }
 function freeDelWire(){
@@ -2857,7 +2856,7 @@ function freeDelWire(){
   freePushUndo();
   free.wires = free.wires.filter(w=>w.id!==free.selectedWire);
   free.selectedWire=null; free.hoverWire=null;
-  freeSetMsg("Kabel dihapus. Undo kalau keliru.");
+  freeSetMsg("Kabel dihapus. Gunakan Undo bila perlu.");
   freeEval(); freeRender();
 }
 function freeSpawnPos(type, T, ref){
@@ -2987,7 +2986,7 @@ function freeChangeRelPoints(id, delta){
     const last = c.terms[n-1].k;
     if(free.wires.some(w=>(w.a.c===c.id&&w.a.t===last)||(w.b.c===c.id&&w.b.t===last))
        || free.pendingTerm===c.id+":"+last){
-      freeSetMsg("Titik terakhir masih ada kabelnya — lepas kabelnya dulu.");
+      freeSetMsg("Titik terakhir masih terhubung kabel; lepaskan kabel terlebih dahulu.");
       freeRender(); return;
     }
   }
@@ -3286,7 +3285,7 @@ function freeInitCanvas(){
       // Lagi mengkabeli: sentuhan meleset tidak diam-diam jadi seret
       // komponen. Kabelnya tetap di tangan, pesannya jelas.
       if(e.target.closest && (e.target.closest("[data-comp]") || e.target.closest("[data-wire]"))){
-        freeSetMsg("Belum nempel — arahkan ke titik bulat terminal, namanya akan muncul. Esc buat batal.");
+        freeSetMsg("Belum terhubung — arahkan ke terminal sampai namanya muncul. Esc untuk membatalkan.");
         freeRender(); updatePreview(); return;
       }
     }
@@ -3340,7 +3339,7 @@ function freeInitCanvas(){
       if(!cancelled && drag.moved && p && free.pendingTerm){
         const near = nearestTerm(p, snapDist(drag.type), drag.from);
         if(near){ freeConnectUI(free.pendingTerm, near); free.pendingTerm = null; }
-        else freeSetMsg("Kabel belum nempel — lepas di titik bulat terminal (namanya muncul saat dekat), atau Esc buat batal.");
+        else freeSetMsg("Kabel belum terhubung — lepas pada terminal tujuan, atau tekan Esc untuk membatalkan.");
       }
     } else if(drag.kind==="resize"){
       const c = freeComp(drag.id);
@@ -3363,7 +3362,7 @@ function freeInitCanvas(){
     } else if(drag.kind==="wire" && !drag.moved && !cancelled){
       free.selectedWire = drag.id; free.selected = null; free.hoverWire = null;
     } else if(drag.kind==="pan" && !drag.moved && !cancelled){
-      if(free.pendingTerm) freeSetMsg("Kabel belum nempel — klik titik bulat terminal tujuan, atau Esc buat batal.");
+      if(free.pendingTerm) freeSetMsg("Kabel belum terhubung — klik terminal tujuan, atau tekan Esc untuk membatalkan.");
       else { free.selected = null; free.selectedWire = null; }
     }
     drag = null; freeInteracting = false;
@@ -3520,7 +3519,7 @@ function freePrintClose(){
 function freePrintUserComps(){ return free.comps.filter(c=>c.type !== "src"); }
 function freePrintRequireCircuit(){
   if(freePrintUserComps().length) return true;
-  freePrintMsg("Kanvas masih kosong — susun rangkaiannya dulu, atau buka file rangkaian yang pernah disimpan.", "error");
+  freePrintMsg("Kanvas masih kosong — susun rangkaian atau buka file rangkaian tersimpan.", "error");
   return false;
 }
 function freePrintSafeName(s){
@@ -3732,7 +3731,7 @@ function freePrintPageSVG(page, pxW, pxH){
     + '<text x="' + R(leftX) + '" y="' + R(kopY + 17 * s) + '" style="font-size:' + R(3.5 * s)
     + 'px;font-weight:800;fill:#374151">Skema rangkaian daya &amp; kontrol · keadaan normal (tanpa tegangan)</text>';
   const tech = [["Tegangan", meta.tegangan], ["Daya motor", meta.daya],
-      ["MCB/kontaktor", meta.perangkat], ["Setting TOR", meta.tor]]
+      ["MCB/kontaktor", meta.perangkat], ["Pengaturan TOR", meta.tor]]
     .filter(p=>p[1]).map(p=>p[0] + ": " + p[1]).join("   ·   ");
   let y = kopY + 23.5 * s;
   freePrintWrap(tech, 3.9 * s, leftW, 2, 800).forEach(line=>{
@@ -3843,10 +3842,10 @@ async function freePrintDownloadPdf(kind){
     const blob = await freePrintPdfBlob(canvas, page);
     const name = freePrintBaseName(freePrintMeta()) + "-" + kind + ".pdf";
     freePrintDownloadBlob(blob, name);
-    freePrintMsg("PDF " + kind + " landscape (" + page.w + " × " + page.h + " mm) di-download: " + name
+    freePrintMsg("PDF " + kind + " landscape (" + page.w + " × " + page.h + " mm) diunduh: " + name
       + " — saat mencetak pilih ukuran " + kind + " dan skala 100%.", "ok");
   } catch(e){
-    freePrintMsg("PDF gagal dibuat (" + (e && e.message || e) + "). Kanvas tidak berubah — coba lagi atau pakai PNG.", "error");
+    freePrintMsg("PDF gagal dibuat (" + (e && e.message || e) + "). Kanvas tidak berubah — coba kembali atau gunakan PNG.", "error");
   } finally { freePrintSetBusy(false); }
 }
 async function freePrintDownloadPng(){
@@ -3858,7 +3857,7 @@ async function freePrintDownloadPng(){
     if(!blob) throw new Error("PNG kosong");
     const name = freePrintBaseName(freePrintMeta()) + ".png";
     freePrintDownloadBlob(blob, name);
-    freePrintMsg("PNG " + canvas.width + " × " + canvas.height + " px di-download: " + name + ".", "ok");
+    freePrintMsg("PNG " + canvas.width + " × " + canvas.height + " px diunduh: " + name + ".", "ok");
   } catch(e){
     freePrintMsg("PNG gagal dibuat (" + (e && e.message || e) + "). Kanvas tidak berubah.", "error");
   } finally { freePrintSetBusy(false); }
@@ -3885,26 +3884,26 @@ function freePrintSaveFile(){
   };
   const name = freePrintBaseName(meta) + ".rangkaian-motor.json";
   freePrintDownloadBlob(new Blob([JSON.stringify(data, null, 2)], {type:"application/json"}), name);
-  freePrintMsg("File rangkaian disimpan: " + name + " — buka lagi kapan pun lewat “Buka file rangkaian”.", "ok");
+  freePrintMsg("File rangkaian disimpan: " + name + " — dapat dibuka kembali melalui “Buka file rangkaian”.", "ok");
 }
 function freePrintValidate(data){
   const bad = text=>{ throw new Error(text); };
   if(!data || typeof data !== "object" || Array.isArray(data)) bad("isinya bukan file rangkaian");
   if(data.format !== "rangkaian-motor-trainer")
-    bad("ini bukan file rangkaian dari trainer ini (penanda formatnya tidak cocok)");
+    bad("penanda format bukan file rangkaian aplikasi ini");
   if(data.version !== 1)
-    bad("versi file " + JSON.stringify(data.version) + " belum dikenal trainer ini (yang bisa dibuka: versi 1)");
+    bad("versi file " + JSON.stringify(data.version) + " tidak didukung (versi yang dapat dibuka: 1)");
   const c = data.circuit;
   if(!c || !Array.isArray(c.comps) || !Array.isArray(c.wires)) bad("bagian rangkaiannya hilang atau rusak");
   if(!c.comps.length) bad("file tidak berisi komponen");
-  if(c.comps.length > 300 || c.wires.length > 1000) bad("isi file terlalu besar buat kanvas ini");
+  if(c.comps.length > 300 || c.wires.length > 1000) bad("isi file melebihi batas kanvas");
   const srcIds = freeSources().map(x=>x.id);
   const ids = new Set(), comps = [];
   c.comps.forEach((o, i)=>{
     if(!o || typeof o !== "object") bad("komponen ke-" + (i + 1) + " rusak");
     if(!FREE_TYPES[o.type] || o.type === "src") bad("jenis komponen " + JSON.stringify(o.type) + " tidak dikenal");
     if(typeof o.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(o.id) || srcIds.includes(o.id) || ids.has(o.id))
-      bad("ID komponen " + JSON.stringify(o.id) + " tidak sah atau dobel");
+      bad("ID komponen " + JSON.stringify(o.id) + " tidak sah atau duplikat");
     ids.add(o.id);
     if(!Number.isFinite(o.x) || !Number.isFinite(o.y)) bad("posisi komponen " + o.id + " rusak");
     const rot = ((Math.round(o.rot || 0) % 360) + 360) % 360;
@@ -3936,13 +3935,13 @@ function freePrintValidate(data){
   c.wires.forEach((w, i)=>{
     if(!w || !w.a || !w.b) bad("kabel ke-" + (i + 1) + " rusak");
     if(typeof w.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(w.id) || wireIds.has(w.id))
-      bad("ID kabel " + JSON.stringify(w.id) + " tidak sah atau dobel");
+      bad("ID kabel " + JSON.stringify(w.id) + " tidak sah atau duplikat");
     wireIds.add(w.id);
     const ka = w.a.c + ":" + w.a.t, kb = w.b.c + ":" + w.b.t;
     if(!termKeys.has(ka) || !termKeys.has(kb)) bad("kabel " + w.id + " menunjuk terminal yang tidak ada (" + ka + " — " + kb + ")");
     if(ka === kb) bad("kabel " + w.id + " menyambung titik ke dirinya sendiri");
     const pair = [ka, kb].sort().join("|");
-    if(pairs.has(pair)) bad("ada kabel dobel " + ka + " — " + kb);
+    if(pairs.has(pair)) bad("terdapat kabel duplikat " + ka + " — " + kb);
     pairs.add(pair);
     wires.push({id:w.id, a:{c:w.a.c, t:w.a.t}, b:{c:w.b.c, t:w.b.t}});
   });
@@ -3974,7 +3973,7 @@ function freePrintApplyImport(d){
   freePrintApplyMeta(d.metadata);
   freeEval(); freeSyncSound(); freeRender();
   freeSetMsg("File rangkaian dibuka — " + d.comps.length + " komponen, " + d.wires.length
-    + " kabel. Undo kalau mau balik ke kanvas sebelumnya.");
+    + " kabel. Gunakan Undo untuk kembali ke kanvas sebelumnya.");
   freePrintClose();
 }
 async function freePrintFileChosen(input){
@@ -3996,8 +3995,8 @@ async function freePrintFileChosen(input){
   if(freePrintUserComps().length){
     freePrintPendingImport = d;
     document.getElementById("freePrintConfirmText").textContent =
-      "Kanvas lagi berisi rangkaian. Buka “" + file.name + "” (" + d.comps.length + " komponen, "
-      + d.wires.length + " kabel) dan ganti isi kanvas? Kanvas lama masih bisa balik lewat Undo.";
+      "Kanvas berisi rangkaian. Buka “" + file.name + "” (" + d.comps.length + " komponen, "
+      + d.wires.length + " kabel) dan ganti isi kanvas? Kanvas sebelumnya masih dapat dipulihkan melalui Undo.";
     document.getElementById("freePrintConfirm").hidden = false;
     freePrintMsg("");
   } else freePrintApplyImport(d);
@@ -4122,7 +4121,7 @@ function colorFor(ref, c){
    Kontaktor: NO bantu 13–14, NC bantu 21–22, coil A1–A2.
    Tombol: START (NO) 3–4, STOP (NC) 1–2.
    Timer KT generik: coil 2–7, kontak C–NC / C–NO.
-   Nomor pin kontak ikut diagram timer masing-masing. */
+   Nomor pin kontak mengikuti diagram timer masing-masing. */
 function termFor(item){
   if(item.kind==="button") return item.type==="NO" ? "3–4" : "1–2";
   if(item.kind==="timerContact") return item.type==="NO" ? "C–NO" : "C–NC";
@@ -4183,7 +4182,7 @@ function buildStarDeltaControl(c){
     +W("bus","150,180 150,209","S1")+W("bus","250,180 250,209","K1")
     +W("start","150,241 150,272","S1")+W("seal","250,241 250,272","K1")
     +W("rel","150,272 650,272","K1");
-  s+=CT("tor",90,75,"#b45309","TOR 95–96","NC pengaman","right","TOR");
+  s+=CT("tor",90,75,"#b45309","TOR 95–96","NC overload","right","TOR");
   s+=CT("stop",90,135,"#dc2626","S0 1–2","STOP · NC","right","S0","S0");
   s+=CT("start",150,225,"#16a34a","S1 3–4","START · NO","left","S1","S1");
   s+=CT("nok1",250,225,"#2563eb","K1 13–14","NO seal-in","right","K1");
@@ -4471,8 +4470,8 @@ function pStarDeltaBook(c, p){
   s += box(190,52,360,56,"MCB") + box(190,132,360,104,main,color(main))
     + box(190,260,360,52,"TOR") + box(625,438,275,124,delta,color(delta))
     + box(190,692,360,96,star,color(star));
-  s += side(88,"MCB","pengaman","MCB") + side(180,main+" UTAMA","kontak utama",main,color(main))
-    + side(292,"TOR","beban lebih","TOR") + side(736,star+" STAR","kontak utama",star,color(star));
+  s += side(88,"MCB","proteksi arus lebih","MCB") + side(180,main+" UTAMA","kontak utama",main,color(main))
+    + side(292,"TOR","proteksi beban lebih","TOR") + side(736,star+" STAR","kontak utama",star,color(star));
   // Tiga kolom suplai lurus: R/S/T -> MCB -> pisau K1 -> TOR -> motor.
   cols.forEach((x,ph)=>{
     s += '<text x="'+x+'" y="34" text-anchor="middle" style="font-size:22px;font-weight:900" fill="'+["#dc2626","#9a7608","#2563eb"][ph]+'">'+PH[ph]+'</text>'
@@ -4554,9 +4553,9 @@ function powerRow(c, ri, y0, opts){
     // baris MAJU U/V/W, baris MUNDUR W/V/U — di situlah fasanya ditukar).
     if(opts.swap) s += '<text class="pterm" x="235" y="'+(y+30)+'">'+opts.swap[ph]+'</text>';
   });
-  if(opts.mcb==="row") s += pBox(70, y0, 80, 180, "MCB", ["saklar","pengaman"], "MCB");
-  else if(opts.mcb==="shared" && ri===0) s += pBox(70, y0, 80, opts.sharedH, "MCB", ["saklar","pengaman"], "MCB");
-  if(opts.tor==="row") s += pBox(340, y0, 80, 180, "TOR", ["pengaman","beban lebih"], "TOR");
+  if(opts.mcb==="row") s += pBox(70, y0, 80, 180, "MCB", ["proteksi","arus lebih"], "MCB");
+  else if(opts.mcb==="shared" && ri===0) s += pBox(70, y0, 80, opts.sharedH, "MCB", ["proteksi","arus lebih"], "MCB");
+  if(opts.tor==="row") s += pBox(340, y0, 80, 180, "TOR", ["proteksi","beban lebih"], "TOR");
   return s;
 }
 function buildPowerSVG(c){
@@ -4569,7 +4568,7 @@ function buildPowerSVG(c){
       const e = circleEdge(600,130,34, 420,y);
       s += pWire("dpw-0-3-"+ph, 420,y, e[0],e[1], ph, p.rows[0].coil, false);
     });
-    s += pMotor(600,130,34,"M1","MOTOR","MOTOR","motor 3 fasa");
+    s += pMotor(600,130,34,"M1","MOTOR","MOTOR","motor tiga fasa");
     s += '</svg>';
   } else if(p.kind==="star-delta"){
     s += pStarDeltaBook(c, p);
@@ -4577,12 +4576,12 @@ function buildPowerSVG(c){
     s += '<svg viewBox="0 0 780 410" role="img" aria-label="Rangkaian daya '+c.name+'">';
     s += powerRow(c, 0, 30, {mcb:"shared", sharedH:365, tor:"none", torX:380, label:"K1 · MAJU", swap:["U","V","W"]});
     s += powerRow(c, 1, 230, {mcb:"none", tor:"none", torX:380, label:"K2 · MUNDUR", swap:["W","V","U"]});
-    s += pBox(380, 30, 80, 365, "TOR", ["pengaman","beban lebih"], "TOR");
+    s += pBox(380, 30, 80, 365, "TOR", ["proteksi","beban lebih"], "TOR");
     [140,185,230].forEach((y,ph)=>{
       const e = circleEdge(620,220,34, 460,y);
       s += pWire("dpw-m-3-"+ph, 460,y, e[0],e[1], ph, "TOR", false);
     });
-    s += pMotor(620,220,34,"M1","MOTOR","MOTOR","motor 3 fasa");
+    s += pMotor(620,220,34,"M1","MOTOR","MOTOR","motor tiga fasa");
     s += '</svg>';
   } else if(p.kind==="sequential"){
     s += '<svg viewBox="0 0 780 400" role="img" aria-label="Rangkaian daya '+c.name+'">';
@@ -4594,14 +4593,14 @@ function buildPowerSVG(c){
         const e = circleEdge(600,cy,30, 420,y);
         s += pWire("dpw-"+ri+"-3-"+ph, 420,y, e[0],e[1], ph, p.rows[ri].coil, false);
       });
-      s += pMotor(600,cy,30, p.motors[ri].id, p.motors[ri].id, p.motors[ri].label, "motor 3 fasa");
+      s += pMotor(600,cy,30, p.motors[ri].id, p.motors[ri].id, p.motors[ri].label, "motor tiga fasa");
     });
     s += '</svg>';
   } else if(p.kind==="fwdrev-star-delta"){
     s += '<svg viewBox="0 0 920 1095" role="img" aria-label="Rangkaian daya '+c.name+'">';
     s += powerRow(c, 0, 30, {mcb:"shared", sharedH:365, tor:"none", torX:380, label:"K1 · MAJU", swap:["U","V","W"]});
     s += powerRow(c, 1, 230, {mcb:"none", tor:"none", torX:380, label:"K2 · MUNDUR", swap:["W","V","U"]});
-    s += pBox(380, 30, 80, 365, "TOR", ["pengaman","beban lebih"], "TOR");
+    s += pBox(380, 30, 80, 365, "TOR", ["proteksi","beban lebih"], "TOR");
     s += pStarDelta(c, {y:430, star:p.star.coil, delta:p.delta.coil, main:p.rows.map(r=>r.coil),
       supply:[140,185,230].map((y,ph)=>({id:"dpw-m-3-"+ph, ph, ref:"TOR", x:460, y, ch:474+ph*16}))});
     s += '</svg>';
