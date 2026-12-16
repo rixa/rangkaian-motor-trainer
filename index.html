@@ -446,6 +446,50 @@ h1{color:#f2ead9}
 .fcheck-item.ok{border-color:rgba(95,174,135,.55)} .fcheck-item.ok .ic{background:#2e7a5a;color:#fff}
 .fcheck-item.warn{border-color:rgba(217,119,6,.7);color:#fde3bd} .fcheck-item.warn .ic{background:#d97706;color:#fff}
 @media(max-width:700px){.free-palette{top:0;max-height:36vh;overflow:auto}}
+
+/* ===== Mode Bebas: Download / Cetak panel ===== */
+.btn.print{background:#c7a15a;color:#1c241f}
+.btn.print:active{background:#b08d4c}
+#freePrintOverlay{position:fixed;inset:0;z-index:120;background:rgba(5,9,8,.78);
+  display:flex;align-items:center;justify-content:center;padding:14px}
+#freePrintOverlay[hidden]{display:none!important}
+.free-print-card{width:100%;max-width:680px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);
+  overflow:auto;background:linear-gradient(180deg,#1c2721,#141c19);border:1px solid #3a4a42;
+  border-radius:18px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.5);color:#e9eee9}
+.free-print-card h3{font-size:22px;font-weight:900;color:#f2ead9;margin:0 0 6px}
+.free-print-sub{font-size:14.5px;font-weight:700;line-height:1.55;color:#ccd6ce;margin-bottom:16px}
+.free-print-sub b{color:#f0deb8}
+.free-print-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.free-print-field{display:grid;gap:5px}
+.free-print-field.wide{grid-column:1 / -1}
+.free-print-field label{font-size:13.5px;font-weight:900;color:#f2ead9}
+.free-print-field label span{color:#91a298;font-weight:700}
+.free-print-field input{background:#101714;color:#e9eee9;border:1px solid #3a4a42;border-radius:12px;
+  padding:12px 13px;font-size:16px;font-weight:700;width:100%}
+.free-print-field input:focus{outline:2px solid #c7a15a;outline-offset:1px;border-color:#c7a15a}
+.free-print-date{margin:12px 0 2px;font-size:14px;font-weight:800;color:#a8b8ae}
+.free-print-date b{color:#f2ead9}
+.free-print-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.free-print-actions .btn{min-width:0;min-height:58px;font-size:16.5px;padding:12px 10px;line-height:1.25}
+.free-print-actions .btn small{font-size:11px}
+.free-print-actions .btn:disabled{opacity:.5;cursor:wait}
+.btn.print-file{background:#22302a;border:1px solid #3a4a42;color:#f2ead9}
+.btn.print-close{background:none;border:1px solid #3a4a42;color:#a8b8ae;box-shadow:none}
+#freePrintMsg:empty{display:none}
+#freePrintMsg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14.5px;font-weight:800;
+  line-height:1.55;background:rgba(199,161,90,.12);border:1px solid rgba(199,161,90,.55);color:#f0deb8}
+#freePrintMsg.error{background:rgba(182,74,66,.16);border-color:#b65b50;color:#f3c4bd}
+#freePrintMsg.ok{background:rgba(46,122,90,.18);border-color:#5fae87;color:#b9ddc9}
+#freePrintConfirm{margin-top:14px;padding:14px;border-radius:12px;background:rgba(217,119,6,.13);
+  border:1px solid rgba(217,119,6,.65);font-size:15px;font-weight:800;line-height:1.55;color:#fde3bd}
+#freePrintConfirm[hidden]{display:none!important}
+#freePrintConfirm .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+#freePrintConfirm .btn{flex:1;min-width:140px;min-height:52px;font-size:15.5px}
+@media(max-width:560px){
+  .free-print-grid,.free-print-actions{grid-template-columns:1fr}
+  .free-print-card{padding:16px}
+  .free-print-card h3{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -577,10 +621,65 @@ h1{color:#f2ead9}
             <button class="btn maju" onclick="freeLoadDOL()">Muat DOL</button>
             <button class="btn sound" id="freeSoundBtn" onclick="freeToggleSound()">🔊 Sound ON</button>
             <button class="btn sound" onclick="freeTestSound()">Tes suara</button>
+            <button class="btn print" id="freePrintBtn" onclick="freePrintOpen()">⬇ Download / Cetak</button>
             <button class="btn stop" onclick="freeClear()">Bersihkan kanvas</button>
           </div>
         </div>
         <div class="free-status" id="freeStatus"></div>
+      </div>
+      <div id="freePrintOverlay" hidden>
+        <div class="free-print-card" role="dialog" aria-modal="true" aria-labelledby="freePrintTitle">
+          <h3 id="freePrintTitle">Download / Cetak Rangkaian</h3>
+          <p class="free-print-sub">Cetakan digambar dalam <b>keadaan normal (tanpa tegangan)</b>: coil, timer, lampu, dan motor mati, kontak NO terbuka dan NC tertutup — seperti skema di pintu panel. Posisi MCB dan setting delay timer tetap seperti di kanvas, dan simulasi yang lagi jalan tidak diubah. Isian teknis yang kosong tidak dikarang.</p>
+          <div class="free-print-grid">
+            <div class="free-print-field wide">
+              <label for="freePrintNama">Nama mesin / rangkaian</label>
+              <input id="freePrintNama" maxlength="60" placeholder="mis. Panel Pompa Air 1" autocomplete="off">
+            </div>
+            <div class="free-print-field">
+              <label for="freePrintRevisi">Revisi <span>(opsional)</span></label>
+              <input id="freePrintRevisi" maxlength="12" placeholder="mis. 1" autocomplete="off">
+            </div>
+            <div class="free-print-field">
+              <label for="freePrintTegangan">Tegangan <span>(opsional)</span></label>
+              <input id="freePrintTegangan" maxlength="40" placeholder="mis. 380 V / 220 V" autocomplete="off">
+            </div>
+            <div class="free-print-field">
+              <label for="freePrintDaya">Daya motor <span>(opsional)</span></label>
+              <input id="freePrintDaya" maxlength="40" placeholder="mis. 5,5 kW" autocomplete="off">
+            </div>
+            <div class="free-print-field">
+              <label for="freePrintPerangkat">MCB / kontaktor <span>(opsional)</span></label>
+              <input id="freePrintPerangkat" maxlength="40" placeholder="mis. MCB 16 A · K1 18 A" autocomplete="off">
+            </div>
+            <div class="free-print-field">
+              <label for="freePrintTor">Setting TOR <span>(opsional)</span></label>
+              <input id="freePrintTor" maxlength="40" placeholder="mis. 11 A" autocomplete="off">
+            </div>
+            <div class="free-print-field">
+              <label for="freePrintCatatan">Catatan lain <span>(opsional)</span></label>
+              <input id="freePrintCatatan" maxlength="120" placeholder="mis. ganti kontaktor 2026" autocomplete="off">
+            </div>
+          </div>
+          <p class="free-print-date">Tanggal di kop (otomatis): <b id="freePrintTanggal"></b></p>
+          <div id="freePrintMsg" role="status"></div>
+          <div id="freePrintConfirm" hidden>
+            <span id="freePrintConfirmText"></span>
+            <div class="row">
+              <button class="btn print" id="freePrintConfirmYes" onclick="freePrintImportConfirm()">Ya, ganti kanvas</button>
+              <button class="btn print-close" id="freePrintConfirmNo" onclick="freePrintImportCancel()">Batal</button>
+            </div>
+          </div>
+          <div class="free-print-actions">
+            <button class="btn print" id="freePrintPdfA3" onclick="freePrintDownloadPdf('A3')">PDF A3 landscape<small>420 × 297 mm · buat pintu panel</small></button>
+            <button class="btn print" id="freePrintPdfA4" onclick="freePrintDownloadPdf('A4')">PDF A4 landscape<small>297 × 210 mm</small></button>
+            <button class="btn print-file" id="freePrintPng" onclick="freePrintDownloadPng()">PNG resolusi tinggi<small>ukuran A3 · 300 dpi</small></button>
+            <button class="btn print-file" id="freePrintSimpan" onclick="freePrintSaveFile()">Simpan file rangkaian<small>buat dibuka &amp; diedit lagi</small></button>
+            <button class="btn print-file" id="freePrintBuka" onclick="document.getElementById('freePrintFile').click()">Buka file rangkaian<small>file yang pernah disimpan</small></button>
+            <button class="btn print-close" id="freePrintTutup" onclick="freePrintClose()">Tutup</button>
+          </div>
+          <input type="file" id="freePrintFile" accept=".json,application/json" hidden onchange="freePrintFileChosen(this)">
+        </div>
       </div>
       <div class="diagram" id="powerCard">
         <div class="card-title">Rangkaian Daya<span>Listrik besar (3 fasa) — yang menggerakkan motor</span></div>
@@ -1674,6 +1773,26 @@ function freeUprightText(c, svg){
     return x===undefined||y===undefined ? m : '<text'+at+' transform="rotate('+(-r)+' '+x+' '+y+')">';
   });
 }
+function freeLabelPoint(c, dx, dy){
+  // Titik lokal yang sesudah rotasi komponen jatuh di offset kanvas
+  // (dx,dy) dari tengah komponen. Label kecil dipasang dengan cara
+  // ini, jadi nama dan nomornya tetap terpisah dan tegak di semua
+  // rotasi — bukan bertumpuk saat komponen vertikal.
+  const T = freeDims(c), r = freeRot(c);
+  const p = r === 90 ? [dy, -dx] : r === 180 ? [-dx, -dy] : r === 270 ? [-dy, dx] : [dx, dy];
+  return {x:Math.round((T.w/2 + p[0]) * 10) / 10, y:Math.round((T.h/2 + p[1]) * 10) / 10};
+}
+function freeContactLabels(c, main, sub){
+  const T = freeDims(c), r = freeRot(c);
+  let a, b, anchor = "";
+  if(r === 90){ a = [0, -6]; b = [0, 11]; anchor = ' text-anchor="middle"'; }
+  else if(r === 270){ a = [0, -12]; b = [0, 5]; anchor = ' text-anchor="middle"'; }
+  else if(r === 180){ a = [-T.w/2 + 4, -2]; b = [-T.w/2 + 4, 13]; }
+  else { a = [36 - T.w/2, -2]; b = [36 - T.w/2, 13]; }
+  const p = freeLabelPoint(c, a[0], a[1]), q = freeLabelPoint(c, b[0], b[1]);
+  return '<text class="fcontact-label" x="' + p.x + '" y="' + p.y + '"' + anchor + '>' + main + '</text>'
+    + '<text class="fcontact-sub" x="' + q.x + '" y="' + q.y + '"' + anchor + '>' + sub + '</text>';
+}
 function freeCompSVG(c){
   const T = freeDims(c);
   if(c.type==="src"){
@@ -1697,8 +1816,7 @@ function freeCompSVG(c){
       + '<line x1="12" y1="0" x2="12" y2="6" stroke="#66736a" stroke-width="3.5"/>'
       + '<line x1="12" y1="38" x2="12" y2="44" stroke="#66736a" stroke-width="3.5"/>'
       + '<line class="blade fcontact-blade" x1="12" y1="38" x2="12" y2="6" style="stroke:'+col+';transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
-      + '<text class="fcontact-label" x="36" y="20">'+(c.type==="start"?(c.ref||"S1")+" 3–4":"S0 1–2")+'</text>'
-      + '<text class="fcontact-sub" x="36" y="35">'+(c.type==="start"?"START · NO":"STOP · NC")+'</text>'
+      + freeContactLabels(c, c.type==="start"?(c.ref||"S1")+" 3–4":"S0 1–2", c.type==="start"?"START · NO":"STOP · NC")
      ;
   } else if(c.type==="no" || c.type==="nc" || c.type==="tno" || c.type==="tnc" || c.type==="tornc"){
     const isNC = c.type==="nc" || c.type==="tnc" || c.type==="tornc";
@@ -1714,31 +1832,37 @@ function freeCompSVG(c){
       + '<line x1="12" y1="38" x2="12" y2="44" stroke="#66736a" stroke-width="3.5"/>'
       + '<line class="blade fcontact-blade" data-blade-ref="'+fxRef+'" data-closed="'+(closed?1:0)+'" x1="12" y1="38" x2="12" y2="6" style="stroke:'+col+';transform:rotate('+angle+'deg);transform-origin:12px 38px"/>'
       + (freeContactFlash(fxRef) ? freeSparkSVG(12,6,false) : '')
-      + '<text class="fcontact-label" x="36" y="20">'+lbl+'</text>'
-      + '<text class="fcontact-sub" x="36" y="35">'+(isNC?"NC":"NO")+'</text>'
+      + freeContactLabels(c, lbl, isNC?"NC":"NO")
      ;
   } else if(c.type==="timer"){
     const on = !!free.coils["KT"], done = free.timer.done;
     const pct = Math.max(0, Math.min(1, free.delay ? free.timer.elapsed/free.delay : 0));
     const secs = free.timer.elapsed.toFixed(1).replace(".",",");
     const ledOn = on && (done || Math.floor(free.timer.elapsed*2)%2===0);
+    const ktP = freeLabelPoint(c,-5,-22), pinP = freeLabelPoint(c,19,-22);
+    const timeP = freeLabelPoint(c,0,2), targetP = freeLabelPoint(c,0,34);
+    // Timer vertikal: layar/bar yang ikut miring cuma menutup
+    // tulisannya, jadi yang digambar kotak + KT 2-7 + waktu + target.
+    const timerVert = freeRot(c) === 90 || freeRot(c) === 270;
     g += '<rect class="ftimer-box'+(on?" on":"")+'" x="0" y="0" width="84" height="78" rx="10"/>'
-      + '<text class="flabel" x="37" y="17">KT</text>'
-      + '<text class="fsub" x="61" y="17">2–7</text>'
-      + '<circle class="ftimer-led'+(done&&on?" done":ledOn?" on":"")+'" cx="13" cy="12" r="5"/>'
-      + '<rect class="ftimer-display" x="7" y="21" width="70" height="28" rx="6"/>'
-      + '<text class="ftimer-time'+(done?" done":"")+'" x="42" y="41">'+secs+' dtk</text>'
-      + '<rect class="ftimer-track" x="8" y="54" width="68" height="7" rx="3.5"/>'
-      + '<rect class="ftimer-fill'+(done?" done":"")+'" x="8" y="54" width="'+(68*pct).toFixed(1)+'" height="7" rx="3.5"/>'
-      + '<text class="fsub" x="42" y="73">target '+free.delay+' dtk</text>'
+      + (timerVert ? '' : '<circle class="ftimer-led'+(done&&on?" done":ledOn?" on":"")+'" cx="13" cy="12" r="5"/>'
+        + '<rect class="ftimer-display" x="7" y="21" width="70" height="28" rx="6"/>'
+        + '<rect class="ftimer-track" x="8" y="54" width="68" height="7" rx="3.5"/>'
+        + '<rect class="ftimer-fill'+(done?" done":"")+'" x="8" y="54" width="'+(68*pct).toFixed(1)+'" height="7" rx="3.5"/>')
+      + '<text class="flabel" x="'+ktP.x+'" y="'+ktP.y+'">KT</text>'
+      + '<text class="fsub" x="'+pinP.x+'" y="'+pinP.y+'">2–7</text>'
+      + '<text class="ftimer-time'+(done?" done":"")+'" x="'+timeP.x+'" y="'+timeP.y+'"'
+      + (timerVert ? ' style="font-size:14px;fill:#111827"' : '')+'>'+secs+' dtk</text>'
+      + '<text class="fsub" x="'+targetP.x+'" y="'+targetP.y+'">target '+free.delay+' dtk</text>'
       + (freeContactFlash("KT") ? '<rect class="fcoil-flash" x="-4" y="-4" width="92" height="86" rx="13"/>' : '')
      ;
   } else if(c.type==="coil"){
     const col = FREE_COIL_COLOR[c.ref] || "#2563eb";
     const on = !!free.compOn[c.id];
+    const coilP = freeLabelPoint(c,0,-2), coilSubP = freeLabelPoint(c,0,13);
     g += '<rect class="coil'+(on?" on":"")+'" x="0" y="0" width="68" height="42" rx="9" style="--c:'+col+';stroke:'+col+'"/>'
-      + '<text class="coil-txt" x="34" y="19">'+c.ref+'</text>'
-      + '<text class="coil-sub" x="34" y="34">A1–A2</text>'
+      + '<text class="coil-txt" x="'+coilP.x+'" y="'+coilP.y+'">'+c.ref+'</text>'
+      + '<text class="coil-sub" x="'+coilSubP.x+'" y="'+coilSubP.y+'">A1–A2</text>'
       + (freeContactFlash(c.ref) ? '<rect class="fcoil-flash" x="-4" y="-4" width="76" height="50" rx="12"/>' : '')
      ;
   } else if(c.type==="mcb" || c.type==="tor"){
@@ -1830,6 +1954,7 @@ function freeCompSVG(c){
   } else if(c.type==="lampu"){
     const on = !!free.lampOn[c.id];
     const flash = on && Date.now()%650 < 180;
+    const lampuP = freeLabelPoint(c,0,(freeRot(c) === 90 || freeRot(c) === 270) ? 37 : 22);
     g += '<rect x="-8" y="-8" width="56" height="72" fill="transparent"/>'
       + (on ? '<circle class="flamp-halo" cx="20" cy="20" r="'+(flash?24:19)+'"/>' : '')
       + (flash ? '<g class="flamp-rays"><line x1="20" y1="-10" x2="20" y2="-3"/><line x1="-4" y1="-2" x2="2" y2="4"/><line x1="44" y1="-2" x2="38" y2="4"/><line x1="-6" y1="38" x2="1" y2="34"/><line x1="46" y1="38" x2="39" y2="34"/></g>' : '')
@@ -1838,7 +1963,7 @@ function freeCompSVG(c){
       + '<circle class="flamp'+(on?" on":"")+'" cx="20" cy="20" r="14"/>'
       + '<line x1="14" y1="14" x2="26" y2="26" stroke="#94a3b8" stroke-width="2"/>'
       + '<line x1="26" y1="14" x2="14" y2="26" stroke="#94a3b8" stroke-width="2"/>'
-      + '<text class="fsub" x="20" y="50">Lampu</text>'
+      + '<text class="fsub" x="'+lampuP.x+'" y="'+lampuP.y+'">Lampu</text>'
      ;
   }
   return freeUprightText(c, g) + '</g>';
@@ -3283,6 +3408,622 @@ function freeInitCanvas(){
     else if((e.key==="r" || e.key==="R") && free.selected){ e.preventDefault(); freeRotateSel(); }
   });
 }
+
+/* ---------- Mode Bebas: Download / Cetak panel ----------
+   Cetakan BUKAN screenshot: skema digambar ulang dari renderer
+   komponen/kabel yang sama dengan kanvas (bentuk dan nomor terminal
+   tidak bisa beda), tetapi di atas kertas putih, tanpa palette,
+   grid, handle, percik, atau titik arus. Keadaan yang digambar
+   selalu normal/tanpa tegangan; state live hanya ditukar sesaat
+   secara sinkron selama string SVG dibuat lalu dikembalikan persis
+   (finally), jadi simulasi yang lagi jalan tidak berubah.
+   PDF dibuat sendiri (tanpa dependensi): raster 300 dpi lossless
+   (FlateDecode; JPEG hanya cadangan browser lama) dengan MediaBox
+   A3/A4 landscape yang benar. Tidak ada autosave/localStorage —
+   file rangkaian hanya disimpan/dibuka atas klik pengguna. */
+const FREE_PRINT_LIMITS = {nama:60, revisi:12, tegangan:40, daya:40, perangkat:40, tor:40, catatan:120};
+const FREE_PRINT_INPUTS = {nama:"freePrintNama", revisi:"freePrintRevisi", tegangan:"freePrintTegangan",
+  daya:"freePrintDaya", perangkat:"freePrintPerangkat", tor:"freePrintTor", catatan:"freePrintCatatan"};
+const FREE_PRINT_PAGES = {A3:{w:420, h:297, label:"A3"}, A4:{w:297, h:210, label:"A4"}};
+const FREE_PRINT_SRC_COLOR = {L:"#8a5200", N:"#1d4e79", R:"#a51f1f", S:"#7a5c00", T:"#175a7a"};
+let freePrintPendingImport = null, freePrintBusy = false;
+const FREE_PRINT_CSS =
+  "text{font-family:Arial,Helvetica,sans-serif}"
+  + ".fcomp-hit{fill:transparent}.fsel{display:none}"
+  + ".blade{stroke-width:4.5;stroke-linecap:round;transform-box:view-box}"
+  + ".pblade{stroke-width:5;stroke-linecap:round;transform-box:view-box}"
+  + ".fcontact-blade{stroke-width:4.5}"
+  + ".coil{fill:#ffffff;stroke-width:3}"
+  + ".coil-txt{font-size:17px;font-weight:900;fill:#111827;text-anchor:middle}"
+  + ".coil-sub{font-size:10px;font-weight:800;fill:#374151;text-anchor:middle;letter-spacing:.04em}"
+  + ".pbox{fill:#ffffff;stroke:#1f2937;stroke-width:2.6}"
+  + ".pbox-t{font-size:15px;font-weight:900;fill:#111827;text-anchor:middle}"
+  + ".pbox-s{font-size:11px;font-weight:800;fill:#374151;text-anchor:middle}"
+  + ".pmotor circle.ring{fill:#ffffff;stroke:#1f2937;stroke-width:3}"
+  + ".pmotor .parc{display:none}"
+  + ".pmotor text{font-size:20px;font-weight:900;fill:#111827;text-anchor:middle}"
+  + ".flabel{font-size:14px;font-weight:900;fill:#111827;text-anchor:middle}"
+  + ".fsub{font-size:10.5px;font-weight:800;fill:#374151;text-anchor:middle}"
+  + ".fterm-lbl{font-size:10px;font-weight:900;fill:#374151;text-anchor:middle}"
+  + ".fcontact-label{font-size:14px;font-weight:900;fill:#111827}"
+  + ".fcontact-sub{font-size:10.5px;font-weight:800;fill:#374151;letter-spacing:.04em}"
+  + ".fbutton-box{fill:rgba(255,255,255,.65);stroke-width:2.2;stroke-dasharray:5 4}"
+  + ".fphase-lbl{font-size:15px;font-weight:900;paint-order:stroke;stroke:#ffffff;stroke-width:3.5px}"
+  + ".fpower-lbl{font-size:13px;font-weight:900;fill:#111827;text-anchor:middle}"
+  + ".fpower-term{font-size:13px;font-weight:900;fill:#1f2937}"
+  + ".fpower-num{font-size:11px;font-weight:900;fill:#374151;text-anchor:middle}"
+  + ".psd-term{font-size:16px;font-weight:900;fill:#111827;paint-order:stroke;stroke:#ffffff;stroke-width:3.5px}"
+  + ".psd-lead{stroke:#4b5a52;stroke-width:2.5;fill:none}"
+  + ".fbus-frame{fill:rgba(255,255,255,.4);stroke:#6b5d3a;stroke-width:2.5;stroke-dasharray:8 5}"
+  + ".fbus-rail{stroke:#33413a;stroke-width:6;stroke-linecap:round}"
+  + ".fbus-lbl{font-size:18px;font-weight:900;fill:#111827;text-anchor:middle}"
+  + ".fbus-title{font-size:13px;font-weight:900;letter-spacing:.12em;fill:#4a3f22;text-anchor:middle}"
+  + ".fstar-bar{stroke:#8a4d00;stroke-width:8;stroke-linecap:round}"
+  + ".fstar-lbl{font-size:15px;font-weight:900;fill:#6e3d00;text-anchor:middle}"
+  + ".flamp{fill:#ffffff;stroke:#1f2937;stroke-width:2.8}"
+  + ".ftimer-box{fill:#ffffff;stroke:#5b21b6;stroke-width:3}"
+  + ".ftimer-display{fill:#ffffff;stroke:#5b21b6;stroke-width:1.8}"
+  + ".ftimer-time{font-family:Consolas,Menlo,monospace;font-size:17px;font-weight:900;fill:#111827;text-anchor:middle}"
+  + ".ftimer-track{fill:#d1d5db}.ftimer-fill{fill:#5b21b6}"
+  + ".ftimer-led{fill:#e5e7eb;stroke:#6b7280;stroke-width:1.2}"
+  + ".fterm{fill:#ffffff;stroke:#1f2937;stroke-width:2.8}"
+  + ".fterm-zone{fill:transparent;stroke:transparent}"
+  + ".fjdot{fill:#111827;stroke:#ffffff;stroke-width:1.5}"
+  // Garis cetak gelap dan tebal: kebaca warna maupun hitam-putih.
+  // Fasa S sengaja kuning tua/cokelat, bukan kuning pudar layar.
+  + ".fwire{stroke:#2b2b2b;stroke-width:4.2;fill:none;stroke-linecap:round;stroke-linejoin:round}"
+  + ".fwire.phase-L{stroke:#8a5200}.fwire.phase-N{stroke:#1d4e79}"
+  + ".fwire.phase-R{stroke:#a51f1f}.fwire.phase-S{stroke:#7a5c00}.fwire.phase-T{stroke:#175a7a}"
+  + ".fcontact-label,.fcontact-sub,.coil-txt,.coil-sub,.flabel,.fsub{paint-order:stroke;stroke:#ffffff;stroke-width:3px}"
+  + ".fwire-halo{stroke:#ffffff;stroke-width:10;fill:none;stroke-linecap:round;stroke-linejoin:round}";
+
+function freePrintEsc(s){
+  return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function freePrintDateStr(d){
+  d = d || new Date();
+  const bulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus",
+    "September","Oktober","November","Desember"];
+  return d.getDate() + " " + bulan[d.getMonth()] + " " + d.getFullYear();
+}
+function freePrintMeta(){
+  const m = {};
+  Object.keys(FREE_PRINT_INPUTS).forEach(k=>{
+    const el = document.getElementById(FREE_PRINT_INPUTS[k]);
+    m[k] = (el ? el.value : "").trim().slice(0, FREE_PRINT_LIMITS[k]);
+  });
+  return m;
+}
+function freePrintApplyMeta(m){
+  Object.keys(FREE_PRINT_INPUTS).forEach(k=>{
+    const el = document.getElementById(FREE_PRINT_INPUTS[k]);
+    if(el) el.value = (m && typeof m[k] === "string" ? m[k] : "").slice(0, FREE_PRINT_LIMITS[k]);
+  });
+}
+function freePrintMsg(text, kind){
+  const el = document.getElementById("freePrintMsg");
+  if(!el) return;
+  el.textContent = text || "";
+  el.className = kind || "";
+}
+function freePrintOpen(){
+  document.getElementById("freePrintTanggal").textContent = freePrintDateStr();
+  freePrintMsg("");
+  document.getElementById("freePrintOverlay").hidden = false;
+}
+function freePrintClose(){
+  document.getElementById("freePrintOverlay").hidden = true;
+  document.getElementById("freePrintConfirm").hidden = true;
+  freePrintPendingImport = null;
+}
+function freePrintUserComps(){ return free.comps.filter(c=>c.type !== "src"); }
+function freePrintRequireCircuit(){
+  if(freePrintUserComps().length) return true;
+  freePrintMsg("Kanvas masih kosong — susun rangkaiannya dulu, atau buka file rangkaian yang pernah disimpan.", "error");
+  return false;
+}
+function freePrintSafeName(s){
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60).replace(/-+$/,"");
+}
+function freePrintBaseName(meta){
+  const nama = freePrintSafeName(meta.nama) || "rangkaian-motor";
+  const rev = freePrintSafeName(meta.revisi);
+  return nama + (rev ? (/^rev/i.test(rev) ? "-" + rev : "-rev-" + rev) : "");
+}
+function freePrintDownloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+function freePrintSetBusy(on, text){
+  freePrintBusy = on;
+  ["freePrintPdfA3","freePrintPdfA4","freePrintPng","freePrintSimpan","freePrintBuka"]
+    .forEach(id=>{ const b = document.getElementById(id); if(b) b.disabled = on; });
+  if(text) freePrintMsg(text);
+}
+
+/* Skema cetak dalam koordinat kanvas + kotak crop-nya.
+   Sumber yang tidak dipakai tidak digambar sama sekali; rel L/N yang
+   dipakai ditarik mendekat kalau jaraknya jauh dari rangkaian
+   (sambungannya sama, kabel dirutekan ulang oleh router yang sama),
+   dan label L/N/R/S/T selalu nempel di gambar sumbernya. */
+function freePrintDiagram(){
+  const comps = freePrintUserComps();
+  if(!comps.length) return null;
+  const srcs = free.comps.filter(c=>c.type === "src");
+  const saved = {
+    coils:free.coils, compOn:free.compOn, motorOn:free.motorOn, motorDir:free.motorDir,
+    motorMode:free.motorMode, motorNote:free.motorNote, lampOn:free.lampOn,
+    pressed:free.pressed, timer:free.timer, reach:free.reach,
+    starFlowRoots:free.starFlowRoots, selected:free.selected,
+    selectedWire:free.selectedWire, hoverWire:free.hoverWire, pendingTerm:free.pendingTerm,
+    fxTransitions:freeFx.transitions,
+    srcPos:srcs.map(c=>({c, x:c.x, y:c.y})),
+  };
+  try{
+    // Keadaan normal/tanpa tegangan. Konfigurasi (posisi MCB c.on,
+    // delay timer, rotasi, titik rel) TIDAK disentuh.
+    free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {};
+    free.motorMode = {}; free.motorNote = {}; free.lampOn = {}; free.pressed = {};
+    free.timer = {elapsed:0, done:false};
+    free.reach = {L:new Set(), N:new Set(), R:new Set(), S:new Set(), T:new Set()};
+    free.starFlowRoots = new Set();
+    free.selected = null; free.selectedWire = null; free.hoverWire = null; free.pendingTerm = null;
+    freeFx.transitions = {};   // tanpa percik, pisau kontak di sudut normalnya
+
+    const raw = comps.map(c=>freeBBox(c));
+    const content = {
+      x:Math.min(...raw.map(b=>b.x)), y:Math.min(...raw.map(b=>b.y)),
+      r:Math.max(...raw.map(b=>b.x + b.w)), b:Math.max(...raw.map(b=>b.y + b.h)),
+    };
+    const used = {};   // id sumber -> Set kunci terminal yang ada kabelnya
+    free.wires.forEach(w=>{ [w.a, w.b].forEach(e=>{
+      if(srcs.some(c=>c.id === e.c)) (used[e.c] = used[e.c] || new Set()).add(e.t);
+    }); });
+    const srcById = id=>srcs.find(c=>c.id === id);
+    // Rel cetak ditaruh tepat di luar rangkaian (bukan di tepi kanvas
+    // 1800x1240): rangkaian yang jauh dari tepi tetap besar, dan
+    // koridor kabel di atas MCB tidak lagi terjepit titik rel L —
+    // di kanvas kabel R/S/T ke MCB bisa berbagi satu lane, di kertas
+    // tiap fasa dapat lane sendiri. Rel yang tidak dipakai ikut
+    // digeser (tidak digambar) supaya titiknya tidak mengotori rute.
+    srcById("srcL").y = Math.round(content.y - 112);
+    srcById("srcN").y = Math.round(content.b + 112);
+    ["srcR","srcS","srcT"].forEach(id=>{ if(used[id]) srcById(id).x = Math.round(content.x - 150); });
+
+    const uf = freeBuildUF();
+    const phases = freeWirePhases(uf);
+    const routes = freeRoutes();
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const grow = (x, y)=>{ minX = Math.min(minX, x); minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); };
+    comps.forEach(c=>{
+      const b = freeBBox(c);
+      // Ruang label di luar kotak: judul kontak utama, nama terminal,
+      // dan label rel yang tetap tegak walau relnya vertikal.
+      const vert = freeRot(c) === 90 || freeRot(c) === 270;
+      const px = c.type === "junction" && vert ? 132 : 46, py = 44;
+      grow(b.x - px, b.y - py); grow(b.x + b.w + px, b.y + b.h + py);
+    });
+
+    let wires = "";
+    free.wires.forEach(w=>{
+      const pts = routes[w.id];
+      if(!pts) return;
+      pts.trim().split(/\s+/).forEach(q=>{ const z = q.split(","); grow(+z[0] - 8, +z[1] - 8); grow(+z[0] + 8, +z[1] + 8); });
+      const cls = freeWireClass(w, uf, phases).replace(/\blive\b/g,"").trim();
+      wires += '<polyline class="fwire-halo" points="' + pts + '"/>'
+        + '<polyline class="fwire' + (cls ? " " + cls : "") + '" points="' + pts + '"/>';
+    });
+
+    // Sumber yang dipakai saja, segmen rel secukupnya di sekitar
+    // titik sadapnya, label besar nempel — bukan rel selebar kanvas.
+    let srcBase = "", srcTop = "";
+    srcs.forEach(c=>{
+      const keys = used[c.id];
+      if(!keys || !keys.size) return;
+      const col = FREE_PRINT_SRC_COLOR[c.label] || "#1f2937";
+      const taps = c.terms.filter(t=>keys.has(t.k)).map(t=>c.x + t.dx);
+      if(c.label === "L" || c.label === "N"){
+        const x1 = Math.min(...taps) - 48, x2 = Math.max(...taps) + 48;
+        srcBase += '<line x1="' + x1 + '" y1="' + c.y + '" x2="' + x2 + '" y2="' + c.y
+          + '" stroke="' + col + '" stroke-width="5.5" stroke-linecap="round"/>';
+        srcTop += '<text x="' + (x1 - 12) + '" y="' + (c.y + 10) + '" text-anchor="end"'
+          + ' style="font-size:30px;font-weight:900;fill:' + col + ';paint-order:stroke;stroke:#ffffff;stroke-width:6px">'
+          + c.label + '</text>'
+          + taps.map(x=>'<circle cx="' + x + '" cy="' + c.y + '" r="6.5" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>').join("");
+        grow(x1 - 52, c.y - 30); grow(x2 + 10, c.y + 30);
+      } else {
+        srcTop += '<text x="' + (c.x - 16) + '" y="' + (c.y + 10) + '" text-anchor="end"'
+          + ' style="font-size:30px;font-weight:900;fill:' + col + ';paint-order:stroke;stroke:#ffffff;stroke-width:6px">'
+          + c.label + '</text>'
+          + '<circle cx="' + c.x + '" cy="' + c.y + '" r="8.5" fill="' + col + '" stroke="#ffffff" stroke-width="2"/>';
+        grow(c.x - 58, c.y - 30); grow(c.x + 14, c.y + 30);
+      }
+    });
+
+    // Lapisan terminal + label persis kanvas (nomor terminal, U/V/W,
+    // U1..W2, judul kontak utama), dikurangi titik sumber layar dan
+    // tanpa handle karena tidak ada yang terpilih.
+    const termLayer = freeTermLayerSVG(uf, null)
+      .replace(/<g class="fterm-hit" data-term="src[^"]*">.*?<\/g>/g, "");
+    const svg = (comps.map(c=>freeCompSVG(c)).join("") + srcBase + wires + termLayer + srcTop)
+      .split("#f4eee1").join("#ffffff").split("#fbf7ec").join("#ffffff")
+      .split("#9a7608").join("#7a5c00");   // fasa S MCB digelapkan buat kertas
+    return {svg, x:minX, y:minY, w:Math.max(1, maxX - minX), h:Math.max(1, maxY - minY)};
+  } finally {
+    free.coils = saved.coils; free.compOn = saved.compOn; free.motorOn = saved.motorOn;
+    free.motorDir = saved.motorDir; free.motorMode = saved.motorMode; free.motorNote = saved.motorNote;
+    free.lampOn = saved.lampOn; free.pressed = saved.pressed; free.timer = saved.timer;
+    free.reach = saved.reach; free.starFlowRoots = saved.starFlowRoots;
+    free.selected = saved.selected; free.selectedWire = saved.selectedWire;
+    free.hoverWire = saved.hoverWire; free.pendingTerm = saved.pendingTerm;
+    freeFx.transitions = saved.fxTransitions;
+    saved.srcPos.forEach(p=>{ p.c.x = p.x; p.c.y = p.y; });
+  }
+}
+
+/* Ukur/bungkus teks kop dalam mm (font Arial, diukur 10x lewat canvas). */
+const freePrintMeasureCtx = document.createElement("canvas").getContext("2d");
+function freePrintTextW(text, size, weight){
+  freePrintMeasureCtx.font = (weight || 700) + " " + (size * 10) + "px Arial,Helvetica,sans-serif";
+  return freePrintMeasureCtx.measureText(text).width / 10;
+}
+function freePrintWrap(text, size, maxW, maxLines, weight){
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = []; let line = "";
+  const pushWord = word=>{
+    while(freePrintTextW(word, size, weight) > maxW && word.length > 1){
+      let n = word.length - 1;
+      while(n > 1 && freePrintTextW(word.slice(0, n), size, weight) > maxW) n--;
+      if(line){ lines.push(line); line = ""; }
+      lines.push(word.slice(0, n)); word = word.slice(n);
+    }
+    if(!line) line = word;
+    else if(freePrintTextW(line + " " + word, size, weight) <= maxW) line += " " + word;
+    else { lines.push(line); line = word; }
+  };
+  words.forEach(pushWord);
+  if(line) lines.push(line);
+  if(lines.length > maxLines){
+    lines.length = maxLines;
+    let last = lines[maxLines - 1];
+    while(last.length > 1 && freePrintTextW(last + "…", size, weight) > maxW) last = last.slice(0, -1);
+    lines[maxLines - 1] = last.replace(/\s+$/,"") + "…";
+  }
+  return lines;
+}
+
+/* Satu halaman kertas (mm): bingkai, skema sebesar mungkin tanpa
+   distorsi, kop bawah nama/tanggal/revisi/catatan teknis terisi. */
+function freePrintPageSVG(page, pxW, pxH){
+  const d = freePrintDiagram();
+  if(!d) return null;
+  const meta = freePrintMeta();
+  const W = page.w, H = page.h, m = 10, s = W / 297, kopH = 42 * s;
+  const kopY = H - m - kopH;
+  const area = {x:m + 4, y:m + 4, w:W - 2 * m - 8, h:kopY - m - 8};
+  const k = Math.min(area.w / d.w, area.h / d.h);
+  const tx = area.x + (area.w - d.w * k) / 2, ty = area.y + (area.h - d.h * k) / 2;
+  const R = n=>Math.round(n * 1000) / 1000;
+  let g = '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>'
+    + '<g transform="translate(' + R(tx) + ',' + R(ty) + ') scale(' + R(k) + ') translate(' + R(-d.x) + ',' + R(-d.y) + ')">'
+    + d.svg + '</g>'
+    + '<rect x="' + m + '" y="' + m + '" width="' + (W - 2 * m) + '" height="' + (H - 2 * m)
+    + '" fill="none" stroke="#111827" stroke-width="' + R(.65 * s) + '"/>'
+    + '<line x1="' + m + '" y1="' + R(kopY) + '" x2="' + (W - m) + '" y2="' + R(kopY)
+    + '" stroke="#111827" stroke-width="' + R(.65 * s) + '"/>';
+
+  const rightW = 80 * s, rightX = W - m - rightW;
+  g += '<line x1="' + R(rightX) + '" y1="' + R(kopY) + '" x2="' + R(rightX) + '" y2="' + (H - m)
+    + '" stroke="#111827" stroke-width="' + R(.5 * s) + '"/>';
+  const leftX = m + 5 * s, leftW = rightX - leftX - 5 * s;
+  const title = meta.nama || "Rangkaian Motor";
+  let titleSize = 7.6 * s;
+  while(titleSize > 4.6 * s && freePrintTextW(title, titleSize, 900) > leftW) titleSize -= .2 * s;
+  const titleLine = freePrintWrap(title, titleSize, leftW, 1, 900)[0] || title;
+  g += '<text x="' + R(leftX) + '" y="' + R(kopY + 10.5 * s) + '" style="font-size:' + R(titleSize)
+    + 'px;font-weight:900;fill:#111827">' + freePrintEsc(titleLine) + '</text>'
+    + '<text x="' + R(leftX) + '" y="' + R(kopY + 17 * s) + '" style="font-size:' + R(3.5 * s)
+    + 'px;font-weight:800;fill:#374151">Skema rangkaian daya &amp; kontrol · keadaan normal (tanpa tegangan)</text>';
+  const tech = [["Tegangan", meta.tegangan], ["Daya motor", meta.daya],
+      ["MCB/kontaktor", meta.perangkat], ["Setting TOR", meta.tor]]
+    .filter(p=>p[1]).map(p=>p[0] + ": " + p[1]).join("   ·   ");
+  let y = kopY + 23.5 * s;
+  freePrintWrap(tech, 3.9 * s, leftW, 2, 800).forEach(line=>{
+    g += '<text x="' + R(leftX) + '" y="' + R(y) + '" style="font-size:' + R(3.9 * s)
+      + 'px;font-weight:800;fill:#111827">' + freePrintEsc(line) + '</text>';
+    y += 5.2 * s;
+  });
+  if(meta.catatan) freePrintWrap("Catatan: " + meta.catatan, 3.7 * s, leftW, 2, 700).forEach(line=>{
+    if(y > H - m - 3 * s) return;
+    g += '<text x="' + R(leftX) + '" y="' + R(y) + '" style="font-size:' + R(3.7 * s)
+      + 'px;font-weight:700;fill:#374151">' + freePrintEsc(line) + '</text>';
+    y += 5 * s;
+  });
+
+  const rows = [["TANGGAL", freePrintDateStr()], ["REVISI", meta.revisi || "—"],
+    ["KERTAS", page.label + " landscape"]];
+  rows.forEach((row, i)=>{
+    const ry = kopY + i * (kopH / 3);
+    if(i) g += '<line x1="' + R(rightX) + '" y1="' + R(ry) + '" x2="' + (W - m) + '" y2="' + R(ry)
+      + '" stroke="#111827" stroke-width="' + R(.35 * s) + '"/>';
+    g += '<text x="' + R(rightX + 4 * s) + '" y="' + R(ry + 5 * s) + '" style="font-size:' + R(2.7 * s)
+      + 'px;font-weight:900;letter-spacing:.12em;fill:#4b5563">' + row[0] + '</text>'
+      + '<text x="' + R(rightX + 4 * s) + '" y="' + R(ry + 11.5 * s) + '" style="font-size:' + R(4.6 * s)
+      + 'px;font-weight:900;fill:#111827">'
+      + freePrintEsc(freePrintWrap(row[1], 4.6 * s, rightW - 8 * s, 1, 900)[0] || row[1]) + '</text>';
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + pxW + '" height="' + pxH
+    + '" viewBox="0 0 ' + W + ' ' + H + '"><style>' + FREE_PRINT_CSS + '</style>' + g + '</svg>';
+}
+
+async function freePrintRaster(page, dpi){
+  const pxW = Math.round(page.w / 25.4 * dpi), pxH = Math.round(page.h / 25.4 * dpi);
+  const svg = freePrintPageSVG(page, pxW, pxH);   // sinkron: state live sudah pulih sebelum await
+  if(!svg) return null;
+  const url = URL.createObjectURL(new Blob([svg], {type:"image/svg+xml;charset=utf-8"}));
+  try{
+    const img = new Image();
+    await new Promise((res, rej)=>{ img.onload = res; img.onerror = ()=>rej(new Error("gambar skema gagal dibuat")); img.src = url; });
+    const canvas = document.createElement("canvas");
+    canvas.width = pxW; canvas.height = pxH;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, pxW, pxH);
+    ctx.drawImage(img, 0, 0, pxW, pxH);
+    return canvas;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* PDF satu halaman buatan sendiri: gambar raster penuh halaman,
+   MediaBox persis ukuran kertasnya (mm -> pt). */
+async function freePrintPdfBlob(canvas, page){
+  const ptW = Math.round(page.w * 72 / 25.4 * 100) / 100;
+  const ptH = Math.round(page.h * 72 / 25.4 * 100) / 100;
+  let filter = "FlateDecode", data = null;
+  if(typeof CompressionStream === "function"){
+    const rgba = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    const rgb = new Uint8Array(canvas.width * canvas.height * 3);
+    for(let i = 0, j = 0; i < rgba.length; i += 4, j += 3){
+      rgb[j] = rgba[i]; rgb[j + 1] = rgba[i + 1]; rgb[j + 2] = rgba[i + 2];
+    }
+    data = new Uint8Array(await new Response(
+      new Blob([rgb]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  } else {
+    filter = "DCTDecode";
+    data = new Uint8Array(await (await new Promise(r=>canvas.toBlob(r, "image/jpeg", .95))).arrayBuffer());
+  }
+  const enc = new TextEncoder();
+  const content = "q " + ptW + " 0 0 " + ptH + " 0 0 cm /Im0 Do Q";
+  const objects = [
+    enc.encode("<< /Type /Catalog /Pages 2 0 R >>"),
+    enc.encode("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"),
+    enc.encode("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + ptW + " " + ptH + "]"
+      + " /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"),
+    null,   // gambar, diisi di bawah
+    enc.encode("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream"),
+    enc.encode("<< /Producer (Rangkaian Kontrol Motor - Mode Bebas) >>"),
+  ];
+  const imgHead = enc.encode("<< /Type /XObject /Subtype /Image /Width " + canvas.width
+    + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /"
+    + filter + " /Length " + data.length + " >>\nstream\n");
+  const imgTail = enc.encode("\nendstream");
+  objects[3] = new Uint8Array(imgHead.length + data.length + imgTail.length);
+  objects[3].set(imgHead); objects[3].set(data, imgHead.length);
+  objects[3].set(imgTail, imgHead.length + data.length);
+
+  const parts = [enc.encode("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n")];
+  let offset = parts[0].length;
+  const offsets = [];
+  objects.forEach((body, i)=>{
+    const head = enc.encode((i + 1) + " 0 obj\n"), tail = enc.encode("\nendobj\n");
+    offsets.push(offset);
+    parts.push(head, body, tail);
+    offset += head.length + body.length + tail.length;
+  });
+  let xref = "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
+  offsets.forEach(o=>{ xref += String(o).padStart(10, "0") + " 00000 n \n"; });
+  xref += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R /Info 6 0 R >>\n"
+    + "startxref\n" + offset + "\n%%EOF\n";
+  parts.push(enc.encode(xref));
+  return new Blob(parts, {type:"application/pdf"});
+}
+
+async function freePrintDownloadPdf(kind){
+  if(freePrintBusy || !freePrintRequireCircuit()) return;
+  const page = FREE_PRINT_PAGES[kind];
+  freePrintSetBusy(true, "Membuat PDF " + kind + "…");
+  try{
+    const canvas = await freePrintRaster(page, 300);
+    const blob = await freePrintPdfBlob(canvas, page);
+    const name = freePrintBaseName(freePrintMeta()) + "-" + kind + ".pdf";
+    freePrintDownloadBlob(blob, name);
+    freePrintMsg("PDF " + kind + " landscape (" + page.w + " × " + page.h + " mm) di-download: " + name
+      + " — saat mencetak pilih ukuran " + kind + " dan skala 100%.", "ok");
+  } catch(e){
+    freePrintMsg("PDF gagal dibuat (" + (e && e.message || e) + "). Kanvas tidak berubah — coba lagi atau pakai PNG.", "error");
+  } finally { freePrintSetBusy(false); }
+}
+async function freePrintDownloadPng(){
+  if(freePrintBusy || !freePrintRequireCircuit()) return;
+  freePrintSetBusy(true, "Membuat PNG resolusi tinggi…");
+  try{
+    const canvas = await freePrintRaster(FREE_PRINT_PAGES.A3, 300);
+    const blob = await new Promise(r=>canvas.toBlob(r, "image/png"));
+    if(!blob) throw new Error("PNG kosong");
+    const name = freePrintBaseName(freePrintMeta()) + ".png";
+    freePrintDownloadBlob(blob, name);
+    freePrintMsg("PNG " + canvas.width + " × " + canvas.height + " px di-download: " + name + ".", "ok");
+  } catch(e){
+    freePrintMsg("PNG gagal dibuat (" + (e && e.message || e) + "). Kanvas tidak berubah.", "error");
+  } finally { freePrintSetBusy(false); }
+}
+
+/* ---------- File rangkaian manual (berversi, divalidasi) ---------- */
+function freePrintSaveFile(){
+  if(freePrintBusy || !freePrintRequireCircuit()) return;
+  const meta = freePrintMeta();
+  const data = {
+    format:"rangkaian-motor-trainer", version:1, savedAt:new Date().toISOString(),
+    metadata:meta,
+    circuit:{
+      delay:free.delay, nextId:free.nextId, nextWire:free.nextWire,
+      comps:freePrintUserComps().map(c=>{
+        const o = {id:c.id, type:c.type, x:c.x, y:c.y, rot:freeRot(c), scale:freeScale(c),
+          terms:c.terms.map(t=>({k:t.k, dx:t.dx, dy:t.dy}))};
+        if(c.ref) o.ref = c.ref;
+        if(c.type === "mcb") o.on = !!c.on;
+        return o;
+      }),
+      wires:free.wires.map(w=>({id:w.id, a:{c:w.a.c, t:w.a.t}, b:{c:w.b.c, t:w.b.t}})),
+    },
+  };
+  const name = freePrintBaseName(meta) + ".rangkaian-motor.json";
+  freePrintDownloadBlob(new Blob([JSON.stringify(data, null, 2)], {type:"application/json"}), name);
+  freePrintMsg("File rangkaian disimpan: " + name + " — buka lagi kapan pun lewat “Buka file rangkaian”.", "ok");
+}
+function freePrintValidate(data){
+  const bad = text=>{ throw new Error(text); };
+  if(!data || typeof data !== "object" || Array.isArray(data)) bad("isinya bukan file rangkaian");
+  if(data.format !== "rangkaian-motor-trainer")
+    bad("ini bukan file rangkaian dari trainer ini (penanda formatnya tidak cocok)");
+  if(data.version !== 1)
+    bad("versi file " + JSON.stringify(data.version) + " belum dikenal trainer ini (yang bisa dibuka: versi 1)");
+  const c = data.circuit;
+  if(!c || !Array.isArray(c.comps) || !Array.isArray(c.wires)) bad("bagian rangkaiannya hilang atau rusak");
+  if(!c.comps.length) bad("file tidak berisi komponen");
+  if(c.comps.length > 300 || c.wires.length > 1000) bad("isi file terlalu besar buat kanvas ini");
+  const srcIds = freeSources().map(x=>x.id);
+  const ids = new Set(), comps = [];
+  c.comps.forEach((o, i)=>{
+    if(!o || typeof o !== "object") bad("komponen ke-" + (i + 1) + " rusak");
+    if(!FREE_TYPES[o.type] || o.type === "src") bad("jenis komponen " + JSON.stringify(o.type) + " tidak dikenal");
+    if(typeof o.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(o.id) || srcIds.includes(o.id) || ids.has(o.id))
+      bad("ID komponen " + JSON.stringify(o.id) + " tidak sah atau dobel");
+    ids.add(o.id);
+    if(!Number.isFinite(o.x) || !Number.isFinite(o.y)) bad("posisi komponen " + o.id + " rusak");
+    const rot = ((Math.round(o.rot || 0) % 360) + 360) % 360;
+    if(rot % 90) bad("rotasi komponen " + o.id + " bukan kelipatan 90°");
+    const scale = o.scale == null ? 1 : o.scale;
+    if(!Number.isFinite(scale) || scale < .6 || scale > 1.8) bad("ukuran komponen " + o.id + " di luar batas");
+    let ref;
+    if(["coil","main","no","nc"].includes(o.type)){
+      if(!["K1","K2","K3","K4"].includes(o.ref)) bad("acuan kontaktor komponen " + o.id + " tidak sah");
+      ref = o.ref;
+    } else if(o.type === "start"){
+      if(o.ref != null && !["S1","S2"].includes(o.ref)) bad("nama tombol START " + o.id + " tidak sah");
+      ref = o.ref || "S1";
+    }
+    let terms;
+    if(o.type === "junction"){
+      const n = Array.isArray(o.terms) ? o.terms.length : 0;
+      if(n < 2 || n > 12) bad("titik rel sambung " + o.id + " harus 2–12");
+      terms = Array.from({length:n}, (_, j)=>({k:"J" + (j + 1), dx:35 + j * 90, dy:30}));
+    } else terms = FREE_TYPES[o.type].terms.map(t=>({...t}));
+    const comp = {id:o.id, type:o.type, x:o.x, y:o.y, rot, scale, terms};
+    if(ref) comp.ref = ref;
+    if(o.type === "mcb") comp.on = o.on !== false;
+    comps.push(comp);
+  });
+  const termKeys = new Set();
+  freeSources().concat(comps).forEach(x=>x.terms.forEach(t=>termKeys.add(x.id + ":" + t.k)));
+  const wireIds = new Set(), pairs = new Set(), wires = [];
+  c.wires.forEach((w, i)=>{
+    if(!w || !w.a || !w.b) bad("kabel ke-" + (i + 1) + " rusak");
+    if(typeof w.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(w.id) || wireIds.has(w.id))
+      bad("ID kabel " + JSON.stringify(w.id) + " tidak sah atau dobel");
+    wireIds.add(w.id);
+    const ka = w.a.c + ":" + w.a.t, kb = w.b.c + ":" + w.b.t;
+    if(!termKeys.has(ka) || !termKeys.has(kb)) bad("kabel " + w.id + " menunjuk terminal yang tidak ada (" + ka + " — " + kb + ")");
+    if(ka === kb) bad("kabel " + w.id + " menyambung titik ke dirinya sendiri");
+    const pair = [ka, kb].sort().join("|");
+    if(pairs.has(pair)) bad("ada kabel dobel " + ka + " — " + kb);
+    pairs.add(pair);
+    wires.push({id:w.id, a:{c:w.a.c, t:w.a.t}, b:{c:w.b.c, t:w.b.t}});
+  });
+  const delay = c.delay == null ? 4 : c.delay;
+  if(!Number.isFinite(delay) || delay < 1 || delay > 60) bad("delay timer di file di luar batas 1–60 detik");
+  const maxNum = (list, prefix)=>list.reduce((n, x)=>{
+    const m = new RegExp("^" + prefix + "(\\d+)$").exec(x.id);
+    return m ? Math.max(n, +m[1]) : n;
+  }, 0);
+  const meta = {};
+  Object.keys(FREE_PRINT_LIMITS).forEach(k=>{
+    const v = data.metadata && data.metadata[k];
+    meta[k] = typeof v === "string" ? v.trim().slice(0, FREE_PRINT_LIMITS[k]) : "";
+  });
+  return {metadata:meta, comps, wires, delay:Math.round(delay),
+    nextId:Math.max(Number.isFinite(c.nextId) ? c.nextId : 1, maxNum(comps, "f") + 1),
+    nextWire:Math.max(Number.isFinite(c.nextWire) ? c.nextWire : 1, maxNum(wires, "w") + 1)};
+}
+function freePrintApplyImport(d){
+  freePushUndo();
+  free.comps = freeSources().concat(d.comps);
+  d.comps.forEach(c=>freeClamp(c));
+  free.wires = d.wires; free.delay = d.delay;
+  free.nextId = d.nextId; free.nextWire = d.nextWire;
+  free.selected = null; free.selectedWire = null; free.hoverWire = null; free.pendingTerm = null;
+  free.running = false; free.timer = {elapsed:0, done:false}; free.pressed = {};
+  const delayInput = document.getElementById("freeDelay");
+  if(delayInput) delayInput.value = d.delay;
+  freePrintApplyMeta(d.metadata);
+  freeEval(); freeSyncSound(); freeRender();
+  freeSetMsg("File rangkaian dibuka — " + d.comps.length + " komponen, " + d.wires.length
+    + " kabel. Undo kalau mau balik ke kanvas sebelumnya.");
+  freePrintClose();
+}
+async function freePrintFileChosen(input){
+  const file = input.files && input.files[0];
+  input.value = "";
+  if(!file) return;
+  let parsed;
+  try{ parsed = JSON.parse(await file.text()); }
+  catch(_){
+    freePrintMsg("File “" + file.name + "” ditolak: isinya bukan JSON yang utuh. Kanvas tidak berubah.", "error");
+    return;
+  }
+  let d;
+  try{ d = freePrintValidate(parsed); }
+  catch(e){
+    freePrintMsg("File “" + file.name + "” ditolak: " + e.message + ". Kanvas tidak berubah.", "error");
+    return;
+  }
+  if(freePrintUserComps().length){
+    freePrintPendingImport = d;
+    document.getElementById("freePrintConfirmText").textContent =
+      "Kanvas lagi berisi rangkaian. Buka “" + file.name + "” (" + d.comps.length + " komponen, "
+      + d.wires.length + " kabel) dan ganti isi kanvas? Kanvas lama masih bisa balik lewat Undo.";
+    document.getElementById("freePrintConfirm").hidden = false;
+    freePrintMsg("");
+  } else freePrintApplyImport(d);
+}
+function freePrintImportConfirm(){
+  const d = freePrintPendingImport;
+  freePrintPendingImport = null;
+  document.getElementById("freePrintConfirm").hidden = true;
+  if(d) freePrintApplyImport(d);
+}
+function freePrintImportCancel(){
+  freePrintPendingImport = null;
+  document.getElementById("freePrintConfirm").hidden = true;
+  freePrintMsg("Dibatalkan — kanvas tidak berubah.");
+}
+(function freePrintInit(){
+  const overlay = document.getElementById("freePrintOverlay");
+  if(!overlay) return;
+  overlay.addEventListener("pointerdown", e=>{ if(e.target === overlay) freePrintClose(); });
+  // Ketikan di dialog tidak boleh jadi perintah kanvas (R/Delete/Undo).
+  overlay.addEventListener("keydown", e=>{
+    e.stopPropagation();
+    if(e.key === "Escape") freePrintClose();
+  });
+})();
+
 
 /* ---------- State ---------- */
 let curIdx = 0;
