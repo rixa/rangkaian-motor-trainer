@@ -420,9 +420,9 @@ h1{color:#f2ead9}
 .fwire.selwire{stroke:#dc2626;stroke-width:7;opacity:1}
 .fjdot{fill:#24322c;stroke:#f4eee1;stroke-width:1.5;pointer-events:none}
 .fnet-ring{fill:none;stroke:#d97706;stroke-width:4;pointer-events:none}
-.fnet-tag{font-size:14px;font-weight:900;fill:#7c2d12;paint-order:stroke;stroke:#f4eee1;stroke-width:5px;pointer-events:none}
+.fnet-tag{font-size:14px;font-weight:900;fill:#7c2d12;paint-order:stroke;stroke:#f4eee1;stroke-width:3px;pointer-events:none}
 .ftarget-ring{fill:rgba(245,158,11,.20);stroke:#d97706;stroke-width:4.5;pointer-events:none}
-.ftarget-tag{font-size:16px;font-weight:900;fill:#7c2d12;paint-order:stroke;stroke:#fff7e0;stroke-width:6px;pointer-events:none}
+.ftarget-tag{font-size:16px;font-weight:900;fill:#7c2d12;paint-order:stroke;stroke:#fff7e0;stroke-width:3px;pointer-events:none}
 .fbus-frame{fill:rgba(251,247,236,.55);stroke:#8a7a55;stroke-width:2.5;stroke-dasharray:8 5}
 .fbus-rail{stroke:#5c6a61;stroke-width:6;stroke-linecap:round}
 .fbus-lbl{font-size:18px;font-weight:900;fill:#24322c;text-anchor:middle}
@@ -1704,7 +1704,7 @@ function freeHandleSVG(c){
     + '<g class="fresize" data-resize="'+c.id+'" transform="translate('+res.x+','+res.y+')">'
     + '<circle r="13" fill="transparent"/><circle r="11"/><text y="4" style="font-size:13px">\u2194</text></g>';
 }
-function freeTermLayerSVG(uf, hlRoot){
+function freeTermLayerSVG(uf, hlRoot, skipHandle){
   /* Lapisan teratas: terminal tidak pernah ketutup kabel/bodi, dan
      sentuhan ke titik selalu menang dari seret komponen/kabel. */
   const counts = {};
@@ -1731,38 +1731,40 @@ function freeTermLayerSVG(uf, hlRoot){
     if(c.type==="bus6"){
       let t = "";
       FREE_BUS_NAMES.forEach((n,i)=>{ const x=FREE_BUS_X[i];
-        t += '<text class="fbus-lbl" x="'+(x-9)+'" y="34" text-anchor="end" style="paint-order:stroke;stroke:#f4eee1;stroke-width:5px">'+n+'</text>'
-          + '<text class="fbus-lbl" x="'+(x-9)+'" y="258" text-anchor="end" style="font-size:14px;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:5px">'+n+'</text>'; });
+        t += '<text class="fbus-lbl" x="'+(x-9)+'" y="34" text-anchor="end" style="paint-order:stroke;stroke:#f4eee1;stroke-width:3px">'+n+'</text>'
+          + '<text class="fbus-lbl" x="'+(x-9)+'" y="258" text-anchor="end" style="font-size:14px;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:3px">'+n+'</text>'; });
       s += '<g transform="'+freeTransform(c)+'">'+t+'</g>';
     } else if(c.type==="starpoint"){
       s += freeUprightText(c, '<g transform="'+freeTransform(c)+'">'
-        + '<text class="fstar-lbl" x="140" y="18" style="paint-order:stroke;stroke:#f4eee1;stroke-width:5px">TITIK BINTANG Y</text>'
-        + '<text class="fsub" x="140" y="76" style="paint-order:stroke;stroke:#f4eee1;stroke-width:5px">semua titik ini jadi satu</text></g>');
+        + '<text class="fstar-lbl" x="140" y="18" style="paint-order:stroke;stroke:#f4eee1;stroke-width:3px">TITIK BINTANG Y</text>'
+        + '<text class="fsub" x="140" y="76" style="paint-order:stroke;stroke:#f4eee1;stroke-width:3px">semua titik ini jadi satu</text></g>');
     }
   });
   // Nama terminal motor 6, titik sambung, dan judul kontak utama di
-  // lapisan paling atas dengan halo: kabel tidak memotong tulisannya,
-  // dan judul kontak utama selalu tegak di atas kotak walau diputar.
+  // lapisan label dengan halo tipis. Goresan kabel digambar ulang di
+  // atas lapisan ini (lihat freeRender), jadi kabel yang lewat di
+  // belakang judul tidak terlihat putus; judul tetap tegak di atas
+  // kotak walau komponen diputar.
   free.comps.forEach(c=>{
     if(c.type==="motor6"){
       const cols=[65,195,325];
       s += freeUprightText(c, '<g transform="'+freeTransform(c)+'">'
-        + cols.map((x,i)=>'<text class="psd-term" x="'+(x+11)+'" y="16" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U1","V1","W1"][i]+'</text>'
-          + '<text class="psd-term" x="'+(x+11)+'" y="188" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U2","V2","W2"][i]+'</text>').join("") + '</g>');
+        + cols.map((x,i)=>'<text class="psd-term" x="'+(x+11)+'" y="16" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:3px">'+["U1","V1","W1"][i]+'</text>'
+          + '<text class="psd-term" x="'+(x+11)+'" y="188" style="font-size:18px;paint-order:stroke;stroke:#f4eee1;stroke-width:3px">'+["U2","V2","W2"][i]+'</text>').join("") + '</g>');
     } else if(c.type==="tor"){
       const cols=[65,195,325];
       s += freeUprightText(c, '<g transform="'+freeTransform(c)+'">'
-        + cols.map((x,i)=>'<text class="psd-term" data-tor-lane="'+["U","V","W"][i]+'" x="'+(x+15)+'" y="14" text-anchor="middle" style="font-size:19px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U","V","W"][i]+'</text>'
-          + '<text class="psd-term" data-tor-lane="'+["U","V","W"][i]+'" x="'+(x+15)+'" y="90" text-anchor="middle" style="font-size:19px;paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+["U","V","W"][i]+'</text>').join("") + '</g>');
+        + cols.map((x,i)=>'<text class="psd-term" data-tor-lane="'+["U","V","W"][i]+'" x="'+(x+15)+'" y="14" text-anchor="middle" style="font-size:19px;paint-order:stroke;stroke:#f4eee1;stroke-width:3px">'+["U","V","W"][i]+'</text>'
+          + '<text class="psd-term" data-tor-lane="'+["U","V","W"][i]+'" x="'+(x+15)+'" y="90" text-anchor="middle" style="font-size:19px;paint-order:stroke;stroke:#f4eee1;stroke-width:3px">'+["U","V","W"][i]+'</text>').join("") + '</g>');
     } else if(c.type==="junction"){
-      s += freeUprightText(c, '<g transform="'+freeTransform(c)+'"><text x="'+(freeDims(c).w/2)+'" y="13" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:5px">rel sambung \u00b7 semua titik jadi satu</text></g>');
+      s += freeUprightText(c, '<g transform="'+freeTransform(c)+'"><text x="'+(freeDims(c).w/2)+'" y="13" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#66736a;paint-order:stroke;stroke:#f4eee1;stroke-width:3px">rel sambung \u00b7 semua titik jadi satu</text></g>');
     } else if(c.type==="main"){
       const b=freeBBox(c);
-      s += '<text class="fpower-lbl" x="'+(b.x+b.w/2)+'" y="'+(b.y-8)+'" style="paint-order:stroke;stroke:#f4eee1;stroke-width:6px">'+c.ref+' · kontak utama · '+(free.coils[c.ref]?"ON":"OFF")+'</text>';
+      s += '<text class="fpower-lbl" x="'+(b.x+b.w/2)+'" y="'+(b.y-8)+'" style="paint-order:stroke;stroke:#f4eee1;stroke-width:3px">'+c.ref+' · kontak utama · '+(free.coils[c.ref]?"ON":"OFF")+'</text>';
     }
   });
   const sel = free.selected ? freeComp(free.selected) : null;
-  if(sel && !sel.fixed) s += freeHandleSVG(sel);
+  if(sel && !sel.fixed && !skipHandle) s += freeHandleSVG(sel);
   return s;
 }
 function freeUprightText(c, svg){
@@ -2483,6 +2485,12 @@ function freeRender(){
   const hlRoot = hlWire ? uf.root(hlWire.a.c, hlWire.a.t) : null;
   free.comps.forEach(c=>{ s += freeCompSVG(c); });
   s += '<g class="fwires">';
+  // Goresan kabel (tanpa halo) digambar ulang di atas lapisan label:
+  // judul kontak utama dan label lain tidak lagi menghapus segmen
+  // kabel yang lewat di belakangnya sampai terlihat putus. Halo
+  // persilangan tetap di lapisan bawah, jadi silang tanpa titik
+  // tetap tidak terlihat tersambung.
+  let wireTop = "";
   free.wires.forEach(w=>{
     const pts = routes[w.id];
     if(!pts) return;
@@ -2490,8 +2498,10 @@ function freeRender(){
     const inNet = hlRoot && wireRoot===hlRoot;
     const cls = freeWireClass(w, uf, wirePhases);
     s += '<polyline class="fwire-halo" points="'+pts+'"/>';
-    s += '<polyline class="fwire'+(cls?" "+cls:"")+(hlRoot?(inNet?(w.id===free.selectedWire?" selwire":" nethl"):" dim"):"")
+    const stroke = '<polyline class="fwire'+(cls?" "+cls:"")+(hlRoot?(inNet?(w.id===free.selectedWire?" selwire":" nethl"):" dim"):"")
       + '" data-wire="'+w.id+'" points="'+pts+'"/>';
+    s += stroke;
+    wireTop += stroke;
     const got = freeReachedPhases(wireRoot);
     const phase = got.length===1 ? got[0] : null;
     const starFlow = !phase && (free.starFlowRoots||new Set()).has(wireRoot);
@@ -2504,7 +2514,9 @@ function freeRender(){
       let flowPts=pts;
       if(da!==undefined && db!==undefined && (phase==="N" ? da<db : da>db))
         flowPts=pts.trim().split(/\s+/).reverse().join(" ");
-      s += '<polyline class="fflow phase-'+(phase||"L")+(starFlow?" fflow-star":"")+(hlRoot&&!inNet?" dim":"")+'" data-flow="'+w.id+'" points="'+flowPts+'" style="animation-delay:'+flowDelay+'ms"/>';
+      const flow = '<polyline class="fflow phase-'+(phase||"L")+(starFlow?" fflow-star":"")+(hlRoot&&!inNet?" dim":"")+'" data-flow="'+w.id+'" points="'+flowPts+'" style="animation-delay:'+flowDelay+'ms"/>';
+      s += flow;
+      wireTop += flow;
     }
     s += '<polyline class="fhit" data-wire="'+w.id+'" points="'+pts+'"/>';
   });
@@ -2514,7 +2526,7 @@ function freeRender(){
     const startPt = freeTermPos({c:pp[0],t:pp[1]});
     if(startPt) s += '<polyline id="freePreview" class="fpreview" points="'+freeWirePts(startPt, freePointer || startPt)+'"/>';
   }
-  s += freeTermLayerSVG(uf, hlRoot);
+  s += freeTermLayerSVG(uf, hlRoot, true);
   if(hlRoot){
     const tagged = new Set();
     freeNetKeys(uf, hlRoot).forEach(k=>{
@@ -2524,6 +2536,9 @@ function freeRender(){
       if(q) s += '<text class="fnet-tag" x="'+q.x+'" y="'+(q.y-17)+'" text-anchor="middle">'+short+'</text>';
     });
   }
+  s += '<g class="fwires-top" pointer-events="none">' + wireTop + '</g>';
+  const selComp = free.selected ? freeComp(free.selected) : null;
+  if(selComp && !selComp.fixed) s += freeHandleSVG(selComp);
   s += '<g id="freeTargetFx"></g>';
   s += '</svg>';
   host.innerHTML = s;
@@ -3613,14 +3628,15 @@ function freePrintDiagram(){
       grow(b.x - px, b.y - py); grow(b.x + b.w + px, b.y + b.h + py);
     });
 
-    let wires = "";
+    let wires = "", wireStrokes = "";
     free.wires.forEach(w=>{
       const pts = routes[w.id];
       if(!pts) return;
       pts.trim().split(/\s+/).forEach(q=>{ const z = q.split(","); grow(+z[0] - 8, +z[1] - 8); grow(+z[0] + 8, +z[1] + 8); });
       const cls = freeWireClass(w, uf, phases).replace(/\blive\b/g,"").trim();
-      wires += '<polyline class="fwire-halo" points="' + pts + '"/>'
-        + '<polyline class="fwire' + (cls ? " " + cls : "") + '" points="' + pts + '"/>';
+      const stroke = '<polyline class="fwire' + (cls ? " " + cls : "") + '" points="' + pts + '"/>';
+      wires += '<polyline class="fwire-halo" points="' + pts + '"/>' + stroke;
+      wireStrokes += stroke;
     });
 
     // Sumber yang dipakai saja, segmen rel secukupnya di sekitar
@@ -3636,13 +3652,13 @@ function freePrintDiagram(){
         srcBase += '<line x1="' + x1 + '" y1="' + c.y + '" x2="' + x2 + '" y2="' + c.y
           + '" stroke="' + col + '" stroke-width="5.5" stroke-linecap="round"/>';
         srcTop += '<text x="' + (x1 - 12) + '" y="' + (c.y + 10) + '" text-anchor="end"'
-          + ' style="font-size:30px;font-weight:900;fill:' + col + ';paint-order:stroke;stroke:#ffffff;stroke-width:6px">'
+          + ' style="font-size:30px;font-weight:900;fill:' + col + ';paint-order:stroke;stroke:#ffffff;stroke-width:3px">'
           + c.label + '</text>'
           + taps.map(x=>'<circle cx="' + x + '" cy="' + c.y + '" r="6.5" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>').join("");
         grow(x1 - 52, c.y - 30); grow(x2 + 10, c.y + 30);
       } else {
         srcTop += '<text x="' + (c.x - 16) + '" y="' + (c.y + 10) + '" text-anchor="end"'
-          + ' style="font-size:30px;font-weight:900;fill:' + col + ';paint-order:stroke;stroke:#ffffff;stroke-width:6px">'
+          + ' style="font-size:30px;font-weight:900;fill:' + col + ';paint-order:stroke;stroke:#ffffff;stroke-width:3px">'
           + c.label + '</text>'
           + '<circle cx="' + c.x + '" cy="' + c.y + '" r="8.5" fill="' + col + '" stroke="#ffffff" stroke-width="2"/>';
         grow(c.x - 58, c.y - 30); grow(c.x + 14, c.y + 30);
@@ -3654,7 +3670,10 @@ function freePrintDiagram(){
     // tanpa handle karena tidak ada yang terpilih.
     const termLayer = freeTermLayerSVG(uf, null)
       .replace(/<g class="fterm-hit" data-term="src[^"]*">.*?<\/g>/g, "");
-    const svg = (comps.map(c=>freeCompSVG(c)).join("") + srcBase + wires + termLayer + srcTop)
+    // Goresan kabel di atas label juga di kertas: judul kontak utama
+    // tidak memutus kabel yang lewat di belakangnya.
+    const svg = (comps.map(c=>freeCompSVG(c)).join("") + srcBase + wires + termLayer
+      + '<g pointer-events="none">' + wireStrokes + '</g>' + srcTop)
       .split("#f4eee1").join("#ffffff").split("#fbf7ec").join("#ffffff")
       .split("#9a7608").join("#7a5c00");   // fasa S MCB digelapkan buat kertas
     return {svg, x:minX, y:minY, w:Math.max(1, maxX - minX), h:Math.max(1, maxY - minY)};
