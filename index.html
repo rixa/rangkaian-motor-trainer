@@ -348,6 +348,13 @@ h1{color:#f2ead9}
 .fsub{font-size:10.5px;font-weight:800}
 .fterm-lbl{font-size:10px;font-weight:900}
 .fpower-lbl{font-size:13px;font-weight:900;fill:#24322c;text-anchor:middle}
+/* Label kanvas digambar paling atas dengan halo warna latar: nama dan
+   nomor tetap terbaca walau kabel lewat di belakangnya, kabel hanya
+   terpotong seukuran hurufnya jadi jalurnya tetap bisa diikuti. */
+.flabel,.fsub,.fcontact-label,.fcontact-sub,.fpower-lbl,.fterm-lbl,
+.fpower-term,.fpower-num,.frail-label,.fsrc-lbl,.fbus-title,.fbus-lbl,
+.fstar-lbl{paint-order:stroke;stroke:#f4eee1;stroke-width:3.5px;stroke-linejoin:round}
+.fmotor-m{font-weight:800;fill:#0f172a;text-anchor:middle}
 .fpower-term{font-size:13px;font-weight:900;fill:#475569}
 .fpower-num{font-size:11px;font-weight:900;fill:#475569;text-anchor:middle}
 .fcontact-blade{stroke-width:4.5}
@@ -1741,10 +1748,9 @@ function freeTermLayerSVG(uf, hlRoot, skipHandle){
     }
   });
   // Nama terminal motor 6, titik sambung, dan judul kontak utama di
-  // lapisan label dengan halo tipis. Goresan kabel digambar ulang di
-  // atas lapisan ini (lihat freeRender), jadi kabel yang lewat di
-  // belakang judul tidak terlihat putus; judul tetap tegak di atas
-  // kotak walau komponen diputar.
+  // lapisan label dengan halo tipis, di atas kabel: nama tetap
+  // terbaca walau kabel lewat di belakangnya. Judul tetap tegak di
+  // atas kotak walau komponen diputar.
   free.comps.forEach(c=>{
     if(c.type==="motor6"){
       const cols=[65,195,325];
@@ -1914,7 +1920,7 @@ function freeCompSVG(c){
       + '<polyline points="0,195 42,195 72,158" fill="none" stroke="#334155" stroke-width="3.5"/>'
       + '<circle class="ring" cx="98" cy="115" r="50"/>'
       + '<circle class="parc" cx="98" cy="115" r="39" style="transform:rotate('+angle+'deg)"/>'
-      + '<text x="98" y="127" style="font-size:34px">M</text></g>'
+      + '<text class="fmotor-m" x="98" y="127" style="font-size:34px">M</text></g>'
       + '<text class="fpower-term" x="10" y="28">U</text>'
       + '<text class="fpower-term" x="10" y="108">V</text>'
       + '<text class="fpower-term" x="10" y="188">W</text>'
@@ -1938,7 +1944,7 @@ function freeCompSVG(c){
     g += '<g class="pmotor'+speed+'">'
       + '<circle class="ring" cx="195" cy="95" r="40"/>'
       + '<circle class="parc" cx="195" cy="95" r="31" style="transform:rotate('+angle+'deg)"/>'
-      + '<text x="195" y="104" style="font-size:28px">M</text></g>'
+      + '<text class="fmotor-m" x="195" y="104" style="font-size:28px">M</text></g>'
       + (motorRunning&&mode ? '<text class="fpower-lbl" x="195" y="158" style="font-size:13px;paint-order:stroke;stroke:#fbf7ec;stroke-width:5px">'
           + mode+(mode==="STAR"?" Y":" Δ")+" • "+motorDir+" • "+(mode==="STAR"?"starting":"operasi normal")+'</text>'
         : '<text x="195" y="158" text-anchor="middle" style="font-size:12px;font-weight:900;letter-spacing:.1em;fill:#66736a;paint-order:stroke;stroke:#fbf7ec;stroke-width:5px">MOTOR</text>');
@@ -2466,6 +2472,16 @@ function freeChecklistHTML(){
 }
 
 /* ---------- Gambar kanvas ---------- */
+/* Pisahkan teks label dari bodi komponen supaya label bisa digambar
+   di lapisan teratas (di atas kabel) tanpa mengubah posisinya:
+   transform grup komponen dipertahankan persis. */
+function freeSplitLabels(svg){
+  const texts = svg.match(/<text\b[^>]*>.*?<\/text>/g) || [];
+  if(!texts.length) return {body:svg, labels:""};
+  const tr = (svg.match(/^<g[^>]*\btransform="([^"]*)"/)||[])[1];
+  return {body: svg.replace(/<text\b[^>]*>.*?<\/text>/g, ""),
+    labels: tr ? '<g transform="'+tr+'">'+texts.join("")+'</g>' : texts.join("")};
+}
 function freeRender(){
   const host = document.getElementById("freeCanvas");
   if(!host) return;
@@ -2475,22 +2491,23 @@ function freeRender(){
   let s = '<svg class="'+(free.pendingTerm?"wiring":"")+'" viewBox="'+freeViewBoxStr()+'" preserveAspectRatio="none" role="img" aria-label="Editor skema rangkaian motor">';
   s += '<defs><pattern id="fgrid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d6c9ae"/></pattern></defs>';
   s += '<rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" rx="12" fill="#f4eee1"/><rect x="0" y="0" width="'+FREE_W+'" height="'+FREE_H+'" fill="url(#fgrid)"/>';
-  /* Urutan lapisan: bodi komponen, lalu kabel (halo krem bikin celah
+  /* Urutan lapisan: bodi komponen, kabel (halo krem bikin celah
      jembatan di persilangan, jadi silang tidak terlihat tersambung),
-     lalu terminal paling atas. Kabel tidak pernah hilang di bawah
-     motor lagi. */
+     terminal, lalu label paling atas dengan halo warna latar.
+     Nama dan nomor selalu terbaca walau kabel lewat di belakangnya;
+     kabel hanya terpotong seukuran huruf labelnya, jadi jalurnya
+     tetap bisa diikuti dan tidak terlihat putus. */
   const routes = freeRoutes();
   const hlId = free.hoverWire || free.selectedWire;
   const hlWire = hlId ? free.wires.find(w=>w.id===hlId) : null;
   const hlRoot = hlWire ? uf.root(hlWire.a.c, hlWire.a.t) : null;
-  free.comps.forEach(c=>{ s += freeCompSVG(c); });
+  let labelTop = "";
+  free.comps.forEach(c=>{
+    const part = freeSplitLabels(freeCompSVG(c));
+    s += part.body;
+    labelTop += part.labels;
+  });
   s += '<g class="fwires">';
-  // Goresan kabel (tanpa halo) digambar ulang di atas lapisan label:
-  // judul kontak utama dan label lain tidak lagi menghapus segmen
-  // kabel yang lewat di belakangnya sampai terlihat putus. Halo
-  // persilangan tetap di lapisan bawah, jadi silang tanpa titik
-  // tetap tidak terlihat tersambung.
-  let wireTop = "";
   free.wires.forEach(w=>{
     const pts = routes[w.id];
     if(!pts) return;
@@ -2501,7 +2518,6 @@ function freeRender(){
     const stroke = '<polyline class="fwire'+(cls?" "+cls:"")+(hlRoot?(inNet?(w.id===free.selectedWire?" selwire":" nethl"):" dim"):"")
       + '" data-wire="'+w.id+'" points="'+pts+'"/>';
     s += stroke;
-    wireTop += stroke;
     const got = freeReachedPhases(wireRoot);
     const phase = got.length===1 ? got[0] : null;
     const starFlow = !phase && (free.starFlowRoots||new Set()).has(wireRoot);
@@ -2516,7 +2532,6 @@ function freeRender(){
         flowPts=pts.trim().split(/\s+/).reverse().join(" ");
       const flow = '<polyline class="fflow phase-'+(phase||"L")+(starFlow?" fflow-star":"")+(hlRoot&&!inNet?" dim":"")+'" data-flow="'+w.id+'" points="'+flowPts+'" style="animation-delay:'+flowDelay+'ms"/>';
       s += flow;
-      wireTop += flow;
     }
     s += '<polyline class="fhit" data-wire="'+w.id+'" points="'+pts+'"/>';
   });
@@ -2527,6 +2542,7 @@ function freeRender(){
     if(startPt) s += '<polyline id="freePreview" class="fpreview" points="'+freeWirePts(startPt, freePointer || startPt)+'"/>';
   }
   s += freeTermLayerSVG(uf, hlRoot, true);
+  s += '<g class="flabels-top" pointer-events="none">' + labelTop + '</g>';
   if(hlRoot){
     const tagged = new Set();
     freeNetKeys(uf, hlRoot).forEach(k=>{
@@ -2536,7 +2552,6 @@ function freeRender(){
       if(q) s += '<text class="fnet-tag" x="'+q.x+'" y="'+(q.y-17)+'" text-anchor="middle">'+short+'</text>';
     });
   }
-  s += '<g class="fwires-top" pointer-events="none">' + wireTop + '</g>';
   const selComp = free.selected ? freeComp(free.selected) : null;
   if(selComp && !selComp.fixed) s += freeHandleSVG(selComp);
   s += '<g id="freeTargetFx"></g>';
@@ -3491,7 +3506,8 @@ const FREE_PRINT_CSS =
   + ".fwire{stroke:#2b2b2b;stroke-width:4.2;fill:none;stroke-linecap:round;stroke-linejoin:round}"
   + ".fwire.phase-L{stroke:#8a5200}.fwire.phase-N{stroke:#1d4e79}"
   + ".fwire.phase-R{stroke:#a51f1f}.fwire.phase-S{stroke:#7a5c00}.fwire.phase-T{stroke:#175a7a}"
-  + ".fcontact-label,.fcontact-sub,.coil-txt,.coil-sub,.flabel,.fsub{paint-order:stroke;stroke:#ffffff;stroke-width:3px}"
+  + ".fcontact-label,.fcontact-sub,.coil-txt,.coil-sub,.flabel,.fsub,.fpower-lbl,.fpower-term,.fterm-lbl,.fbus-title,.fbus-lbl,.fstar-lbl{paint-order:stroke;stroke:#ffffff;stroke-width:3px}"
+  + ".fmotor-m{font-weight:900;fill:#111827;text-anchor:middle}"
   + ".fwire-halo{stroke:#ffffff;stroke-width:10;fill:none;stroke-linecap:round;stroke-linejoin:round}";
 
 function freePrintEsc(s){
@@ -3628,7 +3644,7 @@ function freePrintDiagram(){
       grow(b.x - px, b.y - py); grow(b.x + b.w + px, b.y + b.h + py);
     });
 
-    let wires = "", wireStrokes = "";
+    let wires = "";
     free.wires.forEach(w=>{
       const pts = routes[w.id];
       if(!pts) return;
@@ -3636,7 +3652,6 @@ function freePrintDiagram(){
       const cls = freeWireClass(w, uf, phases).replace(/\blive\b/g,"").trim();
       const stroke = '<polyline class="fwire' + (cls ? " " + cls : "") + '" points="' + pts + '"/>';
       wires += '<polyline class="fwire-halo" points="' + pts + '"/>' + stroke;
-      wireStrokes += stroke;
     });
 
     // Sumber yang dipakai saja, segmen rel secukupnya di sekitar
@@ -3670,10 +3685,11 @@ function freePrintDiagram(){
     // tanpa handle karena tidak ada yang terpilih.
     const termLayer = freeTermLayerSVG(uf, null)
       .replace(/<g class="fterm-hit" data-term="src[^"]*">.*?<\/g>/g, "");
-    // Goresan kabel di atas label juga di kertas: judul kontak utama
-    // tidak memutus kabel yang lewat di belakangnya.
-    const svg = (comps.map(c=>freeCompSVG(c)).join("") + srcBase + wires + termLayer
-      + '<g pointer-events="none">' + wireStrokes + '</g>' + srcTop)
+    // Label di atas kabel juga di kertas, dengan halo putih: nama
+    // dan nomor tetap terbaca walau kabel lewat di belakangnya.
+    const split = comps.map(c=>freeSplitLabels(freeCompSVG(c)));
+    const svg = (split.map(x=>x.body).join("") + srcBase + wires + termLayer
+      + split.map(x=>x.labels).join("") + srcTop)
       .split("#f4eee1").join("#ffffff").split("#fbf7ec").join("#ffffff")
       .split("#9a7608").join("#7a5c00");   // fasa S MCB digelapkan buat kertas
     return {svg, x:minX, y:minY, w:Math.max(1, maxX - minX), h:Math.max(1, maxY - minY)};
