@@ -746,7 +746,6 @@ footer{color:#8f8a7e;font-family:"Space Mono",ui-monospace,Consolas,monospace;fo
           <div class="free-controls">
             <div class="free-controls-title">Kontrol</div>
             <button class="btn start" id="freeRunBtn" onclick="freeToggleRun()">▶ RUN</button>
-            <button class="btn maju" onclick="freeLoadDOL()">Muat DOL</button>
             <button class="btn sound" id="freeSoundBtn" onclick="freeToggleSound()">🔊 Suara ON</button>
             <button class="btn print" id="freePrintBtn" onclick="freePrintOpen()">⬇ Download / Cetak</button>
             <button class="btn stop" onclick="freeClear()">Kosongkan kanvas</button>
@@ -2526,7 +2525,7 @@ function freeStarDeltaCheck(){
     kt:one("timer"), tnc:one("tnc"), tno:one("tno"), ncK2:one("nc","K2"), ncK3:one("nc","K3")};
   // Kontrol saja juga dicek: pengguna merangkai kontrolnya dulu
   // tanpa motor/daya. Pemicunya komponen khas Star-Delta, jadi
-  // preset DOL tidak tiba-tiba dapat checklist Star-Delta.
+  // rangkaian DOL biasa tidak tiba-tiba dapat checklist Star-Delta.
   if(!motor && !(C.tornc || C.kt || C.tnc || C.tno || C.coilK2 || C.coilK3 || C.ncK2 || C.ncK3)) return null;
   const R=(c,t)=>c ? uf.root(c.id,t) : null;
   const same=(...xs)=>xs.every(x=>x) && xs.every(x=>x===xs[0]);
@@ -3205,32 +3204,6 @@ function freePlace(type, x, y, ref){
   const c = {id:"f"+(free.nextId++), type, x, y, ref:ref, on: type==="mcb", terms: FREE_TYPES[type].terms.map(t=>({...t}))};
   free.comps.push(c);
   return c;
-}
-function freeLoadDOL(){
-  freePushUndo();
-  free.comps = freeSources(); free.wires = []; free.selected = null; free.selectedWire=null; free.hoverWire=null; free.pendingTerm = null;
-  free.running = false; free.timer = {elapsed:0, done:false};
-  free.coils = {}; free.compOn = {}; free.motorOn = {}; free.motorDir = {}; free.motorMode = {}; free.motorNote = {}; free.starFlowRoots = new Set(); free.lampOn = {}; free.pressed = {};
-  // Daya ditumpuk seperti contoh: MCB-K1-TOR satu kolom x=170,
-  // kabel antar kotak lurus vertikal; motor 3 fasa di kanan TOR.
-  // Kontrol vertikal di kanan jauh, tidak ditimpa kotak lebar.
-  const mcb = freePlace("mcb", 170, 90);
-  const main = freePlace("main", 170, 230, "K1");
-  const tor = freePlace("tor", 170, 440);
-  const motor = freePlace("motor", 730, 380);
-  const stop = freePlace("stop", 1193, 95);
-  const start = freePlace("start", 1193, 200, "S1");
-  const seal = freePlace("no", 1330, 200, "K1");
-  const coil = freePlace("coil", 1171, 560, "K1");
-  const W = (a,b)=> freeConnect(a,b);
-  W("srcL:L12", stop.id+":1"); W(stop.id+":2", start.id+":3");
-  W(stop.id+":2", seal.id+":a"); W(seal.id+":b", start.id+":4");
-  W(start.id+":4", coil.id+":A1"); W(coil.id+":A2", "srcN:N12");
-  W("srcR:R", mcb.id+":R1"); W("srcS:S", mcb.id+":S1"); W("srcT:T", mcb.id+":T1");
-  W(mcb.id+":R2", main.id+":R1"); W(mcb.id+":S2", main.id+":S1"); W(mcb.id+":T2", main.id+":T1");
-  W(main.id+":R2", tor.id+":R1"); W(main.id+":S2", tor.id+":S1"); W(main.id+":T2", tor.id+":T1");
-  W(tor.id+":R2", motor.id+":U"); W(tor.id+":S2", motor.id+":V"); W(tor.id+":T2", motor.id+":W");
-  freeSyncSound(); freeRender();
 }
 function freeNearestTerm(p, maxDist, exclude){
   let best = null, bestD = maxDist;
