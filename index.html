@@ -500,6 +500,28 @@ h1{color:#f2ead9}
   .free-print-card{padding:16px}
   .free-print-card h3{font-size:20px}
 }
+
+/* ===== Palette Mode Bebas berkelompok (26 Des 2026) ===== */
+.free-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.pal-group{border:2px solid #2b2b2b;background:#101010;padding:10px;display:flex;flex-direction:column}
+.pal-g-wide{grid-column:span 2}
+.pal-group-title{font-family:"Space Mono",ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--org);margin:0 0 9px}
+.pal-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:7px;flex:1;align-content:start}
+.free-palette .free-pal{width:100%;min-height:46px;padding:9px 6px;border-radius:0;
+  font-size:14px;font-weight:700;letter-spacing:.01em;color:#fff;background:#1b1b1b;
+  border:2px solid #454545;white-space:nowrap;line-height:1.15}
+.free-palette .free-pal b{color:#ffb98a;font-weight:700}
+.free-palette .pal-contact{font-size:15px}
+.free-palette .pal-contact b{font-size:16px}
+.free-palette .free-pal:hover{border-color:var(--org);background:#241207;color:#fff}
+.pal-span4{grid-column:span 4}
+.pal-span2{grid-column:span 2}
+.free-note{font-size:13px;font-weight:600;line-height:1.55}
+@media(max-width:1180px){.free-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.free-palette{grid-template-columns:minmax(0,1fr)}
+  .pal-g-wide{grid-column:span 1}.free-palette .free-pal{min-height:44px;font-size:13px}
+  .free-palette .pal-contact{font-size:13.5px}.free-palette .pal-contact b{font-size:14.5px}}
 </style>
 <style>
 /* ===== GAYA EDITORIAL BRUTAL — hanya kulit, logika tidak diubah ===== */
@@ -661,77 +683,59 @@ footer{color:#8f8a7e;font-family:"Space Mono",ui-monospace,Consolas,monospace;fo
       </div>
       <div class="panel" id="freePanel" style="display:none">
         <h2>Editor Skema — Mode Bebas</h2>
-        <div class="free-palette">
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('start','S1')">START S1 (NO)</button>
-            <button class="free-pal" onclick="freeAdd('stop')">STOP S0 (NC)</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('start','S2')">START S2 (NO)</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('no','K1')">NO K1 13–14</button>
-            <button class="free-pal" onclick="freeAdd('no','K1',2)">NO2 K1 23–24</button>
-            <button class="free-pal" onclick="freeAdd('nc','K1')">NC K1 21–22</button>
-            <button class="free-pal" onclick="freeAdd('nc','K1',2)">NC2 K1 31–32</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('no','K2')">NO K2 13–14</button>
-            <button class="free-pal" onclick="freeAdd('no','K2',2)">NO2 K2 23–24</button>
-            <button class="free-pal" onclick="freeAdd('nc','K2')">NC K2 21–22</button>
-            <button class="free-pal" onclick="freeAdd('nc','K2',2)">NC2 K2 31–32</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('no','K3')">NO K3 13–14</button>
-            <button class="free-pal" onclick="freeAdd('no','K3',2)">NO2 K3 23–24</button>
-            <button class="free-pal" onclick="freeAdd('nc','K3')">NC K3 21–22</button>
-            <button class="free-pal" onclick="freeAdd('nc','K3',2)">NC2 K3 31–32</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('no','K4')">NO K4 13–14</button>
-            <button class="free-pal" onclick="freeAdd('no','K4',2)">NO2 K4 23–24</button>
-            <button class="free-pal" onclick="freeAdd('nc','K4')">NC K4 21–22</button>
-            <button class="free-pal" onclick="freeAdd('nc','K4',2)">NC2 K4 31–32</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('tno')">Timer NO</button>
-            <button class="free-pal" onclick="freeAdd('tnc')">Timer NC</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('coil','K1')">Coil K1</button>
-            <button class="free-pal" onclick="freeAdd('main','K1')">Utama K1</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('coil','K2')">Coil K2</button>
-            <button class="free-pal" onclick="freeAdd('main','K2')">Utama K2</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('coil','K3')">Coil K3</button>
-            <button class="free-pal" onclick="freeAdd('main','K3')">Utama K3</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('coil','K4')">Coil K4</button>
-            <button class="free-pal" onclick="freeAdd('main','K4')">Utama K4</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('timer')">Timer KT</button>
-            <button class="free-pal" onclick="freeAdd('lampu')">Lampu</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('mcb')">MCB</button>
-            <button class="free-pal" onclick="freeAdd('tor')">TOR</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('motor')">Motor tiga fasa</button>
-            <button class="free-pal" onclick="freeAdd('motor6')">Motor 6 terminal</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('tornc')">TOR 95–96 NC</button>
-            <button class="free-pal" onclick="freeAdd('starpoint')">Titik bintang Y</button>
-          </div>
-          <div class="free-pal-col">
-            <button class="free-pal" onclick="freeAdd('junction')">Rel sambung 2–12</button>
-          </div>
+<div class="free-palette">
+          <div class="pal-group pal-g-tombol"><div class="pal-group-title">Tombol</div><div class="pal-grid" style="--cols:2">
+            <button class="free-pal pal-contact" onclick="freeAdd('start','S1')">START S1 <b>NO</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('start','S2')">START S2 <b>NO</b></button>
+            <button class="free-pal pal-contact pal-span2" onclick="freeAdd('stop')">STOP S0 <b>NC</b></button>
+          </div></div>
+          <div class="pal-group pal-g-wide"><div class="pal-group-title">Kontak NO</div><div class="pal-grid" style="--cols:4">
+            <button class="free-pal pal-contact" onclick="freeAdd('no','K1')">NO K1 <b>13–14</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('no','K2')">NO K2 <b>13–14</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('no','K3')">NO K3 <b>13–14</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('no','K4')">NO K4 <b>13–14</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('no','K1',2)">NO2 K1 <b>23–24</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('no','K2',2)">NO2 K2 <b>23–24</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('no','K3',2)">NO2 K3 <b>23–24</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('no','K4',2)">NO2 K4 <b>23–24</b></button>
+          </div></div>
+          <div class="pal-group "><div class="pal-group-title">Timer</div><div class="pal-grid" style="--cols:3">
+            <button class="free-pal pal-contact" onclick="freeAdd('tno')">Timer <b>NO</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('tnc')">Timer <b>NC</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('timer')">Timer <b>KT</b></button>
+          </div></div>
+          <div class="pal-group pal-g-wide"><div class="pal-group-title">Kontak NC</div><div class="pal-grid" style="--cols:4">
+            <button class="free-pal pal-contact" onclick="freeAdd('nc','K1')">NC K1 <b>21–22</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('nc','K2')">NC K2 <b>21–22</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('nc','K3')">NC K3 <b>21–22</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('nc','K4')">NC K4 <b>21–22</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('nc','K1',2)">NC2 K1 <b>31–32</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('nc','K2',2)">NC2 K2 <b>31–32</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('nc','K3',2)">NC2 K3 <b>31–32</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('nc','K4',2)">NC2 K4 <b>31–32</b></button>
+            <button class="free-pal pal-contact pal-span4" onclick="freeAdd('tornc')">TOR <b>95–96</b> NC</button>
+          </div></div>
+          <div class="pal-group pal-g-wide"><div class="pal-group-title">Coil &amp; Kontak Utama</div><div class="pal-grid" style="--cols:4">
+            <button class="free-pal " onclick="freeAdd('coil','K1')">Coil K1</button>
+            <button class="free-pal " onclick="freeAdd('coil','K2')">Coil K2</button>
+            <button class="free-pal " onclick="freeAdd('coil','K3')">Coil K3</button>
+            <button class="free-pal " onclick="freeAdd('coil','K4')">Coil K4</button>
+            <button class="free-pal " onclick="freeAdd('main','K1')">Utama K1</button>
+            <button class="free-pal " onclick="freeAdd('main','K2')">Utama K2</button>
+            <button class="free-pal " onclick="freeAdd('main','K3')">Utama K3</button>
+            <button class="free-pal " onclick="freeAdd('main','K4')">Utama K4</button>
+          </div></div>
+          <div class="pal-group pal-g-wide"><div class="pal-group-title">Daya &amp; Motor</div><div class="pal-grid" style="--cols:3">
+            <button class="free-pal " onclick="freeAdd('mcb')">MCB</button>
+            <button class="free-pal " onclick="freeAdd('tor')">TOR</button>
+            <button class="free-pal " onclick="freeAdd('lampu')">Lampu</button>
+            <button class="free-pal " onclick="freeAdd('motor')">Motor tiga fasa</button>
+            <button class="free-pal pal-span2" onclick="freeAdd('motor6')">Motor 6 terminal</button>
+          </div></div>
+          <div class="pal-group pal-g-wide"><div class="pal-group-title">Sambungan</div><div class="pal-grid" style="--cols:2">
+            <button class="free-pal pal-contact" onclick="freeAdd('junction')">Rel sambung <b>2–12</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('starpoint')">Titik bintang <b>Y</b></button>
+          </div></div>
         </div>
         <div class="free-timer-row" id="freeTimerRow" style="display:none">
           <label>Delay timer KT (detik) <input id="freeDelay" type="number" min="1" max="60" value="4" oninput="freeSetDelay(this.value)" onchange="freeSetDelay(this.value)"></label>
