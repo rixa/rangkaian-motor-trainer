@@ -501,27 +501,53 @@ h1{color:#f2ead9}
   .free-print-card h3{font-size:20px}
 }
 
-/* ===== Palette Mode Bebas berkelompok (26 Des 2026) ===== */
-.free-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
-.pal-group{border:2px solid #2b2b2b;background:#101010;padding:10px;display:flex;flex-direction:column}
-.pal-g-wide{grid-column:span 2}
-.pal-group-title{font-family:"Space Mono",ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;
-  letter-spacing:.18em;text-transform:uppercase;color:var(--org);margin:0 0 9px}
-.pal-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:7px;flex:1;align-content:start}
-.free-palette .free-pal{width:100%;min-height:46px;padding:9px 6px;border-radius:0;
-  font-size:14px;font-weight:700;letter-spacing:.01em;color:#fff;background:#1b1b1b;
+/* ===== Palette Mode Bebas berkelompok ringkas (26 Des 2026) ===== */
+.free-palette{position:static;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));
+  gap:8px;align-items:stretch;padding:8px;margin-bottom:8px}
+.pal-group{border:2px solid #2b2b2b;background:#101010;padding:7px;display:flex;flex-direction:column}
+.pal-g-tombol{grid-column:span 4}.pal-g-no{grid-column:span 7}.pal-g-timer{grid-column:span 5}
+.pal-g-nc{grid-column:span 8}.pal-g-coil{grid-column:span 8}
+.pal-g-daya{grid-column:span 10}.pal-g-sambung{grid-column:span 6}
+.pal-group-title{font-family:"Space Mono",ui-monospace,Consolas,monospace;font-size:11px;font-weight:700;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--org);margin:0 0 5px;line-height:1.2}
+.pal-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:5px;flex:1;align-content:start}
+.free-palette .free-pal{width:100%;min-height:32px;padding:4px 4px;border-radius:0;
+  font-size:13.5px;font-weight:700;letter-spacing:.01em;color:#fff;background:#1b1b1b;
   border:2px solid #454545;white-space:nowrap;line-height:1.15}
 .free-palette .free-pal b{color:#ffb98a;font-weight:700}
-.free-palette .pal-contact{font-size:15px}
-.free-palette .pal-contact b{font-size:16px}
+.free-palette .pal-contact{font-size:14px}
+.free-palette .pal-contact b{font-size:15px}
 .free-palette .free-pal:hover{border-color:var(--org);background:#241207;color:#fff}
 .pal-span4{grid-column:span 4}
 .pal-span2{grid-column:span 2}
+.free-palette.pal-hidden{display:none}
+.pal-toggle-row{display:flex;justify-content:flex-end;margin:0 0 6px}
+.pal-toggle{font-family:"Space Mono",ui-monospace,Consolas,monospace;font-size:12px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:#ffb98a;background:#1b1b1b;
+  border:2px solid #454545;padding:5px 12px;cursor:pointer}
+.pal-toggle:hover{border-color:var(--org);color:#fff}
 .free-note{font-size:13px;font-weight:600;line-height:1.55}
-@media(max-width:1180px){.free-palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.free-palette{grid-template-columns:minmax(0,1fr)}
-  .pal-g-wide{grid-column:span 1}.free-palette .free-pal{min-height:44px;font-size:13px}
-  .free-palette .pal-contact{font-size:13.5px}.free-palette .pal-contact b{font-size:14.5px}}
+/* Mode Bebas: ringkaskan kepala halaman supaya kanvas terlihat tanpa scroll */
+body.free-mode header{margin:10px 0 8px;padding-top:8px;border-top-width:6px}
+body.free-mode header .eyebrow,body.free-mode header .sub,body.free-mode .preview-marquee{display:none}
+body.free-mode header h1{font-size:34px;line-height:1.05;margin:0;text-shadow:3px 3px 0 var(--org)}
+body.free-mode .tabs{padding:0 0 8px}
+body.free-mode .tab{padding:7px 6px}
+body.free-mode .status{padding:10px 16px}
+body.free-mode .status .big{font-size:30px}
+body.free-mode .status .motor{width:52px;height:52px}
+body.free-mode #freePanel{padding-top:12px}
+body.free-mode #freePanel>h2{font-size:19px;margin:0 0 8px}
+@media(max-width:1180px){.free-palette{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .pal-g-tombol,.pal-g-timer,.pal-g-sambung{grid-column:span 4}
+  .pal-g-no,.pal-g-nc,.pal-g-coil,.pal-g-daya{grid-column:span 8}}
+@media(max-width:700px){.free-palette{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}
+  .pal-group{grid-column:span 2!important}
+  .pal-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .pal-span2,.pal-span4{grid-column:span 2}
+  .free-palette .free-pal{min-height:38px;font-size:13px}
+  .free-palette .pal-contact{font-size:13.5px}.free-palette .pal-contact b{font-size:14.5px}
+  body.free-mode header h1{font-size:26px}}
 </style>
 <style>
 /* ===== GAYA EDITORIAL BRUTAL — hanya kulit, logika tidak diubah ===== */
@@ -683,13 +709,14 @@ footer{color:#8f8a7e;font-family:"Space Mono",ui-monospace,Consolas,monospace;fo
       </div>
       <div class="panel" id="freePanel" style="display:none">
         <h2>Editor Skema — Mode Bebas</h2>
-<div class="free-palette">
-          <div class="pal-group pal-g-tombol"><div class="pal-group-title">Tombol</div><div class="pal-grid" style="--cols:2">
+<div class="pal-toggle-row"><button class="pal-toggle" id="palToggle" onclick="togglePalette(this)">Sembunyikan tombol</button></div>
+<div class="free-palette" id="freePalette">
+          <div class="pal-group pal-g-tombol"><div class="pal-group-title">Tombol</div><div class="pal-grid" style="--cols:3">
             <button class="free-pal pal-contact" onclick="freeAdd('start','S1')">START S1 <b>NO</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('start','S2')">START S2 <b>NO</b></button>
-            <button class="free-pal pal-contact pal-span2" onclick="freeAdd('stop')">STOP S0 <b>NC</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('stop')">STOP S0 <b>NC</b></button>
           </div></div>
-          <div class="pal-group pal-g-wide"><div class="pal-group-title">Kontak NO</div><div class="pal-grid" style="--cols:4">
+          <div class="pal-group pal-g-no"><div class="pal-group-title">Kontak NO</div><div class="pal-grid" style="--cols:4">
             <button class="free-pal pal-contact" onclick="freeAdd('no','K1')">NO K1 <b>13–14</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('no','K2')">NO K2 <b>13–14</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('no','K3')">NO K3 <b>13–14</b></button>
@@ -699,23 +726,23 @@ footer{color:#8f8a7e;font-family:"Space Mono",ui-monospace,Consolas,monospace;fo
             <button class="free-pal pal-contact" onclick="freeAdd('no','K3',2)">NO2 K3 <b>23–24</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('no','K4',2)">NO2 K4 <b>23–24</b></button>
           </div></div>
-          <div class="pal-group "><div class="pal-group-title">Timer</div><div class="pal-grid" style="--cols:3">
+          <div class="pal-group pal-g-timer"><div class="pal-group-title">Timer</div><div class="pal-grid" style="--cols:3">
             <button class="free-pal pal-contact" onclick="freeAdd('tno')">Timer <b>NO</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('tnc')">Timer <b>NC</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('timer')">Timer <b>KT</b></button>
           </div></div>
-          <div class="pal-group pal-g-wide"><div class="pal-group-title">Kontak NC</div><div class="pal-grid" style="--cols:4">
+          <div class="pal-group pal-g-nc"><div class="pal-group-title">Kontak NC</div><div class="pal-grid" style="--cols:5">
             <button class="free-pal pal-contact" onclick="freeAdd('nc','K1')">NC K1 <b>21–22</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('nc','K2')">NC K2 <b>21–22</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('nc','K3')">NC K3 <b>21–22</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('nc','K4')">NC K4 <b>21–22</b></button>
+            <button class="free-pal pal-contact" onclick="freeAdd('tornc')">TOR <b>95–96</b> NC</button>
             <button class="free-pal pal-contact" onclick="freeAdd('nc','K1',2)">NC2 K1 <b>31–32</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('nc','K2',2)">NC2 K2 <b>31–32</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('nc','K3',2)">NC2 K3 <b>31–32</b></button>
-            <button class="free-pal pal-contact" onclick="freeAdd('nc','K4',2)">NC2 K4 <b>31–32</b></button>
-            <button class="free-pal pal-contact pal-span4" onclick="freeAdd('tornc')">TOR <b>95–96</b> NC</button>
+            <button class="free-pal pal-contact pal-span2" onclick="freeAdd('nc','K4',2)">NC2 K4 <b>31–32</b></button>
           </div></div>
-          <div class="pal-group pal-g-wide"><div class="pal-group-title">Coil &amp; Kontak Utama</div><div class="pal-grid" style="--cols:4">
+          <div class="pal-group pal-g-coil"><div class="pal-group-title">Coil &amp; Kontak Utama</div><div class="pal-grid" style="--cols:4">
             <button class="free-pal " onclick="freeAdd('coil','K1')">Coil K1</button>
             <button class="free-pal " onclick="freeAdd('coil','K2')">Coil K2</button>
             <button class="free-pal " onclick="freeAdd('coil','K3')">Coil K3</button>
@@ -725,14 +752,14 @@ footer{color:#8f8a7e;font-family:"Space Mono",ui-monospace,Consolas,monospace;fo
             <button class="free-pal " onclick="freeAdd('main','K3')">Utama K3</button>
             <button class="free-pal " onclick="freeAdd('main','K4')">Utama K4</button>
           </div></div>
-          <div class="pal-group pal-g-wide"><div class="pal-group-title">Daya &amp; Motor</div><div class="pal-grid" style="--cols:3">
+          <div class="pal-group pal-g-daya"><div class="pal-group-title">Daya &amp; Motor</div><div class="pal-grid" style="--cols:5">
             <button class="free-pal " onclick="freeAdd('mcb')">MCB</button>
             <button class="free-pal " onclick="freeAdd('tor')">TOR</button>
             <button class="free-pal " onclick="freeAdd('lampu')">Lampu</button>
             <button class="free-pal " onclick="freeAdd('motor')">Motor tiga fasa</button>
-            <button class="free-pal pal-span2" onclick="freeAdd('motor6')">Motor 6 terminal</button>
+            <button class="free-pal" onclick="freeAdd('motor6')">Motor 6 terminal</button>
           </div></div>
-          <div class="pal-group pal-g-wide"><div class="pal-group-title">Sambungan</div><div class="pal-grid" style="--cols:2">
+          <div class="pal-group pal-g-sambung"><div class="pal-group-title">Sambungan</div><div class="pal-grid" style="--cols:2">
             <button class="free-pal pal-contact" onclick="freeAdd('junction')">Rel sambung <b>2–12</b></button>
             <button class="free-pal pal-contact" onclick="freeAdd('starpoint')">Titik bintang <b>Y</b></button>
           </div></div>
@@ -3069,6 +3096,11 @@ function freeSpawnPos(type, T, ref){
     }
   }
   return best || {x:140,y:100};
+}
+function togglePalette(btn){
+  const pal = document.getElementById("freePalette");
+  const hidden = pal.classList.toggle("pal-hidden");
+  btn.textContent = hidden ? "Tampilkan tombol" : "Sembunyikan tombol";
 }
 function freeAdd(type, ref, aux){
   const scrollY = window.scrollY;
